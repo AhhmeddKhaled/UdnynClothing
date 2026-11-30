@@ -19,6 +19,7 @@ import {
   normalizeDigits,
   isValidPhone,
 } from "./parseCustomerMessage.js";
+import useLoginLogic from "../../../UI_Logic/LoginLogic";
 
 import { findGovernorateOption, getShippingFeeFor } from "./governorates.js";
 import { useOrdersLogic } from "../../../UI_Logic/OrdersLogic.jsx";
@@ -32,7 +33,9 @@ import BarcodeScanner from "./BarcodeScanner.jsx";
 import ContentHeader from "../../../Components/ContentHeader/ContentHeader.jsx";
 import Button from "../../../Components/Button/Button";
 import Tabs from "../../../Components/Tabs/Tabs.jsx";
-import { Form, FieldInputGroup } from "../../../Components/Form/Form";
+import { Form, FieldInputGroup, Hint } from "../../../Components/Form/Form";
+import Row from "../../../Components/Grid/Row";
+import Container from "../../../Components/Grid/Container";
 
 const CODE_FIELDS = ["barcode", "sku", "code", "itemId"];
 
@@ -136,6 +139,17 @@ export default function AddOrder() {
     unit
   } = logic;
 
+  const {
+    emailValid,
+    passwordValid,
+    numberValid,
+    handleChange,
+    handleShowPassword,
+    showPassword,
+    phoneValid,
+    statusMessage,
+  } = useLoginLogic();
+
   const [showProductResults, setShowProductResults] = useState(false);
   const [rawMessage, setRawMessage] = useState("");
   const [autofill, setAutofill] = useState({});
@@ -154,9 +168,6 @@ export default function AddOrder() {
 
   const defaultFee = form.governorate ? getFee(form.governorate) : null;
 
-  // -------------------------------------------------
-  // Helpers
-  // -------------------------------------------------
 
   const clearMark = (field) =>
     setAutofill((prev) =>
@@ -372,9 +383,6 @@ export default function AddOrder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingScan, form.productId, form.quantity]);
 
-  // -------------------------------------------------
-  // Reset form
-  // -------------------------------------------------
 
   const resetPage = () => {
     if (typeof logic.resetForm === "function") {
@@ -415,9 +423,6 @@ export default function AddOrder() {
     pasteRef.current?.focus();
   };
 
-  // -------------------------------------------------
-  // Submit order
-  // -------------------------------------------------
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -514,13 +519,15 @@ export default function AddOrder() {
         width="full"
       >
         <div className={styles["orders-modal-content"]}>
-
           {/* Customer Details */}
-          <div className={styles.row}>
-            <div className={styles.customerMessage}>
-              <h3 className={styles["orders-detail-section-title"]}>
-                Customer Message
+          <Container classess={styles.container}>
+            <Row classess={styles.containerHeader}>
+              <h3 className={styles["orders-detail-title"]}>
+                customer message
               </h3>
+            </Row>
+
+            <Row classess={styles.customerMessage}>
               <div className={styles["ao-paste"]}>
                 <textarea
                   ref={pasteRef}
@@ -603,14 +610,10 @@ export default function AddOrder() {
                   </div>
                 )}
               </div>
-            </div>
+            </Row>
 
-            <div className={styles.customerDetails}>
-              <h3 className={styles["orders-detail-title"]}>
-                Customer Details
-              </h3>
-
-              <div className={styles["orders-form-grid"]}>
+            <Row classess={styles.customerDetails}>
+              <Row classess={styles.ordersFormGrid}>
                 <FieldInputGroup
                   label={{
                     name: "customerName",
@@ -642,275 +645,269 @@ export default function AddOrder() {
                     placeholder: "01xxxxxxxxx",
                     onChange: (e) => updateFormField("customerPhone", normalizePhone(e.target.value))
                   }}
+                  handleChange={handleChange}
+                  handleShowPassword={handleShowPassword}
+                  showPassword={showPassword}
+                  valid={phoneValid}
                 />
-              </div>
-            </div>
-          </div>
+
+                <Hint statusMessage={statusMessage} valid={phoneValid} />
+
+              </Row>
+            </Row>
+          </Container>
 
           {/* Products */}
-          <div className={styles.row}>
-
-            <div className={styles.products}>
+          <Container classess={`${styles.container} ${styles.products}`}>
+            <Row classess={styles.containerHeader}>
               <h3 className={styles["orders-detail-title"]}>Products</h3>
-              {productsLoading ? (
-                <p>Loading products...</p>
-              ) : productsError ? (
-                <p role="alert">{productsError}</p>
-              ) : products.length === 0 ? (
-                <p>No products are currently available.</p>
-              ) : (
-                <>
-                  <div className={styles["orders-form-grid"]}>
-                    <div
-                      className={
-                        styles["orders-form-field"] +
-                        " " +
-                        styles["orders-product-picker"]
-                      }
-                    >
+            </Row>
+            <Row classess={styles.productsDetailsInputs}>
+              {productsLoading && <p>Loading products...</p>}
+              {productsError && <p role="alert">{productsError}</p>}
+              {products.length === 0 && <p>No products are currently available.</p>}
+              {/* Products Search  */}
+              <FieldInputGroup
+                label={{
+                  name: "Search In Products",
+                }}
+                inputOptions={{
+                  id: "add-order-product-search",
+                  type: "search",
+                  value: form.productSearch,
+                  required: true,
+                  placeholder: "Search by name or ID",
+                  disabled: addingOrder,
+                  onFocus: () => setShowProductResults(true),
+                  onChange: (event) => {
+                    updateFormField("productSearch", event.target.value);
+                    updateFormField("productId", "");
+                    setShowProductResults(true);
+                  },
+                  onBlur: () => setShowProductResults(false)
+                }}
+                classess={styles.search}
+              />
 
-                      {/* Products Seach  */}
-                      <div className={styles["orders-product-search"]}>
-                        <FieldInputGroup
-                          label={{
-                            name: "Search In Products",
-                          }}
+              {/* Quantity */}
+              <FieldInputGroup
+                label={{
+                  name: "Quantity",
+                }}
 
-                          inputOptions={{
-                            id: "add-order-product-search",
-                            type: "search",
-                            value: form.productSearch,
-                            required: true,
-                            placeholder: "Search by name or ID",
-                            disabled: addingOrder,
-                            onFocus: () => setShowProductResults(true),
-                            onChange: (event) => {
-                              updateFormField("productSearch", event.target.value);
-                              updateFormField("productId", "");
-                              setShowProductResults(true);
-                            },
-                            onBlur: () => setShowProductResults(false)
-                          }}
-                        />
+                inputOptions={{
+                  type: "number",
+                  value: form.productSearch,
+                  required: true,
+                  disabled: addingOrder,
+                  value: form.quantity,
+                  min: 1,
+                  step: 1,
+                  onChange: (e) => {
+                    updateFormField("quantity", e.target.value)
+                  }
+                }}
+                classess={styles.quantity}
+              />
 
-                        {/* Quantity */}
-                        <FieldInputGroup
-                          label={{
-                            name: "Quantity",
-                          }}
+              {showProductResults && (
+                <div className={styles["orders-product-results"]}>
+                  {filteredProducts().length > 0 ? (
 
-                          inputOptions={{
-                            type: "number",
-                            value: form.productSearch,
-                            required: true,
-                            disabled: addingOrder,
-                            value: form.quantity,
-                            min: 1,
-                            step: 1,
-                            onChange: (e) => {
-                              updateFormField("quantity", e.target.value)
-                            }
-                          }}
-                        />
-                      </div>
+                    filteredProducts().map((product, i) => {
+                      const stock = getStockForProduct(product);
 
-                      {showProductResults && (
-                        <div className={styles["orders-product-results"]}>
-                          {filteredProducts().length > 0 ? (
-
-                            filteredProducts().map((product, i) => {
-                              const stock = getStockForProduct(product);
-
-                              return (
-                                <button
-                                  type="button"
-                                  key={product.itemId}
-                                  className={styles["orders-product-result"]}
-                                  disabled={addingOrder || stock < 1}
-                                  onClick={() => {
-                                    updateFormField(
-                                      "productId",
-                                      String(product.itemId),
-                                    );
-
-                                    updateFormField(
-                                      "productSearch",
-                                      product.name || `Item ${product.itemId}`,
-                                    );
-
-                                    setShowProductResults(false);
-                                  }}
-                                >
-                                  <span className={styles["ao-product-info"]}>
-                                    <ProductImage
-                                      imagePath={product.imagePath}
-                                      name={product.name}
-                                      itemId={product.itemId}
-                                    />
-
-                                    <span className={styles["ao-product-text"]}>
-                                      <strong>
-                                        {product.name || `Item ${product.itemId}`}
-                                      </strong>
-
-                                      <small>
-                                        {formatMoney(getProductPrice(product, "retail"))}
-                                      </small>
-                                    </span>
-                                  </span>
-
-                                  <small className={styles["ao-product-stock"]}>
-                                    {stock > 0 ? `Stock: ${stock}` : "Out of stock"}
-                                  </small>
-                                </button>
-                              );
-                            })
-                          ) : (
-                            <p className={styles["orders-product-search-empty"]}>
-                              No matching products found.
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-
-                  </div>
-
-                  <button
-                    type="button"
-                    className={styles["orders-details-button"]}
-                    onClick={handleAddItem}
-                    disabled={
-                      addingOrder ||
-                      !form.productId ||
-                      !Number.isInteger(Number(form.quantity)) ||
-                      Number(form.quantity) < 1
-                    }
-                  >
-                    <HiOutlinePlus aria-hidden="true" />
-                    Add Product
-                  </button>
-                </>
-              )}
-
-              {/* Selected products and actual product photos */}
-
-              {form.items.length > 0 && (
-                <>
-                  <h3 className={styles["orders-detail-title"]}>
-                    Selected Products ({form.items.length})
-                  </h3>
-                  <div className={styles["orders-detail-items"]}>
-                    {form.items.map((item) => {
-                      const qty = Number(item.quantity);
-                      const max = Number(item.availableStock);
-
+                      
                       return (
-                        <div
-                          className={styles["orders-detail-item"]}
-                          key={item.itemId}
+                        <button
+                          type="button"
+                          key={product.itemId}
+                          className={styles["orders-product-result"]}
+                          disabled={addingOrder || stock < 1}
+                          onClick={() => {
+                            updateFormField(
+                              "productId",
+                              String(product.itemId),
+                            );
+
+                            updateFormField(
+                              "productSearch",
+                              product.name || `Item ${product.itemId}`,
+                            );
+
+                            setShowProductResults(false);
+                          }}
                         >
-                          <div className={styles["ao-selected-product"]}>
+                          <span className={styles["ao-product-info"]}>
                             <ProductImage
-                              imagePath={item.imagePath}
-                              name={item.name}
-                              itemId={item.itemId}
+                              imagePath={product.imagePath}
+                              name={product.name}
+                              itemId={product.itemId}
                             />
 
-                            <div className={styles["ao-selected-product-details"]}>
-                              <strong>{item.name}</strong>
+                            <span className={styles["ao-product-text"]}>
+                              <strong>
+                                {product.name || `Item ${product.itemId}`}
+                              </strong>
 
-                              <span>Unit Price: {formatMoney(item.unitPrice)}</span>
+                              <small>
+                                {formatMoney(getProductPrice(product, "retail"))}
+                              </small>
+                            </span>
+                          </span>
 
-                              <div className={styles["ao-stepper"]}>
-                                <button
-                                  type="button"
-                                  aria-label="Decrease quantity"
-                                  disabled={addingOrder || qty <= 1}
-                                  onClick={() =>
-                                    changeItemQuantity(item.itemId, String(qty - 1))
-                                  }
-                                >
-                                  −
-                                </button>
+                          <small className={styles["ao-product-stock"]}>
+                            {stock > 0 ? `Stock: ${stock}` : "Out of stock"}
+                          </small>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <p className={styles["orders-product-search-empty"]}>
+                      No matching products found.
+                    </p>
+                  )}
+                </div>
+              )}
+            </Row>
+            <Row classess={styles.addproduct}>
+              <Button
+                type="button"
+                classess={styles.ordersDetailsButton}
+                onClick={handleAddItem}
+                disabled={
+                  addingOrder ||
+                  !form.productId ||
+                  !Number.isInteger(Number(form.quantity)) ||
+                  Number(form.quantity) < 1
+                }
+              >
+                <HiOutlinePlus aria-hidden="true" />
+                Add Product
+              </Button>
+            </Row>
 
-                                <input
-                                  type="number"
-                                  inputMode="numeric"
-                                  aria-label="Quantity"
-                                  min="1"
-                                  max={item.availableStock}
-                                  step="1"
-                                  value={item.quantity}
-                                  required
-                                  disabled={addingOrder}
-                                  onChange={(event) =>
-                                    changeItemQuantity(
-                                      item.itemId,
-                                      event.target.value,
-                                    )
-                                  }
-                                />
+            {/* Selected products and actual product photos */}
 
-                                <button
-                                  type="button"
-                                  aria-label="Increase quantity"
-                                  disabled={addingOrder || qty >= max}
-                                  onClick={() =>
-                                    changeItemQuantity(item.itemId, String(qty + 1))
-                                  }
-                                >
-                                  +
-                                </button>
-                              </div>
+            {form.items.length > 0 && (
+              
+              <>
+                <h3 className={styles["orders-detail-title"]}>
+                  Selected Products ({form.items.length})
+                </h3>
+                <div className={styles["orders-detail-items"]}>
+                  {form.items.map((item) => {
+              console.log(form.items);
 
-                              {qty >= max && (
-                                <small className={styles["ao-field-msg"]}>
-                                  Maximum available stock reached ({max}).
-                                </small>
-                              )}
-                            </div>
-                          </div>
+                    const qty = Number(item.quantity);
+                    const max = Number(item.availableStock);
 
-                          {/* Actual photo is separate from the catalog image. */}
-                          <RealImagePicker
-                            file={item.realImageFile || null}
-                            onChange={(file) => {
-                              setItemRealImage(item.itemId, file);
-                            }}
-                            disabled={addingOrder}
+                    return (
+                      <div
+                        className={styles["orders-detail-item"]}
+                        key={item.itemId}
+                      >
+                        <div className={styles["ao-selected-product"]}>
+                          <ProductImage
+                            imagePath={item.imagePath}
+                            name={item.name}
+                            itemId={item.itemId}
                           />
 
-                          <div className={styles["ao-selected-product-actions"]}>
-                            <strong>
-                              {formatMoney(Number(item.unitPrice) * qty)}
-                            </strong>
+                          <div className={styles["ao-selected-product-details"]}>
+                            <strong>{item.name}</strong>
 
-                            <button
-                              type="button"
-                              className={styles["orders-details-button"]}
-                              disabled={addingOrder}
-                              onClick={() => removeItem(item.itemId)}
-                            >
-                              Remove
-                            </button>
+                            <span>Unit Price: {formatMoney(item.unitPrice)}</span>
+
+                            <div className={styles["ao-stepper"]}>
+                              <button
+                                type="button"
+                                aria-label="Decrease quantity"
+                                disabled={addingOrder || qty <= 1}
+                                onClick={() =>
+                                  changeItemQuantity(item.itemId, String(qty - 1))
+                                }
+                              >
+                                −
+                              </button>
+
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                aria-label="Quantity"
+                                min="1"
+                                max={item.availableStock}
+                                step="1"
+                                value={item.quantity}
+                                required
+                                disabled={addingOrder}
+                                onChange={(event) =>
+                                  changeItemQuantity(
+                                    item.itemId,
+                                    event.target.value,
+                                  )
+                                }
+                              />
+
+                              <button
+                                type="button"
+                                aria-label="Increase quantity"
+                                disabled={addingOrder || qty >= max}
+                                onClick={() =>
+                                  changeItemQuantity(item.itemId, String(qty + 1))
+                                }
+                              >
+                                +
+                              </button>
+                            </div>
+
+                            {qty >= max && (
+                              <small className={styles["ao-field-msg"]}>
+                                Maximum available stock reached ({max}).
+                              </small>
+                            )}
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
 
-          </div>
+                        {/* Actual photo is separate from the catalog image. */}
+                        <RealImagePicker
+                          file={item.realImageFile || null}
+                          onChange={(file) => {
+                            setItemRealImage(item.itemId, file);
+                          }}
+                          disabled={addingOrder}
+                        />
 
-          <div className={styles.row}>
-            {/* 4. Delivery details */}
-            <h3 className={styles["orders-detail-title"]}>
-              Delivery Details
-            </h3>
+                        <div className={styles["ao-selected-product-actions"]}>
+                          <strong>
+                            {formatMoney(Number(item.unitPrice) * qty)}
+                          </strong>
+
+                          <button
+                            type="button"
+                            className={styles["orders-details-button"]}
+                            disabled={addingOrder}
+                            onClick={() => removeItem(item.itemId)}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+          </Container>
+
+          {/* 4. Delivery details */}
+          <Container classess={styles.container}>
+            <Row classess={styles.containerHeader}>
+              <h3 className={styles["orders-detail-title"]}>
+                Delivery Details
+              </h3>
+            </Row>
 
             <label className={fieldClass("governorate")}>
               <span>Governorate * {badge("governorate")}</span>
@@ -1016,13 +1013,15 @@ export default function AddOrder() {
                 placeholder="Enter any additional instructions"
               />
             </label>
-          </div>
+          </Container>
 
-          <div className={styles.row}>
-            {/* 5. Order summary */}
-            <h3 className={styles["orders-detail-title"]}>
-              Order Summary
-            </h3>
+          {/* 5. Order summary */}
+          <Container classess={styles.container}>
+            <Row classess={styles.containerHeader}>
+              <h3 className={styles["orders-detail-title"]}>
+                Order Summary
+              </h3>
+            </Row>
 
             <div className={styles["orders-detail-total"]}>
               <span>Products Subtotal</span>
@@ -1038,7 +1037,7 @@ export default function AddOrder() {
               <span>Grand Total</span>
               <strong>{formatMoney(estimatedTotal)}</strong>
             </div>
-          </div>
+          </Container>
 
           {totalDiff !== null &&
             (totalDiff === 0 ? (

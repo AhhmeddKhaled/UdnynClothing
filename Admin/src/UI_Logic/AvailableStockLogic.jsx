@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFetchData } from "../Hooks/useFetchData.jsx";
+import { authFetch } from "../services/UsersServices.js";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -169,7 +170,7 @@ export function useAvailableStockLogic() {
       }
 
       setProducts((currentProducts) =>
-        currentProducts.map((item) =>
+        currentProducts?.map((item) =>
           String(item.itemId) === productId
             ? {
               ...item,

@@ -14,6 +14,7 @@ export default function useLoginLogic() {
     const [emailValid, setEmailValid] = useState(false);
     const [phoneValid, setPhoneValid] = useState(false);
     const [passwordValid, setPasswordValid] = useState(false);
+    const [numberValid, setNumberValid] = useState(0);
     const [valid, setvalid] = useState(false);
     const navigate = useNavigate();
 
@@ -30,10 +31,17 @@ export default function useLoginLogic() {
 
         if (inputOptions.type === "tel") {
             setPhoneValid(result.phoneValid);
-            setvalid(phoneValid);
+            console.log(phoneValid);
+            
+        }
+
+        if (inputOptions.type === "number") {
+            setNumberValid(result.numberValid);
         }
 
         setStatusMessage(result.message);
+
+        return result;
     };
 
     const handleShowPassword = () => {
@@ -61,14 +69,15 @@ export default function useLoginLogic() {
         handleShowPassword,
         showPassword,
         valid,
-        emailValid,
-        passwordValid,
-        phoneValid,
         statusMessage,
         email,
         setEmail,
         password,
         setPassword,
+        emailValid,
+        phoneValid,
+        passwordValid,
+        numberValid,
         error,
         loading
     }

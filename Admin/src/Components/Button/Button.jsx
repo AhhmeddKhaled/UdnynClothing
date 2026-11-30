@@ -16,6 +16,7 @@ export default function Button({
   loading = false,
   variant = "primary",
   radius  = "radius-md",
+  classess,
   ...props
 }) {
   const handleClick = onClick ?? load;
@@ -34,7 +35,7 @@ export default function Button({
     <button
       {...props}
       type={type}
-      className={`btn btn-${variant} btn-${radius}`.trim()}
+      className={`btn btn-${variant} btn-${radius} ${classess}`.trim()}
       onClick={handleClick}
       disabled={isDisabled}
       aria-busy={loading || undefined}

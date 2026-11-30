@@ -7,7 +7,7 @@ Add Order Page
   flex-direction: column;
   gap: 18px;
 
-  .row {
+  .container {
     border: 1px solid var(--color-line);
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-md);
@@ -16,25 +16,45 @@ Add Order Page
     flex-direction: column;
     gap: var(--space-6);
 
-    .orders-detail-title {
-      font-size: var(--text-md);
-      font-weight: var(--bold);
-      color: var(--color-ink);
-      text-transform: capitalize;
+    .containerHeader {
       margin-bottom: var(--space-2);
+      .orders-detail-title {
+        font-size: var(--text-md);
+        font-weight: var(--bold);
+        color: var(--color-ink);
+        text-transform: capitalize;
+      }
     }
   }
 }
 
-.customerMessage {
+.customerDetails {
+  .ordersFormGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(400px,1fr));
+    gap: var(--space-4);
+
+    > div {
+      input {
+        width: 100%;
+      }
+    }
+  }
 }
 
-.customerDetails {
-.orders-form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  align-items: start;
+.products {
+  .productsDetailsInputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(400px,1fr));
+    gap: var(--space-4);
+      input {
+        width: 100%;
+      }
+      position: relative;
+  }
+  .ordersDetailsButton {
+    width: fit-content;
+  }
 }
 
 .orders-form-field {
@@ -47,17 +67,78 @@ Add Order Page
   font-size: var(--text-sm);
   font-weight: 600;
 }
+
+/* Product results dropdown */
+.add-order-page .orders-product-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 2;
+  max-height: 280px;
+  width: 600px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border, #e5e5ed);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(---shadow-pop);
 }
 
-.add-order-page .orders-form-field > span,
-.add-order-page .orders-form-field > label {
-  line-height: 1.6;
-  background-color: red;
+.add-order-page .orders-product-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border, #e5e5ed);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--add-order-field-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
+
+.add-order-page .orders-product-result:last-child {
+  border-bottom: 0;
+}
+
+.add-order-page .orders-product-result:hover:not(:disabled) {
+  background-color: var(--color-hover, rgba(114, 84, 168, 0.08));
+}
+
+.add-order-page .orders-product-result:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.add-order-page .orders-product-result > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.add-order-page .orders-product-result strong {
+  overflow-wrap: anywhere;
+  color: var(--add-order-field-text);
+  font-size: 13px;
+}
+
+.add-order-page .orders-product-result small,
+.add-order-page .orders-product-picker > small {
+  color: var(--add-order-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 
 /* All form controls */
 
-.add-order-page .orders-form-field textarea {
+.add-order-page .ordersFormGrid textarea {
   min-height: 94px;
   padding: 12px 14px;
   resize: vertical;
@@ -227,118 +308,6 @@ Add Order Page
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
-}
-
-/* =========================================
-   Product picker + scan button
-========================================= */
-
-.add-order-page .orders-product-picker {
-  position: relative;
-  z-index: 5;
-}
-
-
-
-
-.add-order-page .ao-scan-btn {
-  display: inline-grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: 0;
-  border-radius: 9px;
-  background-color: var(--color-accent-soft, rgba(114, 84, 168, 0.1));
-  color: var(--add-order-accent);
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.add-order-page .ao-scan-btn:hover:not(:disabled) {
-  background-color: var(--add-order-accent);
-  color: #ffffff;
-}
-
-.add-order-page .ao-scan-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.add-order-page .ao-scan-btn svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Product results dropdown */
-
-.add-order-page .orders-product-results {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  left: 0;
-  z-index: 30;
-  max-height: 280px;
-  overflow-y: auto;
-  border: 1px solid var(--color-border, #e5e5ed);
-  border-radius: 12px;
-  background-color: var(--color-surface, #ffffff);
-  color: var(--add-order-field-text);
-  box-shadow: 0 12px 32px rgba(20, 15, 40, 0.14);
-}
-
-.add-order-page .orders-product-result {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
-  padding: 13px 14px;
-  border: 0;
-  border-bottom: 1px solid var(--color-border, #e5e5ed);
-  border-radius: 0;
-  background-color: transparent;
-  color: var(--add-order-field-text);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.add-order-page .orders-product-result:last-child {
-  border-bottom: 0;
-}
-
-.add-order-page .orders-product-result:hover:not(:disabled) {
-  background-color: var(--color-hover, rgba(114, 84, 168, 0.08));
-}
-
-.add-order-page .orders-product-result:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.add-order-page .orders-product-result > span {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.add-order-page .orders-product-result strong {
-  overflow-wrap: anywhere;
-  color: var(--add-order-field-text);
-  font-size: 13px;
-}
-
-.add-order-page .orders-product-result small,
-.add-order-page .orders-product-picker > small {
-  color: var(--add-order-muted);
-  font-size: 12px;
-  line-height: 1.6;
 }
 
 
@@ -829,7 +798,7 @@ Add Order Page
     .dark
   )
   .add-order-page
-:where(
+  :where(
     html[data-theme="dark"],
     body[data-theme="dark"],
     html.dark,

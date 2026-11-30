@@ -1,9 +1,8 @@
-
 export function formValidition(inputType, value) {
   if (inputType === "email") {
     const emailRegex = /\w+b*@(gmail|yahoo).com/i;
     const emailValid = emailRegex.test(value);
-    (emailValid);
+    emailValid;
 
     const message = emailValid
       ? "Valid Email"
@@ -28,13 +27,22 @@ export function formValidition(inputType, value) {
     const phoneValid = phoneRegex.test(value);
 
     const message = phoneValid
-      ? "Valid Phone Number"
+      ? ""
       : "Phone must be at least 11 Numbers, And Starting (010 - 011 - 012 - 015)";
 
     return { phoneValid, message };
   }
 
+  if (inputType === "number") {
+    const numberRegex = /\d{1}/;
+    const numberValid = numberRegex.test(value);
 
+    const message = numberValid
+      ? ""
+      : "It must contain a value of at least 1.";
+
+    return { numberValid, message };
+  }
 
   return {
     isValid: false,

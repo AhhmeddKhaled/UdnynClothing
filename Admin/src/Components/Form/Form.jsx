@@ -20,15 +20,16 @@ export function Form({ children, onSubmit, width = "fit" }) {
   );
 }
 
-export function FieldInputGroup({ label = {}, inputOptions = {}, note = "", classess }) {
-
-  const {
-    handleChange,
-    handleShowPassword,
-    showPassword,
-    valid,
-    statusMessage,
-  } = useLoginLogic();
+export function FieldInputGroup({ 
+  label = {},
+  inputOptions = {},
+  note = "",
+  classess,
+  handleChange,
+  handleShowPassword,
+  showPassword,
+  valid,
+}) {
 
   return (
     <div className={`${styles.fieldInputGroup} ${classess}`}>
@@ -40,7 +41,12 @@ export function FieldInputGroup({ label = {}, inputOptions = {}, note = "", clas
 
       <div className={styles.fieldInputGroupDown}>
         <input
-          className={` ${styles.input} ${inputOptions.type} ${(inputOptions.value?.length ?? 0) === 0 ? styles.notFocus : styles.focus}`}
+          className={`
+            ${styles.input} 
+            ${inputOptions.type} 
+            ${(inputOptions.value?.length ?? 0) === 0 ? styles.notFocus : styles.focus}
+            ${valid ? styles.valid : ""}
+            `}
           id={inputOptions.id}
           placeholder={inputOptions.placeholder}
           type={
@@ -57,9 +63,9 @@ export function FieldInputGroup({ label = {}, inputOptions = {}, note = "", clas
           onChange={(e) => {
             inputOptions.onChange?.(e);
           }}
-          onBlur={(e) => {
+          onInput={(e) => {
             handleChange(e.target.value, inputOptions);
-            inputOptions.onBlur
+            inputOptions.onBlur?.(e);
           }
           }
           onFocus={inputOptions.onFocus}
@@ -67,14 +73,6 @@ export function FieldInputGroup({ label = {}, inputOptions = {}, note = "", clas
           min={inputOptions.min}
           stip={inputOptions.stip}
         />
-
-        {statusMessage && (
-          <span
-            className={`${styles.statusMessage} ${valid ? styles.valid : styles.inValid}`}
-          >
-            {statusMessage}
-          </span>
-        )}
         {inputOptions.type === "search" ? (
           <span className={styles.iconSearch}>
             <IoIosSearch size={24} />
@@ -121,4 +119,14 @@ export function FieldSelectGroup({ label = {}, selectOptions = {} }) {
       </div>
     </div>
   );
+}
+
+export function Hint({ statusMessage, valid }) {
+  return (
+    <span
+      className={`${styles.statusMessage} ${valid ? styles.valid : styles.inValid}`}
+    >
+      {statusMessage}
+    </span>
+  )
 }

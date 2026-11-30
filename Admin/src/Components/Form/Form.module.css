@@ -1,68 +1,72 @@
 .form {
-    display: grid;
-    align-items: flex-end;
-    gap: var(--space-6);
-    background-color: var(--color-page-bg);
-    border-radius: var(--radius-md);
+  display: grid;
+  align-items: flex-end;
+  gap: var(--space-6);
+  background-color: var(--color-page-bg);
+  border-radius: var(--radius-md);
 }
 
 .fieldInputGroup,
 .fieldSelectGroup {
-    display: flex;
-    flex-direction: column;
-    text-transform: capitalize;
-    position: relative;
-    gap: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  text-transform: capitalize;
+  gap: var(--space-2);
 }
 
 .fieldInputGroup input {
-    width: 100%;
+    width: fit-content;
+}
+
+.fieldInputGroup input.valid {
+    border-color: var(--status-success-text);
+    background-color: hsl(from var(--status-success-text) h s l / .1);
 }
 
 .fieldInputGroup label,
 .fieldSelectGroup label {
-    font-size: var(--text-sm);
-    font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
+.fieldInputGroupDown {
+  position: relative;
+}
 
 .iconSearch {
-    position: absolute;
-    right: 2%;
-    top: 50%;
-    transform: translateY(-50%);
-    display: inline-flex;
+  position: absolute;
+  right: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
 }
 
 .iconPassword {
-    position: absolute;
-    right: 2%;
-    top: 43%;
-    transform: translateY(-50%);
-    display: inline-flex;
-    cursor: pointer;
+  position: absolute;
+  right: 2%;
+  top: 43%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  cursor: pointer;
 }
 
 .statusMessage {
-    font-size: var(--text-xs);
-    font-weight: 400;
-    transform: translateY(-12px);
-    transition: var(--dur-fast) ease-out;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  transform: translateY(-12px);
+  transition: var(--dur-fast) ease-out;
+  position: relative;
+  transform: translateY(-10px);
 }
 
 .statusMessage.valid {
-    color: var(--status-success-text);
+  color: var(--status-success-text);
 }
 
 .statusMessage.inValid {
-    color: var(--status-error-text);
-}
-
-.statusMessage.valid,
-.statusMessage.inValid {
-    transform: translateY(0);
+  color: var(--status-error-text);
 }
 
 .input.notFocus + .statusMessage {
-    display: none;
+  display: none;
 }
