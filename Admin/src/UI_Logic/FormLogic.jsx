@@ -2,7 +2,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { login, HomeRedirect } from "../services/UsersServices";
-import { formValidition } from "../services/LoginServices.js";
+import { formValidition } from "../services/FormServices.js";
 
 export default function useLoginLogic() {
     const [email, setEmail] = useState("");
@@ -15,7 +15,7 @@ export default function useLoginLogic() {
     const [phoneValid, setPhoneValid] = useState(false);
     const [passwordValid, setPasswordValid] = useState(false);
     const [numberValid, setNumberValid] = useState(0);
-    const [valid, setvalid] = useState(false);
+    const [textValid, setTextValid] = useState("");
     const navigate = useNavigate();
 
     const handleChange = (value, inputOptions) => {
@@ -31,12 +31,15 @@ export default function useLoginLogic() {
 
         if (inputOptions.type === "tel") {
             setPhoneValid(result.phoneValid);
-            console.log(phoneValid);
             
         }
 
         if (inputOptions.type === "number") {
             setNumberValid(result.numberValid);
+        }
+
+        if (inputOptions.type === "text") {
+            setTextValid(result.textValid);
         }
 
         setStatusMessage(result.message);
@@ -68,7 +71,6 @@ export default function useLoginLogic() {
         handleChange,
         handleShowPassword,
         showPassword,
-        valid,
         statusMessage,
         email,
         setEmail,
@@ -78,6 +80,7 @@ export default function useLoginLogic() {
         phoneValid,
         passwordValid,
         numberValid,
+        textValid,
         error,
         loading
     }

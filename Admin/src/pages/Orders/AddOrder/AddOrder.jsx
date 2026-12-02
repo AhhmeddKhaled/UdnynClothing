@@ -19,7 +19,7 @@ import {
   normalizeDigits,
   isValidPhone,
 } from "./parseCustomerMessage.js";
-import useLoginLogic from "../../../UI_Logic/LoginLogic";
+import useLoginLogic from "../../../UI_Logic/FormLogic";
 
 import { findGovernorateOption, getShippingFeeFor } from "./governorates.js";
 import { useOrdersLogic } from "../../../UI_Logic/OrdersLogic.jsx";
@@ -143,6 +143,7 @@ export default function AddOrder() {
     emailValid,
     passwordValid,
     numberValid,
+    textValid,
     handleChange,
     handleShowPassword,
     showPassword,
@@ -614,44 +615,49 @@ export default function AddOrder() {
 
             <Row classess={styles.customerDetails}>
               <Row classess={styles.ordersFormGrid}>
-                <FieldInputGroup
-                  label={{
-                    name: "customerName",
-                  }}
 
-                  inputOptions={{
-                    type: "text",
-                    value: form.customerName,
-                    required: true,
-                    disabled: addingOrder,
-                    id: "customer name",
-                    placeholder: "Enter customer's full name",
-                    onChange: (e) =>
-                      updateFormField("customerName", e.target.value)
-                  }}
-                />
+                <div>
 
-                <FieldInputGroup
-                  label={{
-                    name: "customerPhone",
-                  }}
+                  <FieldInputGroup
+                    label={{
+                      name: "customerName",
+                    }}
 
-                  inputOptions={{
-                    type: "tel",
-                    value: form.customerPhone,
-                    required: true,
-                    disabled: addingOrder,
-                    id: "customerPhone",
-                    placeholder: "01xxxxxxxxx",
-                    onChange: (e) => updateFormField("customerPhone", normalizePhone(e.target.value))
-                  }}
-                  handleChange={handleChange}
-                  handleShowPassword={handleShowPassword}
-                  showPassword={showPassword}
-                  valid={phoneValid}
-                />
+                    inputOptions={{
+                      type: "text",
+                      value: form.customerName,
+                      required: true,
+                      disabled: addingOrder,
+                      id: "customer name",
+                      placeholder: "Enter customer's full name",
+                      onChange: (e) =>
+                        updateFormField("customerName", e.target.value)
+                    }}
+                    valid={textValid}
+                  />
 
-                <Hint statusMessage={statusMessage} valid={phoneValid} />
+                </div>
+
+                <div>
+                  <FieldInputGroup
+                    label={{
+                      name: "customerPhone",
+                    }}
+
+                    inputOptions={{
+                      type: "tel",
+                      value: form.customerPhone,
+                      required: true,
+                      disabled: addingOrder,
+                      id: "customerPhone",
+                      placeholder: "01xxxxxxxxx",
+                      onChange: (e) => updateFormField("customerPhone", normalizePhone(e.target.value))
+                    }}
+                    handleShowPassword={handleShowPassword}
+                    showPassword={showPassword}
+                    valid={phoneValid}
+                  />
+                </div>
 
               </Row>
             </Row>
@@ -679,13 +685,18 @@ export default function AddOrder() {
                   placeholder: "Search by name or ID",
                   disabled: addingOrder,
                   onFocus: () => setShowProductResults(true),
-                  onChange: (event) => {
-                    updateFormField("productSearch", event.target.value);
+                  onChange: (e) => {
+                    updateFormField("productSearch", e.target.value);
                     updateFormField("productId", "");
                     setShowProductResults(true);
                   },
-                  onBlur: () => setShowProductResults(false)
+                  onBlur: (e) => {
+                    console.log("BLUR");
+
+                    setShowProductResults(false)
+                  }
                 }}
+                handleChange={handleChange}
                 classess={styles.search}
               />
 
@@ -717,7 +728,7 @@ export default function AddOrder() {
                     filteredProducts().map((product, i) => {
                       const stock = getStockForProduct(product);
 
-                      
+
                       return (
                         <button
                           type="button"
@@ -790,14 +801,14 @@ export default function AddOrder() {
             {/* Selected products and actual product photos */}
 
             {form.items.length > 0 && (
-              
+
               <>
                 <h3 className={styles["orders-detail-title"]}>
                   Selected Products ({form.items.length})
                 </h3>
                 <div className={styles["orders-detail-items"]}>
                   {form.items.map((item) => {
-              console.log(form.items);
+                    console.log(form.items);
 
                     const qty = Number(item.quantity);
                     const max = Number(item.availableStock);

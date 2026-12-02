@@ -1000,10 +1000,7 @@ Add Order Page
 }
 
 @media (max-width: 768px) {
-  .add-order-page .orders-modal-content {
-    gap: 15px;
-    padding: 20px;
-  }
+
 
   .add-order-page .orders-form-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1061,9 +1058,6 @@ Add Order Page
     border-radius: 12px;
   }
 
-  .add-order-page .orders-modal-content {
-    padding: 15px;
-  }
 
   .add-order-page .orders-detail-section-title {
     font-size: 15px;

@@ -5,7 +5,7 @@ import styles from "./Form.module.css";
 import { IoIosSearch } from "react-icons/io";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 
-import useLoginLogic from "../../UI_Logic/LoginLogic";
+import useLoginLogic from "../../UI_Logic/FormLogic";
 
 export function Form({ children, onSubmit, width = "fit" }) {
   return (
@@ -20,16 +20,25 @@ export function Form({ children, onSubmit, width = "fit" }) {
   );
 }
 
-export function FieldInputGroup({ 
+export function FieldInputGroup({
   label = {},
   inputOptions = {},
   note = "",
   classess,
-  handleChange,
   handleShowPassword,
   showPassword,
-  valid,
 }) {
+
+  const {
+    emailValid,
+    passwordValid,
+    numberValid,
+    textValid,
+    phoneValid,
+    statusMessage,
+    handleChange,
+  } = useLoginLogic();
+
 
   return (
     <div className={`${styles.fieldInputGroup} ${classess}`}>
@@ -45,8 +54,14 @@ export function FieldInputGroup({
             ${styles.input} 
             ${inputOptions.type} 
             ${(inputOptions.value?.length ?? 0) === 0 ? styles.notFocus : styles.focus}
-            ${valid ? styles.valid : ""}
-            `}
+          ${
+  !statusMessage && inputOptions.value?.length > 1
+    ? styles.valid
+    : statusMessage && inputOptions.value?.length > 0
+      ? styles.inValid
+      : ""
+}
+`}
           id={inputOptions.id}
           placeholder={inputOptions.placeholder}
           type={
@@ -65,21 +80,28 @@ export function FieldInputGroup({
           }}
           onInput={(e) => {
             handleChange(e.target.value, inputOptions);
+            console.log(valid);
+            
+          }}
+          onBlur={(e) => {
             inputOptions.onBlur?.(e);
-          }
-          }
+          }}
           onFocus={inputOptions.onFocus}
           autoFocus={inputOptions.focus || false}
           min={inputOptions.min}
           stip={inputOptions.stip}
         />
-        {inputOptions.type === "search" ? (
+
+        <span
+          className={`${styles.statusMessage} `}
+        >
+          {statusMessage}
+        </span>
+        {inputOptions.type === "search" ?
           <span className={styles.iconSearch}>
             <IoIosSearch size={24} />
-          </span>
-        ) : (
-          ""
-        )}
+          </span> :
+          ""}
 
         {inputOptions.type === "password" ? (
           <span className={styles.iconPassword}>
