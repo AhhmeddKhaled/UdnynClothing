@@ -16,10 +16,11 @@ export default function useLoginLogic() {
     const [passwordValid, setPasswordValid] = useState(false);
     const [numberValid, setNumberValid] = useState(0);
     const [textValid, setTextValid] = useState("");
+    const [selectValid, setSelectValid] = useState("");
     const navigate = useNavigate();
 
     const handleChange = (value, inputOptions) => {
-        const result = formValidition(inputOptions.type, value);
+        const result = formValidition(inputOptions.type, value, inputOptions.fieldType);
 
         if (inputOptions.type === "email") {
             setEmailValid(result.emailValid);
@@ -42,6 +43,9 @@ export default function useLoginLogic() {
             setTextValid(result.textValid);
         }
 
+        if(inputOptions.fieldType === "select") {
+            setSelectValid(result.selectValid);            
+        }
         setStatusMessage(result.message);
 
         return result;
@@ -81,6 +85,7 @@ export default function useLoginLogic() {
         passwordValid,
         numberValid,
         textValid,
+        selectValid,
         error,
         loading
     }

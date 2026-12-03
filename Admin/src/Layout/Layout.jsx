@@ -37,7 +37,10 @@ export default function Layout() {
   };
 
   return (
-    <div className={styles.loShell} dir={language === "ar" ? "rtl" : "ltr"}>
+    <div className={`
+      ${styles.loShell}
+      ${language === "ar" ? styles.rtl : styles.ltr}
+      `} dir={language === "ar" ? "rtl" : "ltr"}>
       <Sidebar
         user={user}
         onLogout={handleLogout}

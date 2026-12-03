@@ -28,12 +28,6 @@
   background-color: hsl(from var(--status-success-text) h s l / 0.1);
 }
 
-.fieldInputGroup label,
-.fieldSelectGroup label {
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
 .fieldInputGroupDown {
   position: relative;
 }
@@ -65,4 +59,10 @@
 
 .input.notFocus + .statusMessage {
   display: none;
+}
+
+.textArea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }

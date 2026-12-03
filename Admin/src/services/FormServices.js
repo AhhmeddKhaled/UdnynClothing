@@ -1,5 +1,14 @@
 
-export function formValidition(inputType, value) {
+export function formValidition(inputType, value, fieldType = "input") {
+
+  // Select Validation
+  if (fieldType === "select") {
+    const selectValid = value !== "" && value !== null && value !== undefined;
+
+    return { selectValid };
+  }
+
+  // Input Validation
   switch (inputType) {
     case "email": {
       const emailRegex = /\w+b*@(gmail|yahoo).com/i;
@@ -24,12 +33,12 @@ export function formValidition(inputType, value) {
     }
 
     case "tel": {
-      const phoneRegex = /\d{11}/;
+      const phoneRegex = /^\d{11}$/;
       const phoneValid = phoneRegex.test(value);
 
       const message = phoneValid
         ? ""
-        : "Phone must be at least 11 Numbers, And Starting (010 - 011 - 012 - 015)";
+        : "Phone must be 11 Numbers, And Starting (010 - 011 - 012 - 015)";
 
       return { phoneValid, message };
     }
@@ -46,8 +55,7 @@ export function formValidition(inputType, value) {
     }
 
     case "text": {
-      const textRegex = /^[1-9]\w{4}/;
-      const textValid = textRegex.test(value);
+      const textValid = value.trim().length >= 4;
 
       const message = textValid
         ? ""
@@ -55,7 +63,6 @@ export function formValidition(inputType, value) {
 
       return { textValid, message };
     }
-
 
     default:
       return {

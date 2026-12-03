@@ -3,10 +3,8 @@ import "./RealImagePicker.css";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  HiOutlineSearch,
   HiOutlinePlus,
   HiOutlineArrowLeft,
-  HiOutlineCamera,
   HiOutlineClipboard,
 } from "react-icons/hi";
 
@@ -33,7 +31,7 @@ import BarcodeScanner from "./BarcodeScanner.jsx";
 import ContentHeader from "../../../Components/ContentHeader/ContentHeader.jsx";
 import Button from "../../../Components/Button/Button";
 import Tabs from "../../../Components/Tabs/Tabs.jsx";
-import { Form, FieldInputGroup, Hint } from "../../../Components/Form/Form";
+import { Form, FieldInputGroup, FieldSelectGroup, Textarea } from "../../../Components/Form/Form";
 import Row from "../../../Components/Grid/Row";
 import Container from "../../../Components/Grid/Container";
 
@@ -140,34 +138,26 @@ export default function AddOrder() {
   } = logic;
 
   const {
-    emailValid,
-    passwordValid,
-    numberValid,
+    selectValid,
     textValid,
     handleChange,
     handleShowPassword,
     showPassword,
     phoneValid,
-    statusMessage,
   } = useLoginLogic();
 
   const [showProductResults, setShowProductResults] = useState(false);
   const [rawMessage, setRawMessage] = useState("");
   const [autofill, setAutofill] = useState({});
   const [parseInfo, setParseInfo] = useState(null);
-  const [shippingOverridden, setShippingOverridden] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [pendingScan, setPendingScan] = useState(null);
 
   const pasteRef = useRef(null);
   const { toast, showToast } = useToast();
 
-  const canEditShipping = logic.canEditShipping ?? logic.isAdmin ?? true;
-
   const getFee = (governorate) =>
     logic.getShippingFee?.(governorate) ?? getShippingFeeFor(governorate);
-
-  const defaultFee = form.governorate ? getFee(form.governorate) : null;
 
 
   const clearMark = (field) =>
@@ -175,14 +165,9 @@ export default function AddOrder() {
       prev[field] ? { ...prev, [field]: undefined } : prev,
     );
 
-  const userEdit = (field, value) => {
-    updateFormField(field, value);
-    clearMark(field);
-  };
 
   const applyGovernorate = (governorate) => {
     updateFormField("governorate", governorate);
-    setShippingOverridden(false);
 
     const fee = governorate ? getFee(governorate) : null;
 
@@ -191,25 +176,6 @@ export default function AddOrder() {
     }
   };
 
-  const fieldClass = (field) =>
-    [
-      styles["orders-form-field"],
-      autofill[field] === "review" ? styles["ao-needs-review"] : "",
-      autofill[field] === "auto" ? styles["ao-autofilled"] : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-  const badge = (field) =>
-    autofill[field] === "auto" ? (
-      <em className={styles["ao-badge"] + " " + styles["ao-badge-auto"]}>
-        Extracted
-      </em>
-    ) : autofill[field] === "review" ? (
-      <em className={styles["ao-badge"] + " " + styles["ao-badge-review"]}>
-        Check
-      </em>
-    ) : null;
 
   // -------------------------------------------------
   // Smart paste and customer information extraction
@@ -378,7 +344,6 @@ export default function AddOrder() {
     if (form.productId === pendingScan && String(form.quantity) === "1") {
       handleAddItem?.({ preventDefault() { } });
       updateFormField("productSearch", "");
-      setPendingScan(null);
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -412,7 +377,6 @@ export default function AddOrder() {
     setRawMessage("");
     setAutofill({});
     setParseInfo(null);
-    setShippingOverridden(false);
     setPendingScan(null);
     setShowProductResults(false);
 
@@ -487,9 +451,6 @@ export default function AddOrder() {
     showToast("Order added successfully ✓");
     resetPage();
   };
-
-  const phoneInvalid =
-    Boolean(form.customerPhone) && !isValidPhone(form.customerPhone);
 
   const totalDiff =
     parseInfo?.statedTotal != null && form.items.length > 0
@@ -681,19 +642,16 @@ export default function AddOrder() {
                   id: "add-order-product-search",
                   type: "search",
                   value: form.productSearch,
-                  required: true,
                   placeholder: "Search by name or ID",
                   disabled: addingOrder,
                   onFocus: () => setShowProductResults(true),
                   onChange: (e) => {
                     updateFormField("productSearch", e.target.value);
-                    updateFormField("productId", "");
                     setShowProductResults(true);
                   },
                   onBlur: (e) => {
                     console.log("BLUR");
 
-                    setShowProductResults(false)
                   }
                 }}
                 handleChange={handleChange}
@@ -910,120 +868,87 @@ export default function AddOrder() {
               </>
             )}
 
-          </Container>
-
           {/* 4. Delivery details */}
-          <Container classess={styles.container}>
+          </Container>
+          <Container classess={`${styles.container} ${styles.delivery}`}>
             <Row classess={styles.containerHeader}>
               <h3 className={styles["orders-detail-title"]}>
                 Delivery Details
               </h3>
             </Row>
 
-            <label className={fieldClass("governorate")}>
-              <span>Governorate * {badge("governorate")}</span>
-
-              <select
-                id="ao-governorate"
-                value={form.governorate}
-                onChange={(event) => {
-                  applyGovernorate(event.target.value);
-                  clearMark("governorate");
+            <Row classess={styles.governorate}>
+              <FieldSelectGroup
+                label={{
+                  name: "Governorate",
                 }}
-                required
-                disabled={addingOrder}
-              >
-                <option value="">Select a governorate</option>
 
-                {governorates.map((governorate) => (
-                  <option key={governorate} value={governorate}>
-                    {governorate}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={fieldClass("shippingAddress")}>
-              <span>Shipping Address * {badge("shippingAddress")}</span>
-
-              <textarea
-                id="ao-address"
-                rows="3"
-                value={form.shippingAddress}
-                onChange={(event) =>
-                  userEdit("shippingAddress", event.target.value)
-                }
-                maxLength={1000}
-                required
-                disabled={addingOrder}
-                autoComplete="street-address"
-                placeholder="Enter the full delivery address"
-              />
-            </label>
-
-            <div className={styles["orders-form-field"]}>
-              <label htmlFor="ao-shipping">
-                Shipping Cost (EGP) *{" "}
-                {shippingOverridden && (
-                  <em
-                    className={
-                      styles["ao-badge"] + " " + styles["ao-badge-review"]
-                    }
-                  >
-                    Manual
-                  </em>
-                )}
-              </label>
-
-              <input
-                id="ao-shipping"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
-                value={form.shippingCost}
-                readOnly={!canEditShipping}
-                onChange={(event) => {
-                  updateFormField("shippingCost", event.target.value);
-
-                  setShippingOverridden(true);
+                selectOptions={{
+                  id: "governorate",
+                  value: form.governorate,
+                  onChange: (e) => {
+                    applyGovernorate(e.target.value);
+                    clearMark("governorate");
+                  },
+                  selectList: governorates,
+                  startValue: "Select a governorate",
+                  fieldType: "select",
+                  valid: selectValid
                 }}
-                required
-                disabled={addingOrder}
               />
+            </Row>
 
-              {!canEditShipping ? (
-                <small
-                  className={styles["ao-field-msg"] + " " + styles["is-muted"]}
-                >
-                  Set automatically from the governorate.
-                </small>
-              ) : (
-                shippingOverridden &&
-                defaultFee != null && (
-                  <button
-                    type="button"
-                    className={styles["ao-link"]}
-                    onClick={() => applyGovernorate(form.governorate)}
-                  >
-                    Reset to default ({formatMoney(defaultFee)})
-                  </button>
-                )
-              )}
-            </div>
+            <Row>
+              <Textarea 
+              label={{
+                name: "Shipping Address"
+              }}
 
-            <label className={fieldClass("customerNote")}>
-              <span>Customer Notes (Optional) {badge("customerNote")}</span>
-
-              <textarea
-                rows="3"
-                value={form.customerNote}
-                onChange={(event) => userEdit("customerNote", event.target.value)}
-                maxLength={2000}
-                disabled={addingOrder}
-                placeholder="Enter any additional instructions"
+              textAreaOptions={{
+                value: form.shippingAddress,
+                onChange: (e) =>updateFormField("shippingAddress", e.target.value),
+                required: true,
+                disabled: addingOrder,
+                placeholder: "Enter the full delivery address",
+                id: "address"
+              }}
               />
-            </label>
+            </Row>
+
+            <Row classess={styles.ShippingCost}>
+              <FieldInputGroup
+                label={{
+                  name: "Shipping Cost (EGP)",
+                }}
+                inputOptions={{
+                  id: "ShippingCost",
+                  type: "number",
+                  value: form.shippingCost,
+                  required: true,
+                  disabled: addingOrder,
+                  onChange: (e) => {
+                   updateFormField("shippingCost", e.target.value);
+                  },
+                }}
+              />
+            </Row>
+           
+            <Row>
+              <Textarea 
+              label={{
+                name: "Customer Notes (Optional)"
+              }}
+
+              textAreaOptions={{
+                value: form.customerNote,
+                onChange: (e) => updateFormField("customerNote", e.target.value),
+                disabled: addingOrder,
+                placeholder: "Enter any additional instructions",
+                id: "note"
+              }}
+              />
+            </Row>
+
           </Container>
 
           {/* 5. Order summary */}

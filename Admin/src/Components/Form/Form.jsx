@@ -30,11 +30,6 @@ export function FieldInputGroup({
 }) {
 
   const {
-    emailValid,
-    passwordValid,
-    numberValid,
-    textValid,
-    phoneValid,
     statusMessage,
     handleChange,
   } = useLoginLogic();
@@ -54,13 +49,12 @@ export function FieldInputGroup({
             ${styles.input} 
             ${inputOptions.type} 
             ${(inputOptions.value?.length ?? 0) === 0 ? styles.notFocus : styles.focus}
-          ${
-  !statusMessage && inputOptions.value?.length > 1
-    ? styles.valid
-    : statusMessage && inputOptions.value?.length > 0
-      ? styles.inValid
-      : ""
-}
+          ${!statusMessage && inputOptions.value?.length > 0
+              ? styles.valid
+              : statusMessage && inputOptions.value?.length > 0
+                ? styles.inValid
+                : ""
+            }
 `}
           id={inputOptions.id}
           placeholder={inputOptions.placeholder}
@@ -78,14 +72,15 @@ export function FieldInputGroup({
           onChange={(e) => {
             inputOptions.onChange?.(e);
           }}
+
           onInput={(e) => {
             handleChange(e.target.value, inputOptions);
-            console.log(valid);
-            
           }}
+
           onBlur={(e) => {
             inputOptions.onBlur?.(e);
           }}
+
           onFocus={inputOptions.onFocus}
           autoFocus={inputOptions.focus || false}
           min={inputOptions.min}
@@ -120,18 +115,36 @@ export function FieldInputGroup({
 }
 
 export function FieldSelectGroup({ label = {}, selectOptions = {} }) {
+
+  const {
+    statusMessage,
+    handleChange,
+  } = useLoginLogic();
+
   return (
-    <div className={styles.fieldSelectGroup}>
+    <div className={`${styles.fieldSelectGroup} 
+    ${!statusMessage && selectOptions.value != "" ? styles.valid
+        : statusMessage && selectOptions.value != "" ? styles.inValid : ""
+      }`}>
       <div className={styles.fieldSelectGroupTop}>
         <label htmlFor={selectOptions.id}>{label.name}</label>
       </div>
 
       <div className={styles.fieldSelectGroupDown}>
         <select
+          className={selectOptions.valid ? styles.valid : styles.inValid}
           id={selectOptions.id}
           value={selectOptions.value}
-          onChange={selectOptions.onChange}
+          onChange={(e) => {
+            selectOptions.onChange?.(e);
+            handleChange(e.target.value, selectOptions);
+          }
+          }
         >
+
+          <option value="" disabled>
+            {selectOptions.startValue}
+          </option>
           {selectOptions.selectList.map((option, i) => (
             <option value={option} key={i}>
               {option}
@@ -141,6 +154,34 @@ export function FieldSelectGroup({ label = {}, selectOptions = {} }) {
       </div>
     </div>
   );
+}
+
+export function Textarea({ label = {}, textAreaOptions = {}, classess }) {
+
+  return (
+    <div className={`${styles.textArea} ${classess}`}>
+      <label htmlFor={textAreaOptions.id}>
+        {label.name}
+      </label>
+
+      <textarea
+        id={textAreaOptions.id}
+        placeholder={textAreaOptions.placeholder}
+        onChange={
+          (e) => {
+            textAreaOptions.onChange?.(e)
+          }
+        }
+        required={textAreaOptions.required}
+        maxLength={textAreaOptions.maxLength || 1000}
+        minLength={textAreaOptions.minLength || 20}
+        disabled={textAreaOptions.disabled}
+      >
+        {textAreaOptions.value}
+      </textarea>
+    </div>
+  )
+
 }
 
 export function Hint({ statusMessage, valid }) {
