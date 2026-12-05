@@ -49,7 +49,7 @@ export function formValidition(inputType, value, fieldType = "input") {
 
       const message = numberValid
         ? ""
-        : "Make sure the text is written correctly.";
+        : "The value cannot be less than 1.";
 
       return { numberValid, message };
     }

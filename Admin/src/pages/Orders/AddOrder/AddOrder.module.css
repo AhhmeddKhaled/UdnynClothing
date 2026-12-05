@@ -191,10 +191,6 @@ Add Order Page
   gap: 10px;
 }
 
-.add-order-page .ao-paste-actions .orders-details-button {
-  margin-top: 0;
-}
-
 .add-order-page .ao-paste-notes {
   display: flex;
   flex-direction: column;
@@ -336,12 +332,12 @@ Add Order Page
   min-height: 40px;
   margin-top: 2px;
   padding: 9px 16px;
-  border: 1px solid var(--add-order-accent);
+  border: 1px solid var(--status-error-border);
   border-radius: 9px;
-  background-color: var(--color-accent-soft, rgba(114, 84, 168, 0.1));
-  color: var(--add-order-accent);
+  background-color: var(--status-error-bg);
+  color: var(--status-error-text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-md);
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -351,8 +347,7 @@ Add Order Page
 }
 
 .add-order-page .orders-details-button:hover:not(:disabled) {
-  background-color: var(--add-order-accent);
-  color: #ffffff;
+  background-color: hsl(from var(--status-error-text) h s l / .5);
 }
 
 .add-order-page .orders-details-button:disabled {
@@ -373,7 +368,7 @@ Add Order Page
 .add-order-page .orders-detail-items {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
 }
 
 .add-order-page .orders-detail-item {
@@ -391,17 +386,16 @@ Add Order Page
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
+  gap: var(--space-2);
 }
 
-.add-order-page .orders-detail-item > div:last-child {
-  align-items: flex-end;
+.selected-product .selected-product-details {
+  display: flex;
+  flex-direction: column;
 }
 
-.add-order-page .orders-detail-item strong {
-  color: var(--add-order-field-text);
-  overflow-wrap: anywhere;
+.add-order-page .orders-detail-item .title {
+  color: var(--color-ink);
 }
 
 .add-order-page .orders-detail-item span {

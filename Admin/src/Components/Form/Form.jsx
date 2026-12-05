@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import styles from "./Form.module.css";
 
 import { IoIosSearch } from "react-icons/io";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 
-import useLoginLogic from "../../UI_Logic/FormLogic";
+import useFormLogic from "../../UI_Logic/FormLogic";
 
 export function Form({ children, onSubmit, width = "fit" }) {
   return (
@@ -32,8 +32,7 @@ export function FieldInputGroup({
   const {
     statusMessage,
     handleChange,
-  } = useLoginLogic();
-
+  } = useFormLogic();
 
   return (
     <div className={`${styles.fieldInputGroup} ${classess}`}>
@@ -119,7 +118,7 @@ export function FieldSelectGroup({ label = {}, selectOptions = {} }) {
   const {
     statusMessage,
     handleChange,
-  } = useLoginLogic();
+  } = useFormLogic();
 
   return (
     <div className={`${styles.fieldSelectGroup} 

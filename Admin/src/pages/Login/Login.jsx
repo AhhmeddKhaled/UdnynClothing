@@ -4,7 +4,7 @@ import { useState } from "react";
 import styles from "./Login.module.css";
 
 // IMPORT UI COMPONENTS
-import useLoginLogic  from "../../UI_Logic/FormLogic.jsx";
+import useFormLogic  from "../../UI_Logic/FormLogic.jsx";
 
 // IMPORT LOGIN SERVICES
 import { useLanguage } from "../../context/LanguageContext";
@@ -18,7 +18,7 @@ export default function Login() {
 
   const { t, language } = useLanguage();
 
-  const logic = useLoginLogic();
+  const logic = useFormLogic();
 
   const {
     handleSubmit,

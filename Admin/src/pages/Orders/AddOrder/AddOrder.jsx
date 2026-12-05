@@ -17,7 +17,7 @@ import {
   normalizeDigits,
   isValidPhone,
 } from "./parseCustomerMessage.js";
-import useLoginLogic from "../../../UI_Logic/FormLogic";
+import useFormLogic from "../../../UI_Logic/FormLogic";
 
 import { findGovernorateOption, getShippingFeeFor } from "./governorates.js";
 import { useOrdersLogic } from "../../../UI_Logic/OrdersLogic.jsx";
@@ -134,17 +134,13 @@ export default function AddOrder() {
     getProductPrice,
     getStockForProduct,
     setUnitPrice,
-    unit
-  } = logic;
-
-  const {
     selectValid,
     textValid,
-    handleChange,
+    phoneValid,
     handleShowPassword,
     showPassword,
-    phoneValid,
-  } = useLoginLogic();
+    handleChange
+  } = logic;
 
   const [showProductResults, setShowProductResults] = useState(false);
   const [rawMessage, setRawMessage] = useState("");
@@ -167,7 +163,7 @@ export default function AddOrder() {
 
 
   const applyGovernorate = (governorate) => {
-    updateFormField("governorate", governorate);
+    updateFormField("governorate", governorate, "select");
 
     const fee = governorate ? getFee(governorate) : null;
 
@@ -175,11 +171,6 @@ export default function AddOrder() {
       updateFormField("shippingCost", String(fee));
     }
   };
-
-
-  // -------------------------------------------------
-  // Smart paste and customer information extraction
-  // -------------------------------------------------
 
   const runExtraction = (text) => {
     const raw = String(text ?? rawMessage).trim();
@@ -200,9 +191,9 @@ export default function AddOrder() {
       }
     };
 
-    fill("customerName", r.name, "name");
-    fill("customerPhone", r.phones[0], "phone");
-    fill("shippingAddress", r.address, "address");
+    fill("customerName", r.name, "text");
+    fill("customerPhone", r.phones[0], "tel");
+    fill("shippingAddress", r.address, "text");
 
     const option = findGovernorateOption(r.govIndex, governorates);
 
@@ -262,80 +253,6 @@ export default function AddOrder() {
 
       showToast("Long-press the box and paste the message.", "warning");
     }
-  };
-
-  // -------------------------------------------------
-  // Barcode scanning
-  // -------------------------------------------------
-
-  const handleScannedCode = (rawCode) => {
-    const code = normalizeDigits(String(rawCode)).trim();
-
-    if (!code) {
-      return {
-        ok: false,
-        message: "Empty code",
-      };
-    }
-
-    const lower = code.toLowerCase();
-
-    const product = products.find((p) =>
-      CODE_FIELDS.some(
-        (field) =>
-          p[field] != null && String(p[field]).trim().toLowerCase() === lower,
-      ),
-    );
-
-    if (!product) {
-      return {
-        ok: false,
-        notFound: true,
-        message: `Code ${code} is not registered`,
-      };
-    }
-
-    const name = product.name || `Item ${product.itemId}`;
-    const stock = getStockForProduct(product);
-
-    const existing = form.items.find(
-      (item) => String(item.itemId) === String(product.itemId),
-    );
-
-    if (existing) {
-      const next = Number(existing.quantity) + 1;
-      const max = Number(existing.availableStock ?? stock);
-
-      if (next > max) {
-        return {
-          ok: false,
-          message: `${name}: only ${max} in stock`,
-        };
-      }
-
-      changeItemQuantity(existing.itemId, String(next));
-
-      return {
-        ok: true,
-        message: `${name} × ${next}`,
-      };
-    }
-
-    if (stock < 1) {
-      return {
-        ok: false,
-        message: `${name} is out of stock`,
-      };
-    }
-
-    updateFormField("productId", String(product.itemId));
-    updateFormField("quantity", "1");
-    setPendingScan(String(product.itemId));
-
-    return {
-      ok: true,
-      message: `Added: ${name}`,
-    };
   };
 
   useEffect(() => {
@@ -457,9 +374,6 @@ export default function AddOrder() {
       ? parseInfo.statedTotal - Number(estimatedTotal)
       : null;
 
-  // -------------------------------------------------
-  // Render
-  // -------------------------------------------------
 
   return (
     <section className={styles["add-order-page"]}>
@@ -592,7 +506,7 @@ export default function AddOrder() {
                       id: "customer name",
                       placeholder: "Enter customer's full name",
                       onChange: (e) =>
-                        updateFormField("customerName", e.target.value)
+                        updateFormField("customerName", e.target.value, "text")
                     }}
                     valid={textValid}
                   />
@@ -612,7 +526,7 @@ export default function AddOrder() {
                       disabled: addingOrder,
                       id: "customerPhone",
                       placeholder: "01xxxxxxxxx",
-                      onChange: (e) => updateFormField("customerPhone", normalizePhone(e.target.value))
+                      onChange: (e) => updateFormField("customerPhone", normalizePhone(e.target.value), "tel")
                     }}
                     handleShowPassword={handleShowPassword}
                     showPassword={showPassword}
@@ -646,7 +560,7 @@ export default function AddOrder() {
                   disabled: addingOrder,
                   onFocus: () => setShowProductResults(true),
                   onChange: (e) => {
-                    updateFormField("productSearch", e.target.value);
+                    updateFormField("productSearch", e.target.value, "search");
                     setShowProductResults(true);
                   },
                   onBlur: (e) => {
@@ -673,7 +587,7 @@ export default function AddOrder() {
                   min: 1,
                   step: 1,
                   onChange: (e) => {
-                    updateFormField("quantity", e.target.value)
+                    updateFormField("quantity", e.target.value, "number")
                   }
                 }}
                 classess={styles.quantity}
@@ -776,15 +690,15 @@ export default function AddOrder() {
                         className={styles["orders-detail-item"]}
                         key={item.itemId}
                       >
-                        <div className={styles["ao-selected-product"]}>
+                        <div className={styles["selected-product"]}>
                           <ProductImage
                             imagePath={item.imagePath}
                             name={item.name}
                             itemId={item.itemId}
                           />
 
-                          <div className={styles["ao-selected-product-details"]}>
-                            <strong>{item.name}</strong>
+                          <div className={styles["selected-product-details"]}>
+                            <strong className={styles.title}>{item.name}</strong>
 
                             <span>Unit Price: {formatMoney(item.unitPrice)}</span>
 
@@ -868,7 +782,7 @@ export default function AddOrder() {
               </>
             )}
 
-          {/* 4. Delivery details */}
+            {/* 4. Delivery details */}
           </Container>
           <Container classess={`${styles.container} ${styles.delivery}`}>
             <Row classess={styles.containerHeader}>
@@ -899,19 +813,19 @@ export default function AddOrder() {
             </Row>
 
             <Row>
-              <Textarea 
-              label={{
-                name: "Shipping Address"
-              }}
+              <Textarea
+                label={{
+                  name: "Shipping Address"
+                }}
 
-              textAreaOptions={{
-                value: form.shippingAddress,
-                onChange: (e) =>updateFormField("shippingAddress", e.target.value),
-                required: true,
-                disabled: addingOrder,
-                placeholder: "Enter the full delivery address",
-                id: "address"
-              }}
+                textAreaOptions={{
+                  value: form.shippingAddress,
+                  onChange: (e) => updateFormField("shippingAddress", e.target.value),
+                  required: true,
+                  disabled: addingOrder,
+                  placeholder: "Enter the full delivery address",
+                  id: "address"
+                }}
               />
             </Row>
 
@@ -927,25 +841,25 @@ export default function AddOrder() {
                   required: true,
                   disabled: addingOrder,
                   onChange: (e) => {
-                   updateFormField("shippingCost", e.target.value);
+                    updateFormField("shippingCost", e.target.value, "number");
                   },
                 }}
               />
             </Row>
-           
-            <Row>
-              <Textarea 
-              label={{
-                name: "Customer Notes (Optional)"
-              }}
 
-              textAreaOptions={{
-                value: form.customerNote,
-                onChange: (e) => updateFormField("customerNote", e.target.value),
-                disabled: addingOrder,
-                placeholder: "Enter any additional instructions",
-                id: "note"
-              }}
+            <Row>
+              <Textarea
+                label={{
+                  name: "Customer Notes (Optional)"
+                }}
+
+                textAreaOptions={{
+                  value: form.customerNote,
+                  onChange: (e) => updateFormField("customerNote", e.target.value),
+                  disabled: addingOrder,
+                  placeholder: "Enter any additional instructions",
+                  id: "note"
+                }}
               />
             </Row>
 

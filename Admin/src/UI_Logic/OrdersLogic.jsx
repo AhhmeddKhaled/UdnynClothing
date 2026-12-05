@@ -6,6 +6,7 @@ import { getRole, getUser } from "../services/UsersServices.js";
 import { useFetchData } from "../Hooks/useFetchData.jsx";
 
 import useDeleteItem from "../Hooks/useDeleteItem.jsx";
+import useFormLogic from "./FormLogic.jsx";
 
 import {
   validateOrderForm,
@@ -42,7 +43,16 @@ export function useOrdersLogic() {
     error,
     setError,
   } = useFetchData("/api/orders", { initialData: [], enabled: true });
-  
+
+  const {
+    handleChange,
+    selectValid,
+    textValid,
+    phoneValid,
+    handleShowPassword,
+    showPassword,
+  } = useFormLogic();
+
   const orders = Array.isArray(data.orders) ? data.orders : [];
 
   const [products, setProducts] = useState([]);
@@ -60,17 +70,31 @@ export function useOrdersLogic() {
   const [formError, setFormError] = useState("");
 
   const filteredOrdersByModerator = () => {
-    if(userRole === 'admin') {
+    if (userRole === 'admin') {
       return orders
     } else {
       return orders.filter((order) => order.createdBy === userId)
     }
   }
 
-  const updateFormField = useCallback((field, value) => {
+  const updateFormField = useCallback((field, value, type = "") => {
+    const fieldTypes = {
+      customerName: "text",
+      customerPhone: "tel",
+      shippingCost: "number",
+      quantity: "number",
+      governorate: "select",
+    };
+
+    const validationType = type || fieldTypes[field];
+
     setForm((current) => ({ ...current, [field]: value }));
     setFormError("");
-  }, []);
+
+    if (validationType) {
+      handleChange(value, validationType);
+    }
+  }, [handleChange]);
 
   const setItemRealImage = useCallback((itemId, file) => {
     setForm((current) => ({
@@ -224,100 +248,100 @@ export function useOrdersLogic() {
     [refreshOrders, refreshProducts],
   );
 
-const statusCounts = () => {
-  const counts = { all: orders.length };
+  const statusCounts = () => {
+    const counts = { all: orders.length };
 
-  for (const status of STATUSES) {
-    counts[status] = orders.filter((order) => order.status === status).length;
+    for (const status of STATUSES) {
+      counts[status] = orders.filter((order) => order.status === status).length;
+    }
+
+    return counts;
   }
 
-  return counts;
-}
+  const stats = () => {
+    const countByStatus = (status) =>
+      orders.filter((order) => order.status === status).length;
 
-const stats = () => {
-  const countByStatus = (status) =>
-    orders.filter((order) => order.status === status).length;
+    return {
+      total: orders.length,
+      pending: countByStatus("pending"),
+      inProgress: orders.filter((order) =>
+        ["confirmed", "processing"].includes(order.status),
+      ).length,
+      shipped: countByStatus("shipped"),
+      delivered: countByStatus("delivered"),
+      cancelled: countByStatus("cancelled"),
+      revenue: orders
+        .filter((order) => order.status !== "cancelled")
+        .reduce((total, order) => total + Number(order.totalAmount || 0), 0),
+    };
+  }
 
-  return {
-    total: orders.length,
-    pending: countByStatus("pending"),
-    inProgress: orders.filter((order) =>
-      ["confirmed", "processing"].includes(order.status),
-    ).length,
-    shipped: countByStatus("shipped"),
-    delivered: countByStatus("delivered"),
-    cancelled: countByStatus("cancelled"),
-    revenue: orders
-      .filter((order) => order.status !== "cancelled")
-      .reduce((total, order) => total + Number(order.totalAmount || 0), 0),
-  };
-}
+  const filteredOrders = () => {
+    const query = search.trim().toLowerCase();
 
-const filteredOrders = () => {
-  const query = search.trim().toLowerCase();
+    const orders = filteredOrdersByModerator();
 
-  const orders = filteredOrdersByModerator();
+    return orders
+      .filter((order) => {
+        const matchesStatus =
+          statusFilter === "all" || order.status === statusFilter;
 
-  return orders
-    .filter((order) => {
-      const matchesStatus =
-        statusFilter === "all" || order.status === statusFilter;
+        const itemNames = (Array.isArray(order.items) ? order.items : [])
+          .map((item) => item.name || item.productName || "")
+          .join(" ");
 
-      const itemNames = (Array.isArray(order.items) ? order.items : [])
-        .map((item) => item.name || item.productName || "")
-        .join(" ");
+        const searchableText = [
+          order.orderNumber,
+          getCustomerName(order),
+          getCustomerPhone(order),
+          getCustomerEmail(order),
+          order.shippingAddress,
+          itemNames,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
 
-      const searchableText = [
-        order.orderNumber,
-        getCustomerName(order),
-        getCustomerPhone(order),
-        getCustomerEmail(order),
-        order.shippingAddress,
-        itemNames,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
+        return matchesStatus && searchableText.includes(query);
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() -
+          new Date(a.createdAt || 0).getTime(),
+      );
+  }
 
-      return matchesStatus && searchableText.includes(query);
-    })
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt || 0).getTime() -
-        new Date(a.createdAt || 0).getTime(),
-    );
-}
+  const filteredProducts = () => {
+    const query = (form.productSearch || "").trim().toLowerCase();
+    const list = Array.isArray(products) ? products : [];
 
-const filteredProducts = () => {
-  const query = (form.productSearch || "").trim().toLowerCase();
-  const list = Array.isArray(products) ? products : [];
+    return list.filter((product) => {
+      if (!query) return true;
 
-  return list.filter((product) => {
-    if (!query) return true;
-
-    return (
-      String(product.name || "").toLowerCase().includes(query) ||
-      String(product.itemId ?? "").toLowerCase().includes(query)
-    );
-  });
-}
+      return (
+        String(product.name || "").toLowerCase().includes(query) ||
+        String(product.itemId ?? "").toLowerCase().includes(query)
+      );
+    });
+  }
 
 
-const selectedProduct = useMemo(
-  () =>
-    (Array.isArray(products) ? products : []).find(
-      (product) => String(product.itemId) === form.productId,
-    ) || null,
-  [products, form.productId],
-);
+  const selectedProduct = useMemo(
+    () =>
+      (Array.isArray(products) ? products : []).find(
+        (product) => String(product.itemId) === form.productId,
+      ) || null,
+    [products, form.productId],
+  );
 
-const estimatedSubtotal = 
-  () =>
-    (form.items || []).reduce(
-      (total, item) =>
-        total + Number(item.unitPrice || 0) * Number(item.quantity || 0),
-      0,
-    )
+  const estimatedSubtotal =
+    () =>
+      (form.items || []).reduce(
+        (total, item) =>
+          total + Number(item.unitPrice || 0) * Number(item.quantity || 0),
+        0,
+      )
 
   const parsedShippingCost = Number(form.shippingCost);
 
@@ -408,27 +432,27 @@ const estimatedSubtotal =
 
       const nextItems = existing
         ? current.items.map((item) =>
-            Number(item.itemId) === itemId
-              ? {
-                  ...item,
-                  quantity: Number(item.quantity) + requestedQuantity,
-                  availableStock: stock,
-                }
-              : item,
-          )
-        : [
-            ...current.items,
-            {
-              itemId,
-              name: selectedProduct.name || `Item ${itemId}`,
-              quantity: requestedQuantity,
-              priceType,
-              unitPrice: Number(unitPrice),
+          Number(item.itemId) === itemId
+            ? {
+              ...item,
+              quantity: Number(item.quantity) + requestedQuantity,
               availableStock: stock,
-              imagePath: selectedProduct.imagePath || null,
-              realImageFile: null,
-            },
-          ];
+            }
+            : item,
+        )
+        : [
+          ...current.items,
+          {
+            itemId,
+            name: selectedProduct.name || `Item ${itemId}`,
+            quantity: requestedQuantity,
+            priceType,
+            unitPrice: Number(unitPrice),
+            availableStock: stock,
+            imagePath: selectedProduct.imagePath || null,
+            realImageFile: null,
+          },
+        ];
 
       return {
         ...current,
@@ -463,10 +487,10 @@ const estimatedSubtotal =
         items: current.items.map((entry) =>
           String(entry.itemId) === String(itemId)
             ? {
-                ...entry,
-                quantity: nextQuantity,
-                availableStock: stock,
-              }
+              ...entry,
+              quantity: nextQuantity,
+              availableStock: stock,
+            }
             : entry,
         ),
       }));
@@ -505,7 +529,6 @@ const estimatedSubtotal =
           customerName: form.customerName,
           customerPhone: form.customerPhone,
 
-          // نمرر الملفات للدالة، وهي تفصلها عن بيانات JSON.
           items: form.items,
 
           shippingAddress: form.shippingAddress,
@@ -660,6 +683,13 @@ const estimatedSubtotal =
     getOrderTotal,
     formatMoney,
     formatDate,
+
+    selectValid,
+    textValid,
+    phoneValid,
+    handleShowPassword,
+    showPassword,
+    handleChange,
 
     setUnitPrice,
     unit,
