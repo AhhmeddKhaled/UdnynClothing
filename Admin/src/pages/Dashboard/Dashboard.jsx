@@ -70,7 +70,7 @@ export default function Dashboard() {
   // Error
   if (error) {
     return (
-      <DataError />
+      <DataError imageSrc="/svg/dashboard.svg"/>
     );
   }
 

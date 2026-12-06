@@ -35,8 +35,12 @@
 /* Primary */
 .btn-primary {
   background: var(--color-plum);
-  color: var(--color-card);
+  color: #ffffff;
   border-color: var(--color-plum);
+
+  > * {
+  color: #ffffff;
+  }
 }
 
 .btn-primary:hover:not(:disabled) {

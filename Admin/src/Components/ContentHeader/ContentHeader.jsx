@@ -3,12 +3,11 @@ import styles from "./ContentHeader.module.css";
 export default function ContentHeader({
   title,
   subTitle,
-  user,
-  sessionTime,
   action,
+  classess
 }) {
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${classess}`}>
       <div className={styles.headerText}>
         <h2>{title}</h2>
         <p>{subTitle}</p>

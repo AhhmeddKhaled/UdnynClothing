@@ -1,58 +1,32 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { authFetch } from "../services/UsersServices.js";
+import { useFetchData } from "../Hooks/useFetchData.jsx";
 
 export function useUsersLogic() {
-  const [users, setUsers] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [q, setQ] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const {
+    data,
+    setData: setUsers,
+    loading,
+    setLoading,
+    error,
+    setError,
+    load
+  } = useFetchData("/api/users",{ initialData: [], enabled: true });
 
-    try {
-      const res = await authFetch("/api/users", {
-        cache: "no-store",
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Couldn't load users");
-      }
-
-      setUsers(Array.isArray(data.users) ? data.users : []);
-    } catch (err) {
-      setError(err.message || "Couldn't load users");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const filteredUsers = useMemo(() => {
-    const search = q.trim().toLowerCase();
+  const users = Array.isArray(data.users) ? data.users : [];
 
-    if (!search) return users || [];
-
-    return (users || []).filter(
-      (item) =>
-        item.name?.toLowerCase().includes(search) ||
-        item.email?.toLowerCase().includes(search),
-    );
-  }, [users, q]);
-
+  const allUser = users;
+  
   return {
-    users,
-    filteredUsers,
+    allUser,
     loading,
     error,
-    q,
-    setQ,
     load,
   };
 }

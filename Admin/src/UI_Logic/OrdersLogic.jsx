@@ -335,13 +335,11 @@ export function useOrdersLogic() {
     [products, form.productId],
   );
 
-  const estimatedSubtotal =
-    () =>
-      (form.items || []).reduce(
-        (total, item) =>
-          total + Number(item.unitPrice || 0) * Number(item.quantity || 0),
-        0,
-      )
+  const estimatedSubtotal = (form.items || []).reduce(
+  (total, item) =>
+    total + Number(item.unitPrice || 0) * Number(item.quantity || 0),
+  0,
+);
 
   const parsedShippingCost = Number(form.shippingCost);
 

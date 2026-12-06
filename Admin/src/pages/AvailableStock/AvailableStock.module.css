@@ -1,3 +1,8 @@
+.header {
+  label {
+    /* color: #ffffff; */
+  }
+}
 .table {
   min-width: 100%;
   width: max-content;

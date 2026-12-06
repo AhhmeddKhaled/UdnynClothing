@@ -19,14 +19,34 @@ export default function Users() {
 
   const {
     users,
-    filteredUsers,
+    allUser,
     loading,
     error,
-    q,
-    setQ,
     load,
   } = useUsersLogic();
 
+    const actions = [
+      {
+        element: () => (
+          <Button
+            variant="details"
+            // disabled={Boolean(isDeleting)}
+          ></Button>
+        ),
+      },
+      {
+        element: () => (
+          <Button
+            variant="delete"
+            // onClick={() => {
+            //   deleteOrder(order?._id);
+            // }}
+            // disabled={Boolean(isDeleting)}
+          />
+        ),
+      },
+    ];
+  
 
   // const actions = [
   //   {
@@ -70,16 +90,16 @@ export default function Users() {
 
 
 
-      <input
+      {/* <input
         className="users-search"
         type="search"
         placeholder="Search by name or email"
         value={q}
         onChange={(event) => setQ(event.target.value)}
         aria-label="Search users by name or email"
-      />
+      /> */}
 
-      <Table tableHeader={USERS_TABLE_DATA} tableBody={filteredUsers} />
+      <Table tableHeader={USERS_TABLE_DATA} tableBody={allUser} actions={actions} />
 
     </section>
   );

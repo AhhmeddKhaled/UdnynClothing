@@ -8,17 +8,15 @@ import { useAvailableStockLogic } from "../../UI_Logic/AvailableStockLogic.jsx";
 import ContentHeader from "../../Components/ContentHeader/ContentHeader.jsx";
 import ViewImage from "../../Components/ViewImage/ViewImage";
 
+// IMPORT COMPONENTS 
 import {
   Form,
   FieldInputGroup,
   FieldSelectGroup,
 } from "../../Components/Form/Form";
-
 import Button from "../../Components/Button/Button";
+import DataError from "../../Components/DataError/DataError";
 
-// =====================================
-// Product Image
-// =====================================
 
 const ProductImage = memo(function ProductImage({
   product,
@@ -208,10 +206,6 @@ export default function AvailableStock() {
     clearFilters,
   } = useAvailableStockLogic();
 
-  // =====================================
-  // Stable Callbacks
-  // =====================================
-
   const handleSelectAll = useCallback(
     (event) => {
       const visibleIds = filteredProducts.map((product) =>
@@ -244,6 +238,7 @@ export default function AvailableStock() {
         : previous.filter((selectedId) => selectedId !== id),
     );
   }, []);
+
   const handleOpenImage = useCallback((product) => {
     setSelectedImage(product.imagePath || product.image || null);
   }, []);
@@ -251,10 +246,6 @@ export default function AvailableStock() {
   const handleCloseImage = useCallback(() => {
     setSelectedImage(null);
   }, []);
-
-  // =====================================
-  // Mobile Product Details
-  // =====================================
 
   const renderProductDetails = (product) => {
     const details = [
@@ -275,16 +266,20 @@ export default function AvailableStock() {
     ));
   };
 
-  if (loading) {
-    return <LoadingSpinner />;
-  }
-
+  
   const allVisibleSelected =
     filteredProducts.length > 0 &&
     filteredProducts.every((product) =>
       selectedProducts.includes(String(product.itemId)),
     );
 
+    if (loading) {
+    return <LoadingSpinner />;
+  }
+
+      if (error) {
+    return <DataError imageSrc="/svg/availableStock.svg"/>;
+  }
   return (
     <section className={styles.availableStockPage}>
       {/* Page Header */}
@@ -293,6 +288,7 @@ export default function AvailableStock() {
         <ContentHeader
           title="Available Stock"
           subTitle="Manage your products and available inventory"
+          classess={styles.header}
           action={
             canImport && (
               <Button variant="primary" radius="radius-md">
