@@ -332,7 +332,10 @@ export default function AvailableStock() {
       {/* Search and Filters */}
 
       <section className={styles.availableStockToolbar}>
-        <Form>
+        <Form
+        classess={styles.filterForm}
+        width="full"
+        >
           <FieldInputGroup
             label={{
               id: "stock-search",

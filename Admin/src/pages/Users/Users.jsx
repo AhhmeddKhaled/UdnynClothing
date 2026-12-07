@@ -23,6 +23,7 @@ export default function Users() {
     loading,
     error,
     load,
+    deletUser
   } = useUsersLogic();
 
     const actions = [
@@ -35,13 +36,15 @@ export default function Users() {
         ),
       },
       {
-        element: () => (
+        element: (user) => (
           <Button
             variant="delete"
-            // onClick={() => {
-            //   deleteOrder(order?._id);
-            // }}
-            // disabled={Boolean(isDeleting)}
+            onClick={() => {
+              console.log(user);
+              
+              deletUser(user?._id);
+            }}
+            disabled={loading}
           />
         ),
       },
@@ -53,7 +56,7 @@ export default function Users() {
   //     element: (users) => (
   //       <Button
   //         variant="details"
-  //         disabled={Boolean(deletingOrderId)}
+  //         disabled={loading}
   //         onClick={() => setSelectedOrder(order)}
   //       ></Button>
   //     ),
@@ -87,17 +90,6 @@ export default function Users() {
           </Button>
         }
       />
-
-
-
-      {/* <input
-        className="users-search"
-        type="search"
-        placeholder="Search by name or email"
-        value={q}
-        onChange={(event) => setQ(event.target.value)}
-        aria-label="Search users by name or email"
-      /> */}
 
       <Table tableHeader={USERS_TABLE_DATA} tableBody={allUser} actions={actions} />
 

@@ -2,13 +2,15 @@
 import { useCallback, useState } from "react";
 import { getToken } from "../services/UsersServices.js";
 
-export default function useDeleteItem() {
+const API_URL = import.meta.env.VITE_API_URL;
+
+export default function useDeleteItem(url) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState(null);
 
   const deleteItem = useCallback(async (id) => {
     if (!id) {
-      throw new Error("Order ID is required");
+      throw new Error("ID is required");
     }
 
     const token = getToken();
@@ -18,7 +20,7 @@ export default function useDeleteItem() {
       setError(null);
 
       const response = await fetch(
-        `http://localhost:5000/api/orders/${id}`,
+        `${API_URL}${url}${id}`,
         {
           method: "DELETE",
           headers: {
@@ -45,7 +47,7 @@ export default function useDeleteItem() {
     } finally {
       setIsDeleting(false);
     }
-  }, []);
+  }, [url]);
 
   return {
     deleteItem,

@@ -35,7 +35,6 @@
   justify-content: flex-end;
   gap: var(--space-3);
   grid-area: action;
-
 }
 
 .headerAction {
@@ -44,10 +43,12 @@
   gap: var(--space-2);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 750px) {
   .header {
-  grid-template-areas: "text" "action";
-  text-align: left;
+    display: flex;
+    flex-direction: column;
+    grid-template-areas: "text" "action";
+    /* text-align: left; */
   }
 
   .header-text h2 {
@@ -58,8 +59,9 @@
     font-size: var(--text-xs);
   }
 
-  .header-right {
+  .headerRight {
     gap: var(--space-2);
+    justify-content: flex-start;
   }
 
   .header-avatar {

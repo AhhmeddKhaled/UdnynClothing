@@ -185,6 +185,7 @@ export default function Sidebar({ user, onLogout }) {
               aria-disabled={!isAdmin}
               disabled={!isAdmin}
               tabIndex={isAdmin ? 0 : -1}
+              onClick={() => handleNavigation()}
             >
               <span className={styles.icon}>
                 {item.icon}

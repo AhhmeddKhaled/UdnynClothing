@@ -2,21 +2,21 @@
    Layout
    Uses Global Design System Tokens
    ====================================================== */
-
-.loShell {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) ;
-  min-height: 100dvh;
-  background: var(--color-sand);
-  color: var(--color-ink);
-}
-
 .loShell.ltr {
   direction: ltr;
 }
 
 .loShell.rtl {
   direction: rtl;
+}
+
+.loShell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100dvh;
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
 }
 
 .loContent {
@@ -28,10 +28,10 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
-
 /* ======================================================
    Footer
    ====================================================== */
@@ -52,6 +52,19 @@
    ====================================================== */
 
 @media (max-width: 860px) {
+
+  .loShell {
+    display: flex;
+    min-width: 0;
+  }
+
+  .loContent {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-top: 68px;
+    grid-template-columns: minmax(0, 1fr);
+  }
   .footer {
     flex-direction: column;
     align-items: flex-start;

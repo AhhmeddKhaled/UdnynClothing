@@ -1,7 +1,7 @@
-.header {
-  label {
-    /* color: #ffffff; */
-  }
+form.filterForm {
+  width: 100%;
+  margin: var(--space-6) 0;
+  display: flex;
 }
 .table {
   min-width: 100%;
@@ -105,5 +105,18 @@
   th.productSelect {
     text-align: center;
     display: flex;
+  }
+}
+
+@media (max-width: 860px) {
+  .filterForm {
+    flex-direction: column;
+    align-items: flex-start;
+
+    > div,
+    input,
+    select {
+      width: 100%;
+    }
   }
 }
