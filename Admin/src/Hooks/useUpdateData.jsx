@@ -25,7 +25,6 @@ export default function useUpdateData(id) {
         body: JSON.stringify({ status: newStatus }),
       });
 
-      if (!response.ok) {
         if (!response.ok) {
           const errorData = await response.json().catch(() => null);
           setLoading(false);
@@ -38,7 +37,6 @@ export default function useUpdateData(id) {
               `Failed to update: ${response.status}`,
           );
         }
-      }
 
       const data = await response.json().catch(() => null);
 

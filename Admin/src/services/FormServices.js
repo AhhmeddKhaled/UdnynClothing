@@ -15,7 +15,7 @@ export function formValidition(inputType, value, fieldType = "input") {
       const emailValid = emailRegex.test(value);
 
       const message = emailValid
-        ? "Valid Email"
+        ? ""
         : "Email Not Valid, Please Try Again";
 
       return { emailValid, message };
@@ -26,7 +26,7 @@ export function formValidition(inputType, value, fieldType = "input") {
       const passwordValid = passwordRegex.test(value);
 
       const message = passwordValid
-        ? "Valid Password"
+        ? ""
         : "Password must be at least 8 characters and include a capital letter, a special character (@ or #), and a number.";
 
       return { passwordValid, message };

@@ -4,10 +4,12 @@ import styles from "./Form.module.css";
 
 import { IoIosSearch } from "react-icons/io";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
+import { MdOutlineMailOutline } from "react-icons/md";
+import { TfiQuoteLeft } from "react-icons/tfi";
 
 import useFormLogic from "../../UI_Logic/FormLogic";
 
-export function Form({ children, onSubmit, width = "fit" , classess}) {
+export function Form({ children, onSubmit, width, classess }) {
   return (
     <form
       onSubmit={onSubmit}
@@ -85,6 +87,7 @@ export function FieldInputGroup({
           autoFocus={inputOptions.focus || false}
           min={inputOptions.min}
           stip={inputOptions.stip}
+          ref={inputOptions.ref}
         />
 
         <span
@@ -92,13 +95,24 @@ export function FieldInputGroup({
         >
           {statusMessage}
         </span>
-        {inputOptions.type === "search" ?
-          <span className={styles.iconSearch}>
-            <IoIosSearch size={24} />
-          </span> :
-          ""}
+        <span className={styles.icon}>
+          {inputOptions.type === "search" && <IoIosSearch size={24} />}
 
-        {inputOptions.type === "password" ? (
+          {inputOptions.type === "email" && <MdOutlineMailOutline size={24} />}
+
+          {inputOptions.type === "text" && <TfiQuoteLeft size={24} />}
+
+
+          {inputOptions.type === "password" && showPassword &&
+            <FaRegEye className={styles.clicked} size={24} onClick={handleShowPassword} />
+          }
+
+          {inputOptions.type === "password" && !showPassword &&
+            <FaRegEyeSlash className={styles.clicked} size={24} onClick={handleShowPassword} />
+          }
+        </span>
+
+        {/* {inputOptions.type === "password" ? (
           <span className={styles.iconPassword}>
             {showPassword ? (
               <FaRegEye size={24} onClick={() => handleShowPassword()} />
@@ -108,7 +122,7 @@ export function FieldInputGroup({
           </span>
         ) : (
           ""
-        )}
+        )} */}
       </div>
     </div>
   );

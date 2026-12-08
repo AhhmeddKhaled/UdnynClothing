@@ -69,11 +69,6 @@ form.full {
   width: 100;
 }
 
-form.fit {
-  width: 460px;
-  height: 400px;
-}
-
 input,
 select,
 textarea {

@@ -1,4 +1,4 @@
-import "./Users.css";
+import styles from "./Users.module.css";
 import { useOutletContext } from "react-router-dom";
 
 import ContentHeader from "../../Components/ContentHeader/ContentHeader.jsx";
@@ -8,89 +8,196 @@ import { useUsersLogic } from "../../UI_Logic/UsersLogic.jsx";
 import Table from "../../Components/Table/Table.jsx";
 import Button from "../../Components/Button/Button";
 
-import { USERS_TABLE_DATA } from "../../services/UsersServices.js";
+import { USERS_TABLE_DATA, ROLES_LIST } from "../../services/UsersServices.js";
+import { FieldInputGroup, Form, FieldSelectGroup } from "../../Components/Form/Form";
+import { useRef } from "react";
 
 
 export default function Users() {
+
+  const inputRef = useRef();
+
+console.log(inputRef.current?.classList[2]);
+
   const { theme, user } = useOutletContext() ?? {
     theme: "light",
     user: null,
   };
 
   const {
-    users,
     allUser,
+    setUsers,
     loading,
-    error,
+    fetchError,
     load,
-    deletUser
+
+    addItem: addUser,
+    isAdding,
+    addingError,
+
+    deletUser,
+    isDeleting,
+    deletError,
+
+    userForm,
+    setUserForm,
+
+    showPassword,
+    handleShowPassword
   } = useUsersLogic();
 
-    const actions = [
-      {
-        element: () => (
-          <Button
-            variant="details"
-            // disabled={Boolean(isDeleting)}
-          ></Button>
-        ),
-      },
-      {
-        element: (user) => (
-          <Button
-            variant="delete"
-            onClick={() => {
-              console.log(user);
-              
-              deletUser(user?._id);
-            }}
-            disabled={loading}
-          />
-        ),
-      },
-    ];
-  
 
-  // const actions = [
-  //   {
-  //     element: (users) => (
-  //       <Button
-  //         variant="details"
-  //         disabled={loading}
-  //         onClick={() => setSelectedOrder(order)}
-  //       ></Button>
-  //     ),
-  //   },
-  //   {
-  //     element: (users) => (
-  //       <Button
-  //         variant="delete"
-  //         onClick={() => deleteOrder(order)}
-  //         disabled={Boolean(deletingOrderId)}
-  //         // loading={deletingOrderId === orderId}
-  //         aria-label={`Delete order ${order.orderNumber || ""}`}
-  //       ></Button>
-  //     ),
-  //   },
-  // ];
+  const actions = [
+    {
+      element: () => (
+        <Button
+          variant="details"
+          disabled={Boolean(isDeleting)}
+        ></Button>
+      ),
+    },
+    {
+      element: (us) => (
+        <Button
+          variant="delete"
+          onClick={async () => {
+            try {
+              await deletUser(us?._id);
 
-  // (filteredUsers);
-  
-  if(loading) return <LoadingSpinner />
-  
+              setUsers((current) => ({
+                ...current,
+                users: current.users.filter(user => user._id !== us._id)
+              }));
+            } catch (err) {
+              console.error(err);
+            }
+          }}
+          disabled={isDeleting}
+        />
+      ),
+    }
+  ];
+
+
+  if (loading) return <LoadingSpinner />
+
   return (
-    <section className="users" data-theme={theme}>
+    <section className={styles.users} data-theme={theme}>
       <ContentHeader
         title="Users"
         subTitle="Manage registered accounts and their access"
         user={user}
         action={
-          <Button>
+          <Button
+            onClick={() => addUser({
+              "name": "Ahmed Mohamed",
+              "email": "moderator@yednin.com",
+              "password": "Mod@2026Test",
+              "role": "moderator"
+            })}
+          >
             add user
           </Button>
         }
       />
 
+      <Form classess={styles.userForm}>
+        <FieldInputGroup
+          label={{
+            name: "name"
+          }}
+
+          inputOptions={{
+            id: "name",
+            type: "text",
+            required: true,
+            disabled: isAdding,
+            value: userForm.name,
+            onChange: (e) => {
+              setUserForm((user) => ({
+                ...user,
+                name: e.target.value
+              })
+              )
+            }
+
+          }}
+        />
+
+        <FieldInputGroup
+          label={{
+            name: "email"
+          }}
+
+          inputOptions={{
+            id: "email",
+            type: "email",
+            required: true,
+            disabled: isAdding,
+            value: userForm.email,
+            onChange: (e) => {
+              setUserForm((user) => ({
+                ...user,
+                email: e.target.value
+              })
+              )
+            }
+
+          }}
+        />
+
+        <FieldInputGroup
+          label={{
+            name: "password"
+          }}
+
+          inputOptions={{
+            id: "password",
+            type: "password",
+            required: true,
+            disabled: isAdding,
+            value: userForm.password,
+            ref: inputRef,
+            onChange: (e) => {
+              setUserForm((user) => ({
+                ...user,
+                password: e.target.value
+              })
+              )
+            }
+
+          }}
+          showPassword={showPassword}
+          handleShowPassword={handleShowPassword}
+        />
+
+        <FieldSelectGroup
+          label={{
+            name: "role"
+          }}
+
+          selectOptions={{
+            id: "role",
+            required: true,
+            disabled: isAdding,
+            value: userForm.role,
+            selectList: ROLES_LIST,
+            startValue: "Select Role",
+            onChange: (e) => {
+              setUserForm((user) => ({
+                ...user,
+                role: e.target.value
+              })
+              )
+            }
+
+          }}
+        />
+
+        <Button>
+          add user
+        </Button>
+      </Form>
       <Table tableHeader={USERS_TABLE_DATA} tableBody={allUser} actions={actions} />
 
     </section>

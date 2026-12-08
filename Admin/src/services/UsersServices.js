@@ -41,6 +41,12 @@ export const userRediect =  {
   },
 }
 
+export const ROLES_LIST = [
+  "admin",
+  "moderator",
+  "super moderator"
+]
+
 export function HomeRedirect() {
   const role = getRole();
 
