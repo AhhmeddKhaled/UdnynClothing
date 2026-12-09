@@ -20,6 +20,7 @@ export function useUsersLogic() {
     loading,
     setLoading,
     error: fetchError,
+    setError: setFetchError,
     load
   } = useFetchData("/api/users", { initialData: [], enabled: true });
 
@@ -31,7 +32,9 @@ export function useUsersLogic() {
 
   const {
     error: addingError,
+    setError: setAddingError,
     loading: isAdding,
+    setLoading: setAddingLoading,
     addItem
   } = useAddItem("/api/users/");
 
@@ -44,6 +47,22 @@ export function useUsersLogic() {
     load();
   }, [load]);
 
+  const handleSubmit = async (e, setOpenFly) => {
+    e.preventDefault();
+
+    setAddingError("");
+
+    try {
+      const response = await addItem(userForm);
+      await load();
+
+      setOpenFly(false);
+
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const users = Array.isArray(data.users) ? data.users : [];
 
   const allUser = users;
@@ -54,10 +73,12 @@ export function useUsersLogic() {
     loading,
     fetchError,
     load,
-    
+
     addItem,
     isAdding,
+    setAddingLoading,
     addingError,
+    setAddingError,
 
     deletUser,
     isDeleting,
@@ -67,6 +88,7 @@ export function useUsersLogic() {
     setUserForm,
 
     showPassword,
-    handleShowPassword
+    handleShowPassword,
+    handleSubmit
   };
 }

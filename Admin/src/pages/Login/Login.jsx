@@ -4,7 +4,7 @@ import { useState } from "react";
 import styles from "./Login.module.css";
 
 // IMPORT UI COMPONENTS
-import useFormLogic  from "../../UI_Logic/FormLogic.jsx";
+import useFormLogic from "../../UI_Logic/FormLogic.jsx";
 
 // IMPORT LOGIN SERVICES
 import { useLanguage } from "../../context/LanguageContext";
@@ -27,11 +27,14 @@ export default function Login() {
     password,
     setPassword,
     valid,
-    loading
+    loading,
+    showPassword,
+    handleShowPassword
   } = logic;
+
   return (
     <div className={styles.loginWrap} dir={language === "ar" ? "rtl" : "ltr"}>
-      <Form onSubmit={handleSubmit}>
+      <Form onSubmit={handleSubmit} classess={styles.loginForm}>
         <h1>{t("login", "title")}</h1>
 
         <FieldInputGroup
@@ -65,6 +68,9 @@ export default function Login() {
             maxLength: 16,
             onChange: (e) => setPassword(e.target.value),
           }}
+          showPassword={showPassword}
+              handleShowPassword={handleShowPassword}
+
         />
 
         <FieldInputGroup

@@ -8,9 +8,13 @@ import { useLanguage } from "../../context/LanguageContext";
 import Notifications from "./Notifications.jsx";
 import Language from "./Language";
 import Avatar from "./Avatar.jsx";
+import { getUser } from "../../services/UsersServices";
 
 export default function ToolBar() {
-    const { language, t } = useLanguage();
+  
+  const user = getUser();
+
+  const { language, t } = useLanguage();
 
   return (
     <div className={styles.toolBar} dir={language === "ar" ? "rtl" : "ltr"}>
@@ -33,10 +37,12 @@ export default function ToolBar() {
 
         </div>
         <div className={styles.toolBarUserInfo}>
-          <span className={styles.toolBarUserInfoName}>ahmed khaled</span>
+          <span className={styles.toolBarUserInfoName}>
+            {user.name}
+          </span>
 
           <span className={styles.toolBarUserInfoEmail}>
-            ahmedkhaled229@gmail.com
+            {user.email}
           </span>
         </div>
 

@@ -67,7 +67,7 @@ function formatTableItem(key, formattedValue) {
   }
 }
 
-export default function Table({ tableHeader, tableBody, actions = null }) {
+export default function Table({ tableHeader, tableBody, actions = null, classess }) {
   const [selectedProducts, setSelectedProducts] = useState([]);
   const selectAllRef = useRef(null);
 
@@ -115,7 +115,7 @@ export default function Table({ tableHeader, tableBody, actions = null }) {
   }, []);
 
   return (
-    <table className={styles.table}>
+    <table className={`${styles.table} ${classess}`}>
       <thead>
         <tr>
           <th className={styles.productSelect}>

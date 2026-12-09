@@ -7,14 +7,17 @@ export default function useAddItem(url) {
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
 
-    
+
     const addItem = async (item) => {
-        
+
         try {
             const token = getToken();
             setError(null)
             setLoading(true);
-            const response = await fetch(`${API_URL}${url}`,{
+
+            console.log("Data being sent:", item);
+            console.log("JSON payload:", JSON.stringify(item));
+            const response = await fetch(`${API_URL}${url}`, {
                 method: "POST",
                 headers: {
                     "Content-type": "application/json",
@@ -23,11 +26,11 @@ export default function useAddItem(url) {
                 body: JSON.stringify(item)
             })
 
-            if(!response.ok) {
+            if (!response.ok) {
                 const errorData = await response.json().catch(() => null);
 
                 console.log(errorData);
-                
+
                 throw new Error(
                     errorData?.message || errorData?.error || `Faild To Add ${response.status}`
                 )
@@ -36,7 +39,7 @@ export default function useAddItem(url) {
             const data = await response.json();
 
             return data;
-        } catch(err) {
+        } catch (err) {
             setError(err);
             throw err
         } finally {
@@ -46,7 +49,9 @@ export default function useAddItem(url) {
 
     return {
         error,
+        setError,
         loading,
+        setLoading,
         addItem
     }
 }

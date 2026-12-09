@@ -13,19 +13,27 @@
 
 .userForm {
   display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  margin: var(--space-6) 0;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 300px;
+  padding: var(--space-4);
+
+  select {
+    width: 100%;
+  }
 }
+
 .users-search:focus-visible {
   outline: 2px solid var(--d-accent);
   outline-offset: 1px;
 }
 
-.users-table th,
-.users-table td {
-  padding: 10px 16px;
-}
-.users-email {
-  color: var(--d-ink-soft);
+.userTable {
+  tbody {
+    tr {
+      td:nth-child(4) {
+        text-transform: capitalize;
+      }
+    }
+  }
 }

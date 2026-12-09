@@ -9,7 +9,9 @@ import { TfiQuoteLeft } from "react-icons/tfi";
 
 import useFormLogic from "../../UI_Logic/FormLogic";
 
-export function Form({ children, onSubmit, width, classess }) {
+export function Form({ children, onSubmit, width, classess, openClosed = false }) {
+  const [openForm, setOpenForm] = useState(true);
+
   return (
     <form
       onSubmit={onSubmit}
@@ -149,6 +151,7 @@ export function FieldSelectGroup({ label = {}, selectOptions = {} }) {
           className={selectOptions.valid ? styles.valid : styles.inValid}
           id={selectOptions.id}
           value={selectOptions.value}
+          required={selectOptions.required}
           onChange={(e) => {
             selectOptions.onChange?.(e);
             handleChange(e.target.value, selectOptions);

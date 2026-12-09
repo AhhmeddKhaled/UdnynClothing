@@ -7,17 +7,15 @@ import LoadingSpinner from "../../Components/LoadingSpinner/LoadingSpinner";
 import { useUsersLogic } from "../../UI_Logic/UsersLogic.jsx";
 import Table from "../../Components/Table/Table.jsx";
 import Button from "../../Components/Button/Button";
+import FlyContainer from "../../Components/FlyContainer/FlyContainer";
 
 import { USERS_TABLE_DATA, ROLES_LIST } from "../../services/UsersServices.js";
 import { FieldInputGroup, Form, FieldSelectGroup } from "../../Components/Form/Form";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 
 export default function Users() {
-
-  const inputRef = useRef();
-
-console.log(inputRef.current?.classList[2]);
+  const [openFly, setOpenFly] = useState(false);
 
   const { theme, user } = useOutletContext() ?? {
     theme: "light",
@@ -38,12 +36,15 @@ console.log(inputRef.current?.classList[2]);
     deletUser,
     isDeleting,
     deletError,
+    setAddingError,
+    setAddingLoading,
 
     userForm,
     setUserForm,
 
     showPassword,
-    handleShowPassword
+    handleShowPassword,
+    handleSubmit
   } = useUsersLogic();
 
 
@@ -79,6 +80,7 @@ console.log(inputRef.current?.classList[2]);
   ];
 
 
+
   if (loading) return <LoadingSpinner />
 
   return (
@@ -89,116 +91,115 @@ console.log(inputRef.current?.classList[2]);
         user={user}
         action={
           <Button
-            onClick={() => addUser({
-              "name": "Ahmed Mohamed",
-              "email": "moderator@yednin.com",
-              "password": "Mod@2026Test",
-              "role": "moderator"
-            })}
+            onClick={() => setOpenFly(true)}
           >
             add user
           </Button>
         }
       />
 
-      <Form classess={styles.userForm}>
-        <FieldInputGroup
-          label={{
-            name: "name"
-          }}
+      {openFly &&
+        <FlyContainer setOpenFly={setOpenFly}>
+          <Form classess={styles.userForm} openClosed onSubmit={(e) => handleSubmit(e, setOpenFly)}>
+            <FieldInputGroup
+              label={{
+                name: "name"
+              }}
 
-          inputOptions={{
-            id: "name",
-            type: "text",
-            required: true,
-            disabled: isAdding,
-            value: userForm.name,
-            onChange: (e) => {
-              setUserForm((user) => ({
-                ...user,
-                name: e.target.value
-              })
-              )
-            }
+              inputOptions={{
+                id: "name",
+                type: "text",
+                required: true,
+                disabled: isAdding,
+                value: userForm.name,
+                onChange: (e) => {
+                  setUserForm((user) => ({
+                    ...user,
+                    name: e.target.value
+                  })
+                  )
+                }
 
-          }}
-        />
+              }}
+            />
 
-        <FieldInputGroup
-          label={{
-            name: "email"
-          }}
+            <FieldInputGroup
+              label={{
+                name: "email"
+              }}
 
-          inputOptions={{
-            id: "email",
-            type: "email",
-            required: true,
-            disabled: isAdding,
-            value: userForm.email,
-            onChange: (e) => {
-              setUserForm((user) => ({
-                ...user,
-                email: e.target.value
-              })
-              )
-            }
+              inputOptions={{
+                id: "email",
+                type: "email",
+                required: true,
+                disabled: isAdding,
+                value: userForm.email,
+                onChange: (e) => {
+                  setUserForm((user) => ({
+                    ...user,
+                    email: e.target.value
+                  })
+                  )
+                }
 
-          }}
-        />
+              }}
+            />
 
-        <FieldInputGroup
-          label={{
-            name: "password"
-          }}
+            <FieldInputGroup
+              label={{
+                name: "password"
+              }}
 
-          inputOptions={{
-            id: "password",
-            type: "password",
-            required: true,
-            disabled: isAdding,
-            value: userForm.password,
-            ref: inputRef,
-            onChange: (e) => {
-              setUserForm((user) => ({
-                ...user,
-                password: e.target.value
-              })
-              )
-            }
+              inputOptions={{
+                id: "password",
+                type: "password",
+                required: true,
+                disabled: isAdding,
+                value: userForm.password,
+                onChange: (e) => {
+                  setUserForm((user) => ({
+                    ...user,
+                    password: e.target.value
+                  })
+                  )
+                }
 
-          }}
-          showPassword={showPassword}
-          handleShowPassword={handleShowPassword}
-        />
+              }}
+              showPassword={showPassword}
+              handleShowPassword={handleShowPassword}
+            />
 
-        <FieldSelectGroup
-          label={{
-            name: "role"
-          }}
+            <FieldSelectGroup
+              label={{
+                name: "role"
+              }}
 
-          selectOptions={{
-            id: "role",
-            required: true,
-            disabled: isAdding,
-            value: userForm.role,
-            selectList: ROLES_LIST,
-            startValue: "Select Role",
-            onChange: (e) => {
-              setUserForm((user) => ({
-                ...user,
-                role: e.target.value
-              })
-              )
-            }
+              selectOptions={{
+                id: "role",
+                required: true,
+                disabled: isAdding,
+                value: userForm.role,
+                selectList: ROLES_LIST,
+                startValue: "Select Role",
+                onChange: (e) => {
+                  setUserForm((user) => ({
+                    ...user,
+                    role: e.target.value
+                  })
+                  )
+                }
 
-          }}
-        />
+              }}
+            />
 
-        <Button>
-          add user
-        </Button>
-      </Form>
-      <Table tableHeader={USERS_TABLE_DATA} tableBody={allUser} actions={actions} />
+            <Button type="submit" disabled={isAdding}>
+              add user
+            </Button>
+          </Form>
+        </FlyContainer>
+      }
+
+      <Table classess={styles.userTable} tableHeader={USERS_TABLE_DATA} tableBody={allUser} actions={actions} />
 
     </section>
   );

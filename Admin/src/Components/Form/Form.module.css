@@ -3,6 +3,13 @@
   border-radius: var(--radius-md);
 }
 
+.openClosedForm {
+  font-size: var(--text-md);
+  font-weight: bold;
+  text-align: right;
+  cursor: pointer;
+}
+
 .fieldInputGroup,
 .fieldSelectGroup {
   display: flex;
@@ -15,12 +22,12 @@
   width: 100%;
 }
 
-.fieldInputGroup input.inValid {
+.fieldInputGroup input.inValid:not([type="submit"]) {
   border-color: var(--status-error-text);
   background-color: hsl(from var(--status-error-text) h s l / 0.1);
 }
 
-.fieldInputGroup input.valid {
+.fieldInputGroup input.valid:not([type="submit"]) {
   border-color: var(--status-success-text);
   background-color: hsl(from var(--status-success-text) h s l / 0.1);
 }
