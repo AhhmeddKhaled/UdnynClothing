@@ -2,9 +2,9 @@ import {
   GOVERNORATES,
   normalizeArabic as na,
   normalizeDigits,
-} from "./governorates.js";
+} from "./Governorates.js";
 
-export { normalizeDigits, normalizeArabic } from "./governorates.js";
+export { normalizeDigits, normalizeArabic } from "./Governorates.js";
 
 // ---------------------------------------------------------------------------
 // Phone helpers

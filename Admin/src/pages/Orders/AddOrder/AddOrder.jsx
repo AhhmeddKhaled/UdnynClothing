@@ -16,24 +16,23 @@ import { useLanguage } from "../../../context/LanguageContext";
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/orders`;
 
-// Services
+
+ // Services
 import {
   parseCustomerMessage,
   normalizePhone,
   isValidPhone,
-} from "./parseCustomerMessage.js";
+} from "./Parsecustomermessage.js";
 
 import {
   findGovernorateOption,
   getShippingFeeFor,
-} from "./governorates.js";
+} from "./Governorates.js";
 
 import { useOrdersLogic } from "../../../UI_Logic/OrdersLogic.jsx";
-import { PriceTypesList } from "../../../services/OrdersServices.js";
 
 // Components
 import RealImagePicker from "./RealImagePicker.jsx";
-
 import ContentHeader from "../../../Components/ContentHeader/ContentHeader.jsx";
 import Button from "../../../Components/Button/Button";
 import Tabs from "../../../Components/Tabs/Tabs.jsx";

@@ -296,7 +296,7 @@ async function uploadProductImage(
       `/uploads/${req.file.filename}`;
 
     const product =
-      await AvailableStock.(
+      await AvailableStock.findOneAndUpdate(
         {
           itemId,
           active: true,
