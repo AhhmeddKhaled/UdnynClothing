@@ -17,6 +17,7 @@ import Catalog from "./pages/Catalog/Catalog.jsx";
 import Orders from "./pages/Orders/Orders.jsx";
 import AddOrder from "./pages/Orders/AddOrder/AddOrder.jsx";
 
+
 // Change browser tab title based on current page
 function PageTitle() {
   const location = useLocation();
@@ -57,8 +58,10 @@ function AdminOnly({ children }) {
 // Redirect users based on role
 
 function App() {
+
   return (
     <>
+
       <PageTitle />
 
       <Routes>
@@ -93,7 +96,7 @@ function App() {
           <Route
             path="availableStock"
             element={
-                <AvailableStock />
+              <AvailableStock />
             }
           />
 

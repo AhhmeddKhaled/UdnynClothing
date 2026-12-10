@@ -1,4 +1,5 @@
-import { memo, useCallback, useState } from "react";
+
+import { memo, useCallback, useState, useEffect } from "react";
 
 import styles from "./AvailableStock.module.css";
 import { GoDotFill } from "react-icons/go";
@@ -8,7 +9,7 @@ import { useAvailableStockLogic } from "../../UI_Logic/AvailableStockLogic.jsx";
 import ContentHeader from "../../Components/ContentHeader/ContentHeader.jsx";
 import ViewImage from "../../Components/ViewImage/ViewImage";
 
-// IMPORT COMPONENTS 
+// IMPORT COMPONENTS
 import {
   Form,
   FieldInputGroup,
@@ -16,12 +17,20 @@ import {
 } from "../../Components/Form/Form";
 import Button from "../../Components/Button/Button";
 import DataError from "../../Components/DataError/DataError";
+import { useToast } from "../../Components/Toast/Usetoast";
+import Toast from "../../Components/Toast/Toast";
 
+import { useLanguage } from "../../context/LanguageContext";
+
+// =====================================
+// Product Image
+// =====================================
 
 const ProductImage = memo(function ProductImage({
   product,
   getImageUrl,
   onOpenImage,
+  tr,
 }) {
   const imageUrl = getImageUrl(product.imagePath || product.image);
 
@@ -30,7 +39,7 @@ const ProductImage = memo(function ProductImage({
       {imageUrl ? (
         <img
           src={imageUrl}
-          alt={product.name || `Product ${product.itemId}`}
+          alt={product.name || tr("productName")}
           loading="lazy"
           onClick={() => onOpenImage(product)}
           onError={(event) => {
@@ -38,7 +47,7 @@ const ProductImage = memo(function ProductImage({
           }}
         />
       ) : (
-        <span>No Image</span>
+        <span>{tr("noImage")}</span>
       )}
     </div>
   );
@@ -98,6 +107,7 @@ const ProductRow = memo(function ProductRow({
   fileInputRefs,
   openImagePicker,
   handleImageUpload,
+  tr,
 }) {
   return (
     <tr>
@@ -120,6 +130,7 @@ const ProductRow = memo(function ProductRow({
           product={product}
           getImageUrl={getImageUrl}
           onOpenImage={onOpenImage}
+          tr={tr}
         />
       </td>
 
@@ -131,7 +142,7 @@ const ProductRow = memo(function ProductRow({
             <GoDotFill />
           </span>
 
-          {product.active ? "active" : "Inactive"}
+          {product.active ? tr("active") : tr("inactive")}
         </span>
       </td>
 
@@ -145,7 +156,7 @@ const ProductRow = memo(function ProductRow({
             ""
           )}
 
-          {product.qty <= 0 ? "Out of stock" : product.qty}
+          {product.qty <= 0 ? tr("outOfStock") : product.qty}
         </span>
       </td>
 
@@ -174,8 +185,13 @@ const ProductRow = memo(function ProductRow({
 // =====================================
 
 export default function AvailableStock() {
+  const { t, language } = useLanguage();
+  const { toast, showToast, hideToast } = useToast();
+
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedProducts, setSelectedProducts] = useState([]);
+
+  const tr = (key) => t("availableStock", key);
 
   const {
     filteredProducts,
@@ -204,12 +220,18 @@ export default function AvailableStock() {
     handleImageUpload,
     handleImport,
     clearFilters,
+
+    successMessage,
   } = useAvailableStockLogic();
+
+  // =====================================
+  // Select All Products
+  // =====================================
 
   const handleSelectAll = useCallback(
     (event) => {
       const visibleIds = filteredProducts.map((product) =>
-        String(product.itemId),
+        String(product.itemId)
       );
 
       if (event.target.checked) {
@@ -220,12 +242,16 @@ export default function AvailableStock() {
         const visibleSet = new Set(visibleIds);
 
         setSelectedProducts((previous) =>
-          previous.filter((id) => !visibleSet.has(id)),
+          previous.filter((id) => !visibleSet.has(id))
         );
       }
     },
-    [filteredProducts],
+    [filteredProducts]
   );
+
+  // =====================================
+  // Select Single Product
+  // =====================================
 
   const handleSelectProduct = useCallback((productId, checked) => {
     const id = String(productId);
@@ -235,9 +261,13 @@ export default function AvailableStock() {
         ? previous.includes(id)
           ? previous
           : [...previous, id]
-        : previous.filter((selectedId) => selectedId !== id),
+        : previous.filter((selectedId) => selectedId !== id)
     );
   }, []);
+
+  // =====================================
+  // Image Viewer
+  // =====================================
 
   const handleOpenImage = useCallback((product) => {
     setSelectedImage(product.imagePath || product.image || null);
@@ -247,15 +277,19 @@ export default function AvailableStock() {
     setSelectedImage(null);
   }, []);
 
+  // =====================================
+  // Product Details (Mobile Cards)
+  // =====================================
+
   const renderProductDetails = (product) => {
     const details = [
-      ["Quantity", product.qty ?? 0],
-      ["Purchase Price", product.purchasePrice ?? 0],
-      ["Wholesale Price", product.wholesalePrice ?? 0],
-      ["Retail Price", product.retailPrice ?? 0],
-      ["Offer Price", product.offerPrice ?? 0],
-      ["Category", product.category || "-"],
-      ["Manufacturer", product.manufacturer || "-"],
+      [tr("quantity"), product.qty ?? 0],
+      [tr("purchasePrice"), product.purchasePrice ?? 0],
+      [tr("wholesalePrice"), product.wholesalePrice ?? 0],
+      [tr("retailPrice"), product.retailPrice ?? 0],
+      [tr("offerPrice"), product.offerPrice ?? 0],
+      [tr("category"), product.category || "-"],
+      [tr("manufacturer"), product.manufacturer || "-"],
     ];
 
     return details.map(([label, value]) => (
@@ -266,37 +300,83 @@ export default function AvailableStock() {
     ));
   };
 
-  
+  // =====================================
+  // Check Selected Products
+  // =====================================
+
   const allVisibleSelected =
     filteredProducts.length > 0 &&
     filteredProducts.every((product) =>
-      selectedProducts.includes(String(product.itemId)),
+      selectedProducts.includes(String(product.itemId))
     );
 
-    if (loading) {
+  // =====================================
+  // Import Success Toast
+  // =====================================
+
+  useEffect(() => {
+    if (successMessage) {
+      showToast(
+        t("availableStock", "importSuccess"),
+        "success",
+        {
+          title: t("toast", "success"),
+        }
+      );
+    }
+  }, [successMessage, showToast, language]);
+
+  // =====================================
+  // Loading & Error States
+  // =====================================
+
+  if (loading) {
     return <LoadingSpinner />;
   }
 
-      if (error) {
-    return <DataError imageSrc="/svg/availableStock.svg"/>;
+  if (error) {
+    return <DataError imageSrc="/svg/availableStock.svg" />;
   }
+
+  // =====================================
+  // Render
+  // =====================================
+
   return (
     <section className={styles.availableStockPage}>
+      {/* Toast */}
+
+      {toast && (
+        <Toast
+          key={toast.id}
+          {...toast}
+          message={toast.message}
+          status={toast.status}
+          title={toast.title}
+          onClose={hideToast}
+          closeLabel={t("toast", "close")}
+        />
+      )}
+
       {/* Page Header */}
 
       <section>
         <ContentHeader
-          title="Available Stock"
-          subTitle="Manage your products and available inventory"
+          title={tr("pageTitle")}
+          subTitle={tr("pageSubtitle")}
           classess={styles.header}
           action={
             canImport && (
-              <Button variant="primary" radius="radius-md">
+              <Button
+                variant="primary"
+                radius="radius-md"
+                disabled={importing}
+              >
                 <label
                   className={importing ? "is-disabled" : ""}
                   htmlFor="stock-import"
                 >
-                  {importing ? "Importing..." : "Import Excel"}
+                  {importing ? tr("importing") : tr("importExcel")}
 
                   <input
                     id="stock-import"
@@ -324,7 +404,7 @@ export default function AvailableStock() {
             className="btn btn-secondary"
             onClick={products}
           >
-            Try Again
+            {tr("tryAgain")}
           </button>
         </section>
       )}
@@ -332,14 +412,11 @@ export default function AvailableStock() {
       {/* Search and Filters */}
 
       <section className={styles.availableStockToolbar}>
-        <Form
-        classess={styles.filterForm}
-        width="full"
-        >
+        <Form classess={styles.filterForm} width="full">
           <FieldInputGroup
             label={{
               id: "stock-search",
-              name: "Search",
+              name: tr("search"),
             }}
             inputOptions={{
               id: "stock-search",
@@ -347,13 +424,13 @@ export default function AvailableStock() {
               value: search,
               readOnly: false,
               onChange: (event) => setSearch(event.target.value),
-              placeholder: "Search by product ID, name, or manufacturer...",
+              placeholder: tr("searchPlaceholder"),
             }}
           />
 
           <FieldSelectGroup
             label={{
-              name: "category",
+              name: tr("category"),
             }}
             selectOptions={{
               id: "stock-category",
@@ -365,7 +442,7 @@ export default function AvailableStock() {
 
           <FieldSelectGroup
             label={{
-              name: "manufacturer",
+              name: tr("manufacturer"),
             }}
             selectOptions={{
               id: "stock-manufacturer",
@@ -383,7 +460,7 @@ export default function AvailableStock() {
               disabled={!search && !categoryFilter && !manufacturerFilter}
               radius="radius-md"
             >
-              Clear Filters
+              {tr("clearFilters")}
             </Button>
           </div>
         </Form>
@@ -404,16 +481,16 @@ export default function AvailableStock() {
                   />
                 </th>
 
-                <th>ID</th>
-                <th className={styles.productImage}>Image</th>
-                <th>Product Name</th>
-                <th>Status</th>
-                <th>Quantity</th>
-                <th>Purchase Pr</th>
-                <th>Wholesale Pr</th>
-                <th>Retail Pr</th>
+                <th>{tr("id")}</th>
+                <th className={styles.productImage}>{tr("image")}</th>
+                <th>{tr("productName")}</th>
+                <th>{tr("status")}</th>
+                <th>{tr("quantity")}</th>
+                <th>{tr("purchasePriceShort")}</th>
+                <th>{tr("wholesalePriceShort")}</th>
+                <th>{tr("retailPriceShort")}</th>
 
-                {canManageImages && <th>Actions</th>}
+                {canManageImages && <th>{tr("actions")}</th>}
               </tr>
             </thead>
 
@@ -422,9 +499,7 @@ export default function AvailableStock() {
                 <tr>
                   <td colSpan={canManageImages ? 10 : 9}>
                     <div className={styles.state}>
-                      {error
-                        ? "Products could not be loaded."
-                        : "No products found."}
+                      {tr("noProducts")}
                     </div>
                   </td>
                 </tr>
@@ -433,7 +508,9 @@ export default function AvailableStock() {
                   <ProductRow
                     key={product.itemId}
                     product={product}
-                    selected={selectedProducts.includes(String(product.itemId))}
+                    selected={selectedProducts.includes(
+                      String(product.itemId)
+                    )}
                     onSelectProduct={handleSelectProduct}
                     getImageUrl={getImageUrl}
                     onOpenImage={handleOpenImage}
@@ -442,6 +519,7 @@ export default function AvailableStock() {
                     fileInputRefs={fileInputRefs}
                     openImagePicker={openImagePicker}
                     handleImageUpload={handleImageUpload}
+                    tr={tr}
                   />
                 ))
               )}
@@ -454,11 +532,11 @@ export default function AvailableStock() {
 
       <section
         className={styles.availableStockCards}
-        aria-label="Available products"
+        aria-label={tr("pageTitle")}
       >
         {filteredProducts.length === 0 ? (
           <div className={styles.state}>
-            {error ? "Products could not be loaded." : "No products found."}
+            {tr("noProducts")}
           </div>
         ) : (
           filteredProducts.map((product) => (
@@ -471,17 +549,20 @@ export default function AvailableStock() {
                   product={product}
                   getImageUrl={getImageUrl}
                   onOpenImage={handleOpenImage}
+                  tr={tr}
                 />
 
                 <div className={styles.availableStockCardIdentit}>
-                  <h2>{product.name || "Unnamed Product"}</h2>
+                  <h2>{product.name || tr("unnamedProduct")}</h2>
 
                   <p>
-                    Product ID: <strong>{product.itemId ?? "-"}</strong>
+                    {tr("productId")}:{" "}
+                    <strong>{product.itemId ?? "-"}</strong>
                   </p>
 
                   <p>
-                    Quantity: <strong>{product.qty ?? 0}</strong>
+                    {tr("quantity")}:{" "}
+                    <strong>{product.qty ?? 0}</strong>
                   </p>
                 </div>
               </div>

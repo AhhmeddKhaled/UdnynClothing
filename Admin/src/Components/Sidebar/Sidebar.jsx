@@ -200,13 +200,16 @@ export default function Sidebar({ user, onLogout }) {
           {/* Orders Dropdown */}
           <Dropdown
             icon={<IoListCircleOutline size={24} />}
-            label={t("sidebar", "Orders")}
-            options={["All Orders", "Add Order"]}
+            label={t("sidebar", "orders")}
+            options={[
+              t("sidebar", "All Orders"),
+              t("sidebar", "Add Order"),
+            ]}
             onSelect={(option) => {
-              if (option === "All Orders") {
+              if (option === t("sidebar", "All Orders")) {
                 handleNavigation("/orders");
               }
-              if (option === "Add Order") {
+              if (option === t("sidebar", "Add Order")) {
                 handleNavigation("/orders/new");
               }
             }}
