@@ -16,16 +16,16 @@ import {
   normalizePhone,
   normalizeDigits,
   isValidPhone,
-} from "./parseCustomerMessage.js";
+} from "./Parsecustomermessage.js";
 import useFormLogic from "../../../UI_Logic/FormLogic";
 
-import { findGovernorateOption, getShippingFeeFor } from "./governorates.js";
+import { findGovernorateOption, getShippingFeeFor } from "./Governorates.js";
 import { useOrdersLogic } from "../../../UI_Logic/OrdersLogic.jsx";
 import {
   PriceTypesList,
 } from "../../../services/OrdersServices.js";
 import RealImagePicker from "./RealImagePicker.jsx";
-import BarcodeScanner from "./BarcodeScanner.jsx";
+import BarcodeScanner from "./Barcodescanner.jsx";
 
 // Import Components
 import ContentHeader from "../../../Components/ContentHeader/ContentHeader.jsx";

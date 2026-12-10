@@ -1,4 +1,4 @@
-import styles from "./orderStatus.module.css";
+import styles from "./OrderStatus.module.css";
 
 import { GoDotFill } from "react-icons/go";
 

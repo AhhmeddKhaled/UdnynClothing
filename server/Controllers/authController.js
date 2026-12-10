@@ -95,13 +95,6 @@ async function login(req, res, next) {
       .select("+password")
       .populate("role", "name permissions");
 
-    ("LOGIN USER:", {
-      found: !!user,
-      email: user?.email,
-      role: user?.role?.name,
-      passwordHash: user?.password,
-    });
-
     if (!user) {
       return res.status(401).json({
         success: false,
