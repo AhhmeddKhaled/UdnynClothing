@@ -1,13 +1,12 @@
-import "./Dashboard.css";
+
+import styles from "./Dashboard.module.css";
 import { useOutletContext } from "react-router-dom";
 
 import { useDashboardLogic } from "../../UI_Logic/DashboardLogic.jsx";
 import { useLanguage } from "../../context/LanguageContext.jsx";
 
-// Import Icons
 import { CiExport } from "react-icons/ci";
 
-// Import Components
 import Button from "../../Components/Button/Button";
 import ContentHeader from "../../Components/ContentHeader/ContentHeader.jsx";
 import LoadingSpinner from "../../Components/LoadingSpinner/LoadingSpinner.jsx";
@@ -23,7 +22,6 @@ export default function Dashboard() {
   const {
     loading,
     error,
-    load,
     active,
     totalQuantity,
     low,
@@ -35,6 +33,8 @@ export default function Dashboard() {
     photoPercentage,
   } = useDashboardLogic();
 
+  console.log(negative);
+  
   const statsData = [
     {
       title: t("dashboard", "totalProducts"),
@@ -62,21 +62,17 @@ export default function Dashboard() {
     },
   ];
 
-  // Loading
   if (loading) {
     return <LoadingSpinner />;
   }
 
-  // Error
   if (error) {
-    return (
-      <DataError imageSrc="/svg/dashboard.svg"/>
-    );
+    return <DataError imageSrc="/svg/dashboard.svg" />;
   }
 
   return (
     <div
-      className="dashboard"
+      className={styles.dashboard}
       dir={language === "ar" ? "rtl" : "ltr"}
     >
       <ContentHeader
@@ -99,6 +95,7 @@ export default function Dashboard() {
             value={stat.value}
             description={stat.description}
             icon={stat.icon}
+            classess={styles.dashboardStats}
           />
         ))}
       </StatsContainer>
@@ -107,9 +104,9 @@ export default function Dashboard() {
       <RevenueChart />
 
       {/* Product Image Coverage */}
-      <section className="dash-cols">
-        <article className="dash-card">
-          <div className="dash-section-head">
+      <section className={styles.dashCols}>
+        <article className={styles.dashCard}>
+          <div className={styles.dashSectionHead}>
             <h2>{t("dashboard", "imageCoverage")}</h2>
             <p>{t("dashboard", "productsWithImages")}</p>
           </div>
@@ -119,15 +116,15 @@ export default function Dashboard() {
               message={t("dashboard", "loadingImageData")}
             />
           ) : (
-            <div className="dash-ring-box">
+            <div className={styles.dashRingBox}>
               <div
-                className="dash-ring"
+                className={styles.dashRing}
                 role="img"
                 aria-label={`${t("dashboard", "imageCoverage")} ${photoPercentage}%`}
               >
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                   <circle
-                    className="dash-ring-track"
+                    className={styles.dashRingTrack}
                     cx="60"
                     cy="60"
                     r="48"
@@ -136,7 +133,7 @@ export default function Dashboard() {
                   />
 
                   <circle
-                    className="dash-ring-fill"
+                    className={styles.dashRingFill}
                     cx="60"
                     cy="60"
                     r="48"
@@ -148,27 +145,33 @@ export default function Dashboard() {
                   />
                 </svg>
 
-                <div className="dash-ring-center">
+                <div className={styles.dashRingCenter}>
                   <strong>{photoPercentage}%</strong>
                   <span>{t("dashboard", "coverage")}</span>
                 </div>
               </div>
 
-              <div className="dash-ring-label">
-                <div className="dash-coverage-row">
-                  <span className="dash-coverage-dot dash-coverage-good" />
+              <div className={styles.dashRingLabel}>
+                <div className={styles.dashCoverageRow}>
+                  <span
+                    className={`${styles.dashCoverageDot} ${styles.dashCoverageGood}`}
+                  />
                   <span>{t("dashboard", "withImages")}</span>
                   <b>{withImage}</b>
                 </div>
 
-                <div className="dash-coverage-row">
-                  <span className="dash-coverage-dot dash-coverage-missing" />
+                <div className={styles.dashCoverageRow}>
+                  <span
+                    className={`${styles.dashCoverageDot} ${styles.dashCoverageMissing}`}
+                  />
                   <span>{t("dashboard", "missingImages")}</span>
                   <b>{noImage.length}</b>
                 </div>
 
-                <div className="dash-coverage-row">
-                  <span className="dash-coverage-dot dash-coverage-category" />
+                <div className={styles.dashCoverageRow}>
+                  <span
+                    className={`${styles.dashCoverageDot} ${styles.dashCoverageCategory}`}
+                  />
                   <span>{t("dashboard", "missingCategories")}</span>
                   <b>{noCategory.length}</b>
                 </div>
@@ -179,29 +182,27 @@ export default function Dashboard() {
       </section>
 
       {/* Manufacturers and Inventory Alerts */}
-      <section className="dash-cols dash-cols-bottom">
+      <section
+        className={`${styles.dashCols} ${styles.dashColsBottom}`}
+      >
         {/* Manufacturers */}
-        <article className="dash-card">
-          <div className="dash-section-head">
+        <article className={styles.dashCard}>
+          <div className={styles.dashSectionHead}>
             <h2>{t("dashboard", "manufacturers")}</h2>
             <p>{t("dashboard", "productCountByManufacturer")}</p>
           </div>
 
-          {loading ? (
-            <StateMessage
-              message={t("dashboard", "loadingManufacturers")}
-            />
-          ) : manufacturers.length === 0 ? (
+          {manufacturers.length === 0 ? (
             <StateMessage
               message={t("dashboard", "noManufacturerData")}
             />
           ) : (
-            <div className="dash-table-wrap">
-              <table className="dash-table">
+            <div className={styles.dashTableWrap}>
+              <table className={styles.dashTable}>
                 <thead>
                   <tr>
                     <th>{t("dashboard", "manufacturer")}</th>
-                    <th className="dash-table-number">
+                    <th className={styles.dashTableNumber}>
                       {t("dashboard", "products")}
                     </th>
                     <th>{t("dashboard", "distribution")}</th>
@@ -213,12 +214,14 @@ export default function Dashboard() {
                     <tr key={manufacturer}>
                       <td>{manufacturer}</td>
 
-                      <td className="dash-table-number">{count}</td>
+                      <td className={styles.dashTableNumber}>
+                        {count}
+                      </td>
 
                       <td>
-                        <div className="dash-table-track">
+                        <div className={styles.dashTableTrack}>
                           <div
-                            className="dash-table-fill"
+                            className={styles.dashTableFill}
                             style={{
                               width: `${
                                 manufacturers[0][1] > 0
@@ -238,50 +241,44 @@ export default function Dashboard() {
         </article>
 
         {/* Inventory Alerts */}
-        <article className="dash-card">
-          <div className="dash-section-head">
+        <article className={styles.dashCard}>
+          <div className={styles.dashSectionHead}>
             <h2>{t("dashboard", "inventoryAlerts")}</h2>
             <p>{t("dashboard", "attentionRequired")}</p>
           </div>
 
-          {loading ? (
-            <StateMessage
-              message={t("dashboard", "checkingInventory")}
+          <div className={styles.dashAlertList}>
+            <AlertRow
+              title={t("dashboard", "lowStock")}
+              description={t("dashboard", "lowStockDescription")}
+              count={low.length}
+              variant="gold"
             />
-          ) : (
-            <div className="dash-alert-list">
-              <AlertRow
-                title={t("dashboard", "lowStock")}
-                description={t("dashboard", "lowStockDescription")}
-                count={low.length}
-                variant="gold"
-              />
 
-              <AlertRow
-                title={t("dashboard", "negativeQuantities")}
-                description={t(
-                  "dashboard",
-                  "negativeQuantityDescription"
-                )}
-                count={negative.length}
-                variant="danger"
-              />
+            <AlertRow
+              title={t("dashboard", "negativeQuantities")}
+              description={t(
+                "dashboard",
+                "negativeQuantityDescription"
+              )}
+              count={negative.length}
+              variant="danger"
+            />
 
-              <AlertRow
-                title={t("dashboard", "missingImages")}
-                description={t("dashboard", "productsWithoutImage")}
-                count={noImage.length}
-                variant="neutral"
-              />
+            <AlertRow
+              title={t("dashboard", "missingImages")}
+              description={t("dashboard", "productsWithoutImage")}
+              count={noImage.length}
+              variant="neutral"
+            />
 
-              <AlertRow
-                title={t("dashboard", "missingCategories")}
-                description={t("dashboard", "productsWithoutCategory")}
-                count={noCategory.length}
-                variant="accent"
-              />
-            </div>
-          )}
+            <AlertRow
+              title={t("dashboard", "missingCategories")}
+              description={t("dashboard", "productsWithoutCategory")}
+              count={noCategory.length}
+              variant="accent"
+            />
+          </div>
         </article>
       </section>
     </div>
@@ -290,13 +287,15 @@ export default function Dashboard() {
 
 function AlertRow({ title, description, count, variant }) {
   return (
-    <div className="dash-alert-row">
-      <div className="dash-alert-content">
+    <div className={styles.dashAlertRow}>
+      <div className={styles.dashAlertContent}>
         <strong>{title}</strong>
         <p>{description}</p>
       </div>
 
-      <span className={`dash-badge dash-badge-${variant}`}>
+      <span
+        className={`${styles.dashBadge} ${styles[`dash-badge-${variant}`]}`}
+      >
         {count}
       </span>
     </div>
@@ -304,12 +303,17 @@ function AlertRow({ title, description, count, variant }) {
 }
 
 function StateMessage({ message }) {
-  return <p className="dash-state">{message}</p>;
+  return <p className={styles.dashState}>{message}</p>;
 }
 
-function ProductsIcon() {
+function ProductsIcon({ size = 24 }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      aria-hidden="true"
+    >
       <rect x="4" y="4" width="7" height="7" rx="1" />
       <rect x="13" y="4" width="7" height="7" rx="1" />
       <rect x="4" y="13" width="7" height="7" rx="1" />

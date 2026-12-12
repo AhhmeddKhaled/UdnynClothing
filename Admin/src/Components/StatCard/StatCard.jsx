@@ -1,4 +1,4 @@
-import "./StatCard.css";
+import styles from "./StatCard.module.css";
 import { GoArrowUpRight } from "react-icons/go";
 import { GoArrowDownLeft } from "react-icons/go";
 
@@ -10,21 +10,22 @@ export default function StatCard({
   icon,
   status,
   rate,
-  rateStatus = true
+  rateStatus = true,
+  classess
 }) 
 {
 
   return (
-    <article className={`card card-${status}`}>
-      <div className="top-card">
-        <span className={`card-icon card-icon-${status}`}>{icon}</span>
-        <span className={`card-title`}>{title}</span>
-        <span className={`card-rate`}>{rate} {rateStatus ? <GoArrowUpRight size={28} className="icon"/> : <GoArrowDownLeft size={24} className="icon"/>}</span>
+    <article className={`${styles[`card`]} ${classess} ${styles[`card-${status}`]}`}>
+      <div className={styles.topCard}>
+        <span className={`${styles.cardIcon} ${styles.cardIcon}${-status}`}>{icon}</span>
+        <span className={styles.cardTitle}>{title}</span>
+        <span className={styles.cardRate}>{rate} {rateStatus ? <GoArrowUpRight size={28} className="icon"/> : <GoArrowDownLeft size={24} className="icon"/>}</span>
       </div>
 
-      <h3 className="card-value">{value}</h3>
+      <h3 className={styles.cardValue}>{value}</h3>
 
-      <p className="card-description">{description}</p>
+      <p className={styles.cardDescription}>{description}</p>
     </article>
   );
   

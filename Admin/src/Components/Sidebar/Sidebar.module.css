@@ -169,7 +169,7 @@
 }
 
 .sbAside.rtl {
-  right: 0;
+  /* right: 0; */
   .sbItem .label {
     text-align: right;
   }

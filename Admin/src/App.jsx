@@ -81,7 +81,7 @@ function App() {
           }
         >
           {/* Home redirect */}
-          <Route index element={HomeRedirect()} />
+          <Route index element={<Navigate to="/dashboard" replace />} />
 
           {/* Admin-only pages */}
           <Route

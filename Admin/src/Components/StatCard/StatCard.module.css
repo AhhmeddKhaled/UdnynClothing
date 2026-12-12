@@ -1,7 +1,7 @@
 /* ======================================================
    Cards
    ====================================================== */
-.stats-container {
+.statsContainer {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-3);
@@ -23,7 +23,7 @@
     border-color: var(--color-accent);
   }
 
-  .top-card {
+  .topCard {
     display: flex;
     align-items: center;
     gap: var(--space-1);
@@ -68,19 +68,19 @@
     background-color: hsl(from var(--status-cancelled) h s l / 0.3);
   }
 
-  .card-title {
+  .cardTitle {
     font-size: var(--text-md);
     font-weight: 500;
     text-transform: capitalize;
   }
 
-  .card-rate {
-    font-size: var(--text-sm);
-    justify-self: end;
-    margin-left: auto;
-    font-weight: bold;
+  .cardRate {
     display: flex;
+    flex: 1;
+    justify-self: end;
     align-items: center;
+    font-size: var(--text-sm);
+    font-weight: bold;
     gap: var(--space-1);
 
     .icon {
@@ -88,11 +88,11 @@
     }
   }
 
-  .card-value {
+  .cardValue {
     font-size: var(--text-2xl);
   }
 
-  .card-description {
+  .cardDescription {
     font-size: var(--text-md);
     font-weight: 400;
     text-transform: capitalize;
