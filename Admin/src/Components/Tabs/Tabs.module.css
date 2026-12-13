@@ -1,0 +1,60 @@
+.tabs {
+  border-radius: var(--radius-md);
+  margin: var(--space-8) 0;
+  .tab {
+    font-size: var(--text-md);
+    font-weight: 500;
+    cursor: pointer;
+    padding: var(--space-1) var(--space-2);
+    transition:
+      150ms ease-in color,
+      150ms ease-in-out background-color;
+    border-radius: var(--space-2);
+    text-transform: capitalize;
+    outline: none;
+    width: 120px;
+    text-align: center;
+    background-color: transparent;
+    border: 1px solid var(--color-line);
+  }
+
+  .tab:first-child {
+    width: 100%;
+  }
+
+  .pending.isActive {
+    border: 1px solid var(--status-pending);
+    background-color: var(--status-pending-bg);
+  }
+
+  .confirmed.isActive,
+  .all.isActive {
+    border: 1px solid var(--status-confirmed);
+    background-color: var(--status-confirmed-bg);
+  }
+
+  .preparing.isActive {
+    border: 1px solid var(--status-preparing);
+    background-color: var(--status-preparing-bg);
+  }
+
+  .shipping.isActive {
+    border: 1px solid var(--status-shipping);
+    background-color: var(--status-shipping-bg);
+  }
+
+  .delivered.isActive {
+    border: 1px solid var(--status-delivered);
+    background-color: var(--status-delivered-bg);
+  }
+
+  .returned.isActive {
+    border: 1px solid var(--status-returned);
+    background-color: var(--status-returned-bg);
+  }
+
+  .cancelled.isActive {
+    border: 1px solid var(--status-cancelled);
+    background-color: var(--status-cancelled-bg);
+  }
+}

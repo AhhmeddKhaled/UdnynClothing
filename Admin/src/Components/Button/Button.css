@@ -47,6 +47,16 @@
   opacity: 0.88;
 }
 
+/* dangerous  */
+.btn-dangerous {
+  background-color: var(--status-cancelled-bg);
+  color: var(--status-cancelled-text);
+
+  &:hover {
+    background-color: hsl(from var(--status-cancelled) h s l / .5);
+  }
+}
+
 /* Download */
 .btn-download {
   background-color: var(--btn-download);
@@ -65,24 +75,6 @@
 
 .btn-text:hover:not(:disabled) {
   background-color: hsl(from var(--color-accent) h s l / .1);
-}
-
-/* Edit */
-.btn-edit {
-  color: var(--status-warning);
-  background-color: inherit;
-}
-
-/* Delete */
-.btn-delete {
-  color: var(--status-error);
-  background-color: inherit;
-}
-
-/* Details */
-.btn-details {
-  color: var(--color-plum);
-  background-color: inherit;
 }
 
 .btn-edit,

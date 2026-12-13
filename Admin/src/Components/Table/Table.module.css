@@ -40,11 +40,6 @@
       border-bottom: 1px solid var(--color-line);
     }
 
-    th:last-child,
-    td:last-child {
-      text-align: center;
-    }
-
     .tableActions {
       white-space: nowrap;
 
@@ -101,5 +96,12 @@
   th.productSelect {
     text-align: center;
     display: flex;
+  }
+}
+
+.table.rtl {
+  td,
+  th {
+    text-align: right;
   }
 }

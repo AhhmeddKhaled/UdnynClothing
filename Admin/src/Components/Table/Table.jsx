@@ -4,6 +4,7 @@ import styles from "./Table.module.css";
 import { formatID, formatMoney } from "../../services/OrdersServices.js";
 
 import OrderStatus from "../OrderStatus/OrderStatus.jsx";
+import { useLanguage } from "../../context/LanguageContext";
 
 function getValue(obj, path) {
   return path.split(".").reduce((value, key) => value?.[key], obj);
@@ -68,6 +69,9 @@ function formatTableItem(key, formattedValue) {
 }
 
 export default function Table({ tableHeader, tableBody, actions = null, classess }) {
+
+  const { language } = useLanguage();
+
   const [selectedProducts, setSelectedProducts] = useState([]);
   const selectAllRef = useRef(null);
 
@@ -115,8 +119,8 @@ export default function Table({ tableHeader, tableBody, actions = null, classess
   }, []);
 
   return (
-    <table className={`${styles.table} ${classess}`}>
-      <thead>
+    <table className={`${styles.table} ${classess} ${language === "ar" ? styles.rtl : styles.ltr}`}>
+      <thead> 
         <tr>
           <th className={styles.productSelect}>
             <input

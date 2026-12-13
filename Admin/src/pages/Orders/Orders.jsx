@@ -1,6 +1,6 @@
-import "./Orders.css";
-import { useNavigate } from "react-router-dom";
 
+import styles from "./Orders.module.css";
+import { useNavigate } from "react-router-dom";
 import { GoDownload } from "react-icons/go";
 import { BsCashCoin } from "react-icons/bs";
 import { ImCancelCircle } from "react-icons/im";
@@ -10,22 +10,26 @@ import { SiVirustotal } from "react-icons/si";
 import { CiDeliveryTruck } from "react-icons/ci";
 import { HiOutlinePlus } from "react-icons/hi";
 
+// Context
+import { useLanguage } from "../../context/LanguageContext";
+
 // Import Services
 import { useOrdersLogic } from "../../UI_Logic/OrdersLogic.jsx";
 import { ORDERS_TABLE_DATA } from "../../services/OrdersServices.js";
 
-// import Components
+// Import Components
 import ContentHeader from "../../Components/ContentHeader/ContentHeader.jsx";
 import Button from "../../Components/Button/Button";
 import StatsContainer from "../../Components/StatCard/StatsContainer";
 import StatCard from "../../Components/StatCard/StatCard";
 import Table from "../../Components/Table/Table.jsx";
-
 import OrderDetailsModal from "../../Components/OrderDetailsModal/OrderDetailsModal";
+import Tabs from '../../Components/Tabs/Tabs';
 
 export default function Orders() {
   const navigate = useNavigate();
   const logic = useOrdersLogic();
+  const { t } = useLanguage();
 
   const {
     statuses,
@@ -49,64 +53,74 @@ export default function Orders() {
     formatMoney,
     deleteOrder,
     isDeleting,
+    translatedOrders
   } = logic;
+
+  const statusLabels = {
+    all: t("orders", "all"),
+    pending: t("orders", "pending"),
+    preparing: t("orders", "preparing"),
+    inProgress: t("orders", "inProgress"),
+    shipping: t("orders", "shipping"),
+    shipped: t("orders", "shipped"),
+    delivered: t("orders", "delivered"),
+    cancelled: t("orders", "cancelled"),
+    completed: t("orders", "completed"),
+  };
+
+  const getStatusLabel = (status) =>
+    statusLabels[status] ||
+    status.charAt(0).toUpperCase() + status.slice(1);
 
   const statCards = [
     {
-      title: "Revenue",
+      title: t("orders", "revenue"),
       value: formatMoney(stats.revenue),
-      description: "Excluding cancelled orders",
+      description: t("orders", "excludingCancelled"),
       icon: <BsCashCoin />,
-      rate: "+26%",
       status: "revenue",
     },
     {
-      title: "Total orders",
+      title: t("orders", "totalOrders"),
       value: stats.total,
-      description: "All orders",
+      description: t("orders", "allOrders"),
       icon: <SiVirustotal />,
-      rate: "+25%",
       status: "total",
     },
     {
-      title: "Pending",
+      title: t("orders", "pending"),
       value: stats.pending,
-      description: "Awaiting processing",
+      description: t("orders", "awaitingProcessing"),
       icon: <BsCashCoin />,
-      rate: "+12%",
       status: "pending",
     },
     {
-      title: "In progress",
+      title: t("orders", "inProgress"),
       value: stats.inProgress,
-      description: "Confirmed or processing",
+      description: t("orders", "confirmedOrProcessing"),
       icon: <VscSessionInProgress />,
-      rate: "-32%",
       rateStatus: false,
       status: "preparing",
     },
     {
-      title: "Shipping",
+      title: t("orders", "shipping"),
       value: stats.shipped,
-      description: "On the way",
+      description: t("orders", "onTheWay"),
       icon: <TbTruckDelivery />,
-      rate: "+42%",
       status: "shipping",
     },
     {
-      title: "Delivered",
+      title: t("orders", "delivered"),
       value: stats.delivered,
-      description: "Successfully delivered",
+      description: t("orders", "successfullyDelivered"),
       icon: <CiDeliveryTruck />,
-      rate: "+48%",
       status: "delivered",
     },
     {
-      title: "Cancelled",
+      title: t("orders", "cancelled"),
       value: stats.cancelled,
-      description: "Cancelled orders",
+      description: t("orders", "cancelledOrders"),
       icon: <ImCancelCircle />,
-      rate: "-22%",
       status: "cancelled",
     },
   ];
@@ -118,16 +132,14 @@ export default function Orders() {
           variant="details"
           disabled={Boolean(isDeleting)}
           onClick={() => setSelectedOrder(order)}
-        ></Button>
+        />
       ),
     },
     {
       element: (order) => (
         <Button
           variant="delete"
-          onClick={() => {
-            deleteOrder(order?._id);
-          }}
+          onClick={() => deleteOrder(order?._id)}
           disabled={Boolean(isDeleting)}
         />
       ),
@@ -135,48 +147,51 @@ export default function Orders() {
   ];
 
   return (
-    <section className="orders-page">
+    <section className={styles["orders-page"]}>
       <ContentHeader
-        title="Orders"
-        subTitle="Manage orders, track their status, and create new orders."
+        title={t("orders", "title")}
+        subTitle={t("orders", "subtitle")}
         action={
-          <div className="orders-header-actions">
+          <div className={styles["orders-header-actions"]}>
             <Button
               onClick={exportQPExpresse}
               loading={exportingOrders}
               variant="download"
             >
-              <span className="icon">
+              <span className={styles.icon}>
                 <GoDownload />
               </span>
-              Export File
+              {t("orders", "exportFile")}
             </Button>
 
             <Button onClick={() => navigate("/orders/new")}>
               <HiOutlinePlus aria-hidden="true" />
-              Add Order
+              {t("orders", "addOrder")}
             </Button>
           </div>
         }
       />
 
       {error && (
-        <div className="orders-message orders-message-error" role="alert">
+        <div
+          className={`${styles["orders-message"]} ${styles["orders-message-error"]}`}
+          role="alert"
+        >
           <span>{error}</span>
 
           <button
             type="button"
-            className="orders-details-button"
+            className={styles["orders-details-button"]}
             onClick={refreshOrders}
           >
-            Retry
+            {t("orders", "retry")}
           </button>
 
           <button
             type="button"
-            className="orders-message-dismiss"
+            className={styles["orders-message-dismiss"]}
             onClick={() => setError("")}
-            aria-label="Dismiss error"
+            aria-label={t("orders", "dismissError")}
           >
             ×
           </button>
@@ -198,15 +213,15 @@ export default function Orders() {
         ))}
       </StatsContainer>
 
-      <section className="orders-panel">
-        <div className="orders-toolbar">
-          <label className="orders-search">
+      <section className={styles["orders-panel"]}>
+        <div className={styles["orders-toolbar"]}>
+          <label className={styles["orders-search"]}>
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search order, customer, or product…"
-              aria-label="Search orders"
+              placeholder={t("orders", "searchPlaceholder")}
+              aria-label={t("orders", "searchOrders")}
             />
           </label>
 
@@ -216,103 +231,86 @@ export default function Orders() {
             radius="radius-md"
             onClick={clearFilters}
           >
-            Clear filters
+            {t("orders", "clearFilters")}
           </Button>
         </div>
 
-        <div className="orders-status-tabs" aria-label="Filter by status">
-          {["all", ...statuses].map((status) => {
-            const isActive = statusFilter === status;
+        <Tabs
+          tabs={statuses}
+          value={statusFilter}
+          setValue={setStatusFilter}
+          classess={styles["orders-status-tabs"]}
+        />
 
-            return (
-              <button
-                key={status}
-                type="button"
-                className={[
-                  "orders-status-tab",
-                  status !== "all" ? `tab-${status}` : "",
-                  isActive ? "is-active" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                onClick={() => setStatusFilter(status)}
-                aria-pressed={isActive}
-              >
-                {status === "all"
-                  ? "All"
-                  : status.charAt(0).toUpperCase() + status.slice(1)}
-
-                <span className="orders-tab-count">
-                  {statusCounts[status] ?? 0}
-                </span>
-              </button>
-            );
-          })}
-        </div>
 
         {loading ? (
-          <div className="orders-empty" role="status">
-            <span className="orders-empty-icon" />
-
-            <h3>Loading orders</h3>
-            <p>Please wait while your orders are loaded.</p>
+          <div className={styles["orders-empty"]} role="status">
+            <span className={styles["orders-empty-icon"]} />
+            <h3>{t("orders", "loadingOrders")}</h3>
+            <p>{t("orders", "pleaseWait")}</p>
           </div>
         ) : error && filteredOrders.length === 0 ? (
-          <div className="orders-empty">
-            <span className="orders-empty-icon" />
+          <div className={styles["orders-empty"]}>
+            <span className={styles["orders-empty-icon"]} />
 
-            <h3>Unable to load orders</h3>
-            <p>Check your API connection and account permissions.</p>
+            <h3>{t("orders", "unableToLoad")}</h3>
+            <p>{t("orders", "checkConnection")}</p>
 
             <button
               type="button"
-              className="orders-reset-button"
+              className={styles["orders-reset-button"]}
               onClick={refreshOrders}
             >
-              Try again
+              {t("orders", "tryAgain")}
             </button>
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="orders-empty">
-            <span className="orders-empty-icon" />
+          <div className={styles["orders-empty"]}>
+            <span className={styles["orders-empty-icon"]} />
 
-            <h3>{hasActiveFilters ? "No matching orders" : "No orders yet"}</h3>
+            <h3>
+              {hasActiveFilters
+                ? t("orders", "noMatchingOrders")
+                : t("orders", "noOrdersYet")}
+            </h3>
 
             <p>
               {hasActiveFilters
-                ? "Try changing your search or status filter."
-                : "Create an order using the Add Order button."}
+                ? t("orders", "changeSearchOrFilter")
+                : t("orders", "createFirstOrder")}
             </p>
 
             {hasActiveFilters && (
-              <button
+              <Button
                 type="button"
-                className="orders-reset-button"
+                className={styles["orders-reset-button"]}
                 onClick={clearFilters}
+                variant="dangerous"
               >
-                Clear filters
-              </button>
+                {t("orders", "clearFilters")}
+              </Button>
             )}
           </div>
         ) : (
-          <div className="orders-table-wrap">
+          <div className={styles["orders-table-wrap"]}>
             <Table
-              tableHeader={ORDERS_TABLE_DATA}
-              tableBody={filteredOrders}
+              tableHeader={ORDERS_TABLE_DATA(t)}
+              tableBody={translatedOrders}
               actions={actions}
             />
           </div>
         )}
 
-        <footer className="orders-panel-footer">
-          <span>Live data from the Orders API</span>
+        <footer className={styles["orders-panel-footer"]}>
+          <span>{t("orders", "liveData")}</span>
 
           <span>
             {loading
-              ? "Loading…"
-              : `${filteredOrders.length} order${
-                  filteredOrders.length === 1 ? "" : "s"
-                } shown`}
+              ? t("orders", "loading")
+              : `${filteredOrders.length} ${filteredOrders.length === 1
+                ? t("orders", "orderSingular")
+                : t("orders", "orderPlural")
+              } ${t("orders", "shown")}`}
           </span>
         </footer>
       </section>

@@ -3,9 +3,8 @@ import { NavLink } from "react-router-dom";
 import styles from "./Dropdown.module.css";
 
 import { MdKeyboardArrowDown } from "react-icons/md";
-import { MdKeyboardArrowUp } from "react-icons/md";
 
-export default function Dropdown({ label, icon = null, onSelect, options }) {
+export default function Dropdown({ label, icon = null, onSelect, options, to }) {
   const [open, setOpen] = useState(false);
 
   const handleOptionSelect = () => {
@@ -23,27 +22,32 @@ export default function Dropdown({ label, icon = null, onSelect, options }) {
         {label}
 
         <span className={styles.arrowIcon}>
-            <MdKeyboardArrowDown size={20} className={open ? styles.open : styles.close} onClick={() => handleOpenMenu()}/>
+          <MdKeyboardArrowDown size={20} className={open ? styles.open : styles.close} onClick={() => handleOpenMenu()} />
         </span>
       </button>
 
-      {open &&
-      <div className={styles.dropdownMenu}>
-        <ul>
-          {options.map((option) => (
-            <li key={option} className={styles.dropdownMenuItem}>
-              <NavLink
-                to={option === "All Orders" ? "/orders" : "/orders/new"}
-                onClick={() => handleOptionSelect(option)}
-                className={styles.dropdownMenuLink}
+
+      {open && (
+        <div className={styles.dropdownMenu}>
+          <ul>
+            {options.map((option) => (
+              <li
+                key={option.to}
+                className={styles.dropdownMenuItem}
+              >
+                <NavLink
+                  to={option.to}
+                  onClick={() => handleOptionSelect(option)}
+                  className={styles.dropdownMenuLink}
                 >
-                {option}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-        }
+                  {option.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
 
     </div>
   );

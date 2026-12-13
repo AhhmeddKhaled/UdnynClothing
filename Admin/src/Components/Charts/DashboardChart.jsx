@@ -12,9 +12,13 @@ import {
 
 import { useDashboardLogic } from "../../UI_Logic/DashboardLogic";
 import { authFetch } from "../../services/UsersServices.js";
+import { useLanguage } from "../../context/LanguageContext";
 
 export default function RevenueChart() {
   const { categories } = useDashboardLogic(authFetch);
+
+  const { t ,  language } = useLanguage();
+
 
   const chartData = (categories ?? []).map((item) => ({
     category: item[0],
@@ -24,11 +28,11 @@ export default function RevenueChart() {
   return (
     <div className={styles.dashboardChart}>
       <h3 className={styles.chartTitle}>
-        Products by Category
+        {t("dashboard", "productsChart")}
       </h3>
 
       <p className={styles.chartDescription}>
-        Quantity for each category
+        {t("dashboard", "productsChartDes")}
       </p>
 
       <div className={styles.chartContainer}>
@@ -77,7 +81,7 @@ export default function RevenueChart() {
                 cursor={false}
                 formatter={(value) => [
                   `${Number(value).toLocaleString()}`,
-                  "Quantity",
+                  t("dashboard","quantity"),
                 ]}
                 labelFormatter={(label) => `Category: ${label}`}
                 contentStyle={{

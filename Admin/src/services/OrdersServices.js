@@ -54,29 +54,29 @@ export const EMPTY_FORM = {
   customerNote: "",
 };
 
-export const ORDERS_TABLE_DATA = [
+export const ORDERS_TABLE_DATA = (t) => [
   {
-    label: "Order",
+    label: t("orders", "order"),
     key: "_id",
   },
   {
-    label: "Customer",
+    label: t("orders", "customer"),
     key: "customerName",
   },
   {
-    label: "Status",
+    label: t("orders", "status"),
     key: "status",
   },
   {
-    label: "Items",
+    label: t("orders", "items"),
     key: "items.length",
   },
   {
-    label: "Total",
+    label: t("orders", "total"),
     key: "totalAmount",
   },
   {
-    label: "Date",
+    label: t("orders", "date"),
     key: "createdAt",
   },
 ];

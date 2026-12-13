@@ -218,87 +218,10 @@
 /* Status Tabs */
 
 .orders-status-tabs {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5) 0;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--color-line);
-  scrollbar-width: thin;
-}
+ display: grid;
+ grid-template-columns: repeat(auto-fill,minmax(120px,1fr));
+ gap: var(--space-2);
 
-.orders-status-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  flex: 0 0 auto;
-  min-height: 42px;
-  padding: var(--space-3) var(--space-4);
-  color: var(--color-plum-soft);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: color 0.2s ease, background-color 0.2s ease;
-}
-
-.orders-status-tab:hover,
-.orders-status-tab.is-active {
-  color: var(--color-ink);
-  background: var(--color-card-hover);
-}
-
-.orders-status-tab.is-active::after {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 3px;
-  background: var(--color-gold);
-  border-radius: 3px 3px 0 0;
-  content: "";
-}
-
-.orders-tab-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 23px;
-  min-height: 23px;
-  padding-inline: var(--space-2);
-  color: var(--color-ink);
-  background: var(--color-sand-deep);
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.orders-status-tab.tab-pending {
-  color: var(--status-pending);
-}
-
-.orders-status-tab.tab-confirmed {
-  color: #a16207;
-}
-
-.orders-status-tab.tab-processing {
-  color: #c2410c;
-}
-
-.orders-status-tab.tab-shipped {
-  color: #0e7490;
-}
-
-.orders-status-tab.tab-delivered {
-  color: #15803d;
-}
-
-.orders-status-tab.tab-cancelled {
-  color: #b91c1c;
 }
 
 /* Orders Table */
@@ -447,7 +370,6 @@
   color: var(--color-clay);
   background: var(--color-clay-bg);
 }
-
 /* Panel Footer */
 
 .orders-table-footer,

@@ -97,6 +97,12 @@ export default function Sidebar({ user, onLogout }) {
   const directionClass =
     language === "ar" ? styles.rtl : styles.ltr;
 
+  const routes = {
+    allOrders: "/orders",
+    addOrder: "/orders/new",
+  };
+
+
   return (
     <>
       {/* Mobile Topbar */}
@@ -202,17 +208,15 @@ export default function Sidebar({ user, onLogout }) {
             icon={<IoListCircleOutline size={24} />}
             label={t("sidebar", "orders")}
             options={[
-              t("sidebar", "All Orders"),
-              t("sidebar", "Add Order"),
+              {
+                label: t("sidebar", "All Orders"),
+                to: "/orders",
+              },
+              {
+                label: t("sidebar", "Add Order"),
+                to: "/orders/new",
+              },
             ]}
-            onSelect={(option) => {
-              if (option === t("sidebar", "All Orders")) {
-                handleNavigation("/orders");
-              }
-              if (option === t("sidebar", "Add Order")) {
-                handleNavigation("/orders/new");
-              }
-            }}
           />
 
           {/* Users */}

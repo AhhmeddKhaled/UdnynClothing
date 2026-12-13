@@ -1,7 +1,7 @@
 import "./Button.css";
 import { FiEdit2 } from "react-icons/fi";
 import { MdDeleteOutline , MdPublishedWithChanges } from "react-icons/md";
-import { CgDetailsMore } from "react-icons/cg";
+import { FaEye } from "react-icons/fa6";
 import { IoIosCloseCircleOutline } from "react-icons/io";
 import { CiExport } from "react-icons/ci";
 import { RxUpdate } from "react-icons/rx";
@@ -25,7 +25,7 @@ export default function Button({
   const icons = {
     edit: <FiEdit2 size={16}/>,
     delete: <MdDeleteOutline size={16}/>,
-    details: <CgDetailsMore size={24}/>,
+    details: <FaEye size={24}/>,
     close: <IoIosCloseCircleOutline size={28}/>,
     change: <MdPublishedWithChanges size={16}/>,
     export: <CiExport />

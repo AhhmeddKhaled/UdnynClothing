@@ -27,8 +27,23 @@ import {
   GOVERNORATES,
   EMPTY_FORM,
 } from "../services/OrdersServices.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
+
 
 export function useOrdersLogic() {
+  
+  const { t  } = useLanguage();
+
+const STATUSES = [
+  { key: "all", label: t("orders", "all") },
+  { key: "pending", label: t("orders", "pending") },
+  { key: "confirmed", label: t("orders", "confirmed") },
+  { key: "preparing", label: t("orders", "preparing") },
+  { key: "shipping", label: t("orders", "shipping") },
+  { key: "delivered", label: t("orders", "delivered") },
+  { key: "cancelled", label: t("orders", "cancelled") },
+  { key: "returned", label: t("orders", "returned") },
+];
 
   const userRole = getRole()
   const userId = getUser() ? getUser().id : null;
@@ -68,6 +83,30 @@ export function useOrdersLogic() {
   const [showAddOrder, setShowAddOrder] = useState(false);
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [formError, setFormError] = useState("");
+
+  const getStatusLabel = (status) => {
+  const statusMap = {
+    pending: "pending",
+    confirmed: "confirmed",
+    preparing: "preparing",
+    shipping: "shipping",
+    delivered: "delivered",
+    cancelled: "cancelled",
+    returned: "returned",
+
+    "قيد الانتظار": "pending",
+    "مؤكد": "confirmed",
+    "جاري التجهيز": "preparing",
+    "قيد الشحن": "shipping",
+    "تم التسليم": "delivered",
+    "ملغي": "cancelled",
+    "مرتجع": "returned",
+  };
+
+  const key = statusMap[status?.trim()?.toLowerCase()];
+
+  return key ? t("orders", key) : status;
+};
 
   const filteredOrdersByModerator = () => {
     if (userRole === 'admin') {
@@ -311,6 +350,11 @@ export function useOrdersLogic() {
           new Date(a.createdAt || 0).getTime(),
       );
   }
+
+  const translatedOrders = filteredOrders().map((order) => ({
+  ...order,
+  status: getStatusLabel(order.status),
+}));
 
   const filteredProducts = () => {
     const query = (form.productSearch || "").trim().toLowerCase();
@@ -644,6 +688,8 @@ export function useOrdersLogic() {
     refreshOrders,
     refreshAll,
     addOrder,
+
+    translatedOrders,
 
     deleteOrder,
     isDeleting,
