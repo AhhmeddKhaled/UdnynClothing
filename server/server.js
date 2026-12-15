@@ -12,6 +12,7 @@ const availableStockRoutes = require("./Routes/availableStockRoutes");
 const authRoutes = require("./Routes/authRoutes");
 const catalogRoutes = require("./Routes/catalogRoutes");
 const orderRoutes = require("./Routes/orderRoutes");
+const productsRoutes = require("./Routes/Products");
 
 const errorHandler = require("./middleware/errorHandler");
 
@@ -38,16 +39,8 @@ app.use("/api/catalog", catalogRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/products",productsRoutes);
 
-// Temporary catalog POST diagnostic; remove after testing.
-app.post("/api/catalog", (_req, res) => {
-  ("CATALOG POST DIAGNOSTIC ROUTE REACHED");
-
-  res.status(200).json({
-    success: true,
-    message: "POST catalog route reached",
-  });
-});
 
 app.use(errorHandler);
 

@@ -299,17 +299,6 @@ function normalizeNumber(value) {
 | GET Available Stock
 |--------------------------------------------------------------------------
 |
-| IMPORTANT:
-| هذا الـ endpoint خاص بالـ Admin فقط.
-|
-| Authentication:
-|   authenticate
-|
-| Permission:
-|   availableStock.read
-|
-| الـ Customer / Client ممنوع من الوصول إليه.
-|
 */
 
 router.get(
@@ -350,19 +339,6 @@ router.get(
 |--------------------------------------------------------------------------
 | UPLOAD PRODUCT IMAGE
 |--------------------------------------------------------------------------
-|
-| Endpoint:
-|   POST /api/availableStock/:itemId/image
-|
-| Authentication:
-|   authenticate
-|
-| Permission:
-|   availableStock.import
-|
-| FormData field:
-|   image
-|
 */
 
 router.post(

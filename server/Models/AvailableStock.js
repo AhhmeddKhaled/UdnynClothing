@@ -67,3 +67,9 @@ module.exports = mongoose.model(
   "AvailableStock",
   AvailableStockSchema
 );
+
+const AvailableStock = mongoose.model("AvailableStock", AvailableStockSchema);
+
+console.log("AvailableStock Collection:", AvailableStock.collection.name);
+
+module.exports = AvailableStock;
