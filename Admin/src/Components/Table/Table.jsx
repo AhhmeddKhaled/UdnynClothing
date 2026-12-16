@@ -49,20 +49,41 @@ function formatValue(value, key) {
   return value;
 }
 
+function isImageColumn(key) {
+  const imageKeys = ["image", "imagePath", "imageUrl", "photo", "thumbnail"];
+  return imageKeys.includes(key);
+}
 
 function formatTableItem(key, formattedValue) {
+  if (formattedValue == null || formattedValue === "--") {
+    return <span>--</span>;
+  }
+
+  if (isImageColumn(key)) {
+    return (
+      <img
+        src={formattedValue}
+        alt="Product"
+        className={styles.tableImage}
+        loading="lazy"
+        onError={(e) => {
+          e.currentTarget.style.display = "none";
+        }}
+      />
+    );
+  }
+
   switch (key) {
     case "status":
       return (
-        <OrderStatus
-          status={formattedValue}
-          change={false}
-        >
+        <OrderStatus status={formattedValue} change={false}>
           {formattedValue}
         </OrderStatus>
       );
+
     case "_id":
       return <a href="#">{formattedValue}</a>;
+
     default:
       return <span>{formattedValue}</span>;
   }
@@ -119,8 +140,9 @@ export default function Table({ tableHeader, tableBody, actions = null, classess
   }, []);
 
   return (
-    <table className={`${styles.table} ${classess} ${language === "ar" ? styles.rtl : styles.ltr}`}>
-      <thead> 
+    <table className={`${styles.table} ${classess} ${language === "ar" ? styles.rtl : styles.ltr
+      }`}>
+      <thead>
         <tr>
           <th className={styles.productSelect}>
             <input

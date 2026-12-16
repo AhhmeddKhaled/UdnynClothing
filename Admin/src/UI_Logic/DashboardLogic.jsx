@@ -15,8 +15,6 @@ export function useDashboardLogic() {
   const products = Array.isArray(data.products) ? data.products : [];
 
   const dashboard = useMemo(() => {
-    console.log("Dashboard products:", products);
-console.log("First product:", products?.[0]);
     const active = Array.isArray(products) ? products : [];
 
     const totalQuantity = active.reduce(

@@ -12,6 +12,7 @@
     var(--color-paper) 82%,
     transparent
   );
+  background-color: rgba(0,0,0,.5);
 
   backdrop-filter: blur(3px);
 }
@@ -40,8 +41,7 @@
 }
 
 .admin-loading-brand {
-  color: var(--color-plum);
-
+  color: #fff;
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 700;

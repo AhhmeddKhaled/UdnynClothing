@@ -20,8 +20,12 @@ import DataError from "../../Components/DataError/DataError";
 import { useToast } from "../../Components/Toast/Usetoast";
 import Toast from "../../Components/Toast/Toast";
 
+// IMPORT CONTEXT 
 import { useLanguage } from "../../context/LanguageContext";
 
+// IMPORT SERVICES 
+import { AVAILABLE_STOCK_TABLE_DATA } from "../../services/ProductsServices";
+import Table from "../../Components/Table/Table";
 // =====================================
 // Product Image
 // =====================================
@@ -180,6 +184,7 @@ const ProductRow = memo(function ProductRow({
   );
 });
 
+
 // =====================================
 // Main Page
 // =====================================
@@ -223,6 +228,24 @@ export default function AvailableStock() {
 
     successMessage,
   } = useAvailableStockLogic();
+
+ const actions = canManageImages
+  ? [
+      {
+        label: tr("changeImage"),
+        element: (product) => (
+          <ProductActions
+            product={product}
+            view="desktop"
+            imageUploadingFor={imageUploadingFor}
+            fileInputRefs={fileInputRefs}
+            openImagePicker={openImagePicker}
+            handleImageUpload={handleImageUpload}
+          />
+        ),
+      },
+    ]
+  : [];
 
   // =====================================
   // Select All Products
@@ -469,6 +492,13 @@ export default function AvailableStock() {
       {/* Desktop Table */}
 
       <section className={styles.availableStockTableSection}>
+
+        <Table classess={styles.productsTable}
+          tableHeader={AVAILABLE_STOCK_TABLE_DATA(t, canManageImages)}
+          tableBody={filteredProducts} 
+          actions={actions}
+          />
+
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
             <thead>

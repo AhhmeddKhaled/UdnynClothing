@@ -17,11 +17,11 @@ async function getOneProduct(req, res, next) {
     const id = Number(req.params.id);
 
     const product = await Products.findOne({
-      id
+      id,
     });
 
-    if(!product) {
-        res.status(404).json({message: "لا يوجد هذا المنتج"})
+    if (!product) {
+      res.status(404).json({ message: "لا يوجد هذا المنتج" });
     }
 
     res.json({

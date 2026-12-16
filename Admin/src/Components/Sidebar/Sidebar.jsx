@@ -8,7 +8,6 @@ import { useTheme } from "../../context/ThemeContext.jsx";
 import { useLanguage } from "../../context/LanguageContext.jsx";
 
 import { useSidebarLogic } from "../../UI_Logic/SidebarLogic.jsx";
-import { useOrdersLogic } from "../../UI_Logic/OrdersLogic.jsx";
 
 import {
   getLoginTime,
@@ -38,14 +37,9 @@ const NAV_ITEMS = [
     icon: <RxDashboard size={20} />,
   },
   {
-    path: "/availableStock",
-    labelKey: "availableStock",
-    icon: <PiStorefrontThin size={20} />,
-  },
-  {
     path: "/products",
     labelKey: "products",
-    icon: <LiaProductHunt size={20} />,
+    icon: <PiStorefrontThin size={20} />,
   },
   {
     path: "/catalog",

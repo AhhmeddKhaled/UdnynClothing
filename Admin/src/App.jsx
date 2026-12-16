@@ -25,7 +25,7 @@ function PageTitle() {
   useEffect(() => {
     const titles = {
       "/dashboard": "Udnyn Dashboard",
-      "/availableStock": "Udnyn Available Stock",
+      "/products": "Udnyn Available Stock",
       "/products": "Udnyn Products",
       "/catalog": "Udnyn Catalog",
       "/orders": "Udnyn Orders",
@@ -94,7 +94,7 @@ function App() {
           />
 
           <Route
-            path="availableStock"
+            path="products"
             element={
               <AvailableStock />
             }

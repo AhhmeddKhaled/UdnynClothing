@@ -100,8 +100,29 @@
 }
 
 .table.rtl {
-  td,
-  th {
+  direction: rtl;
+
+  th,
+  td {
     text-align: right;
   }
+}
+
+.table.ltr {
+  direction: ltr;
+
+  th,
+  td {
+    text-align: left;
+  }
+}
+
+.tableImage {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
+  margin: auto;
+  background: #fff;
 }

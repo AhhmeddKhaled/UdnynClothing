@@ -46,7 +46,6 @@ export function useFetchData(url, options = {}) {
         );
       }
 
-      console.log(result);
       
       setData(result);
 
