@@ -6,6 +6,8 @@ import { formatID, formatMoney } from "../../services/OrdersServices.js";
 import OrderStatus from "../OrderStatus/OrderStatus.jsx";
 import { useLanguage } from "../../context/LanguageContext";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL
+
 function getValue(obj, path) {
   return path.split(".").reduce((value, key) => value?.[key], obj);
 }
@@ -62,7 +64,7 @@ function formatTableItem(key, formattedValue) {
   if (isImageColumn(key)) {
     return (
       <img
-        src={formattedValue}
+        src={`${API_BASE_URL}${formattedValue}`}
         alt="Product"
         className={styles.tableImage}
         loading="lazy"

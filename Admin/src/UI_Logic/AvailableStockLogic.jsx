@@ -22,12 +22,14 @@ export function useAvailableStockLogic() {
     data,
     setData: setProducts,
     loading,
-    setLoading,
     error,
-    setError
-  } = useFetchData('/api/availableStock', { initialData: [], enabled: true });
+    load,
+  } = useFetchData("/api/availableStock", {
+    initialData: { products: [] },
+    enabled: true,
+  });
 
-  const products = Array.isArray(data.products) ? data.products : [];
+  const products = Array.isArray(data?.products) ? data.products : [];
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -35,8 +37,10 @@ export function useAvailableStockLogic() {
 
   const [importing, setImporting] = useState(false);
   const [imageUploadingFor, setImageUploadingFor] = useState(null);
+  const [imageUploadMessage,setImageUploadMessage] = useState({messgae: "", status: "success"});
 
   const [successMessage, setSuccessMessage] = useState("");
+  const [feedBackMessage, setFeedBackMessage] = useState({messgae: "", status: ""})
 
   const fileInputRefs = useRef({});
   const currentUser = useMemo(() => getCurrentUser(), []);
@@ -115,23 +119,22 @@ export function useAvailableStockLogic() {
   const handleImageUpload = useCallback(async (event, product) => {
     const file = event.target.files?.[0];
 
-    // Allow selecting the same file again.
     event.target.value = "";
 
     if (!file) return;
 
     if (!IMAGE_TYPES.includes(file.type)) {
-      window.alert("Please choose a JPG, PNG, or WEBP image.");
+      setImageUploadMessage({message: "Please choose a JPG, PNG, or WEBP image.", status: "error"});
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      window.alert("The image size must not exceed 5 MB.");
+      setImageUploadMessage({message: "The image size must not exceed 5 MB.", status: "error"});
       return;
     }
 
     if (product.itemId == null || product.itemId === "") {
-      window.alert("Product ID is missing.");
+      setImageUploadMessage({message: "Product ID is missing.", status: "error"});
       return;
     }
 
@@ -157,11 +160,7 @@ export function useAvailableStockLogic() {
         throw new Error(data?.message || "Failed to upload image.");
       }
 
-      const newImagePath =
-        data.imagePath ??
-        data.product?.imagePath ??
-        data.product?.image ??
-        data.image;
+      const newImagePath = data.product?.imagePath;
 
       if (!newImagePath) {
         throw new Error(
@@ -169,8 +168,9 @@ export function useAvailableStockLogic() {
         );
       }
 
-      setProducts((currentProducts) =>
-        currentProducts?.map((item) =>
+      setProducts((currentData) => ({
+        ...currentData,
+        products: currentData.products.map((item) =>
           String(item.itemId) === productId
             ? {
               ...item,
@@ -178,63 +178,79 @@ export function useAvailableStockLogic() {
               image: newImagePath,
             }
             : item
-        )
-      );
+        ),
+      }));
 
-      window.alert("Product image saved successfully.");
+      setImageUploadMessage({messgae: "Product image saved successfully.", status: "success"});
     } catch (err) {
       console.error("Image upload error:", err);
-      window.alert(err.message || "An error occurred while uploading the image.");
+     setImageUploadMessage({messgae: err.message || "An error occurred while uploading the image.", status: "error"});
     } finally {
       setImageUploadingFor(null);
     }
   }, []);
 
-  const handleImport = useCallback(async (event) => {
-    const file = event.target.files?.[0];
+const handleImport = useCallback(async (event) => {
+  event.preventDefault();
 
-    event.target.value = "";
+  const file = event.target.files?.[0];
+  event.target.value = "";
 
-    if (!file) return;
+  if (!file) return;
 
-    const allowedExtensions = /\.(xlsx|xls)$/i;
+  const allowedExtensions = /\.(xlsx|xls)$/i;
 
-    if (!allowedExtensions.test(file.name)) {
-      window.alert("Please select an Excel file (.xlsx or .xls).");
+  if (!allowedExtensions.test(file.name)) {
+    setFeedBackMessage({
+      message: "Please select an Excel file (.xlsx or .xls).",
+      status: "error",
+    });
+    return;
+  }
+
+  setImporting(true);
+
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await authFetch(
+      "/api/availableStock/import",
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || data?.success === false) {
+      setFeedBackMessage({
+        message: data?.message || "Failed to import Excel file.",
+        status: "error",
+      });
       return;
     }
 
-    setImporting(true);
+    await load();
 
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
+    setFeedBackMessage({
+      message: data.message || "Products imported successfully.",
+      status: "success",
+    });
 
-      const response = await authFetch(
-        "/api/availableStock/import",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+  } catch (err) {
+    console.error("Excel import error:", err);
 
-      const data = await response.json().catch(() => ({}));
+    setFeedBackMessage({
+      message: err.message || "An error occurred while importing the file.",
+      status: "error",
+    });
 
-      if (!response.ok || data?.success === false) {
-        throw new Error(data?.message || "Failed to import Excel file.");
-      }
-
-      await products;
-
-      setSuccessMessage(data.message || "Products imported successfully.");
-
-    } catch (err) {
-      console.error("Excel import error:", err);
-      window.alert(err.message || "An error occurred while importing the file.");
-    } finally {
-      setImporting(false);
-    }
-  }, [products]);
+  } finally {
+    setImporting(false);
+  }
+}, [load]);
 
   const clearFilters = useCallback(() => {
     setSearch("");
@@ -264,13 +280,14 @@ export function useAvailableStockLogic() {
     canImport,
 
     fileInputRefs,
-    products,
     getImageUrl,
     openImagePicker,
     handleImageUpload,
+    imageUploadMessage,
     handleImport,
     clearFilters,
 
-    successMessage
+    successMessage,
+    feedBackMessage
   };
 }

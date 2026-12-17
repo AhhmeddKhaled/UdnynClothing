@@ -1,5 +1,5 @@
 .dropdownButton {
- display: flex;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-md);
@@ -15,17 +15,16 @@
     border-color var(--dur-fast) ease;
 
   &:hover {
-      background-color: hsl(from var(--color-accent) h s l / .1);
-    }
-
+    background-color: hsl(from var(--color-accent) h s l / 0.1);
+  }
 }
 
 .dropdownMenu {
-    ul {
-        overflow: hidden;
-        display: grid;
-        grid-template-rows: 0fr;
-    }
+  ul {
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: 0fr;
+  }
 }
 
 .dropdownMenuItem {
@@ -38,12 +37,18 @@
 }
 
 .arrowIcon {
-    margin-left: auto;
-    .open {
-        transition: 150ms ease;
-    }
+  margin-left: auto;
+  flex: 1;
+  svg {
+    transition: 150ms ease;
+    margin-right: auto;
+  }
 }
 
+.icon,
+.arrowIcon {
+  display: inline-flex;
+}
 .arrowIcon .open {
-    transform: rotate(180deg);
+  transform: rotate(180deg);
 }

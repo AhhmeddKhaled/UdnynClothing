@@ -22,7 +22,7 @@ import ToolBar from "../Components/ToolBar/ToolBar";
 import styles from "./Layout.module.css";
 
 export default function Layout() {
-  const { language} = useLanguage();
+  const { language } = useLanguage();
 
   const { syncedAt, load, loading } =
     useDashboardLogic(authFetch);
@@ -48,34 +48,36 @@ export default function Layout() {
         onToggleTheme={toggleTheme}
       />
 
-      <main 
-      className={`
+      <main
+        className={`
         ${styles.loContent}
         ${language === "ar" ? styles.rtl : styles.ltr}
-        `} 
-      dir={language === "ar" ? "rtl" : "ltr"}
+        `}
+        dir={language === "ar" ? "rtl" : "ltr"}
 
-      
+
       >
         <ToolBar />
 
-        <Outlet
-          context={{
-            theme,
-            user,
-            syncedAt,
-            load,
-            loading,
-          }}
-        />
+        <section>
+          <Outlet
+            context={{
+              theme,
+              user,
+              syncedAt,
+              load,
+              loading,
+            }}
+          />
+        </section>
 
         <footer className={styles.footer}>
           <span className="lginTime">
             {getLoginTime()
               ? `Logged in at ${getLoginTime().toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}`
+                hour: "2-digit",
+                minute: "2-digit",
+              })}`
               : "Login time unavailable"}
           </span>
 

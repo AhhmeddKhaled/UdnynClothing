@@ -169,7 +169,6 @@
 }
 
 .sbAside.rtl {
-  /* right: 0; */
   .sbItem .label {
     text-align: right;
   }
@@ -223,6 +222,10 @@
     }
 }
 
+.active {
+  background-color: hsl(from var(--color-accent) h s l / .3);
+  /* color: #fff; */
+}
 .sbItem .icon {
   display: inline-flex;
   align-items: center;

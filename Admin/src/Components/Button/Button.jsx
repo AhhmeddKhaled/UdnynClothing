@@ -5,6 +5,8 @@ import { FaEye } from "react-icons/fa6";
 import { IoIosCloseCircleOutline } from "react-icons/io";
 import { CiExport } from "react-icons/ci";
 import { RxUpdate } from "react-icons/rx";
+import { GoUpload } from "react-icons/go";
+
 
 export default function Button({
   children,
@@ -27,7 +29,7 @@ export default function Button({
     delete: <MdDeleteOutline size={16}/>,
     details: <FaEye size={24}/>,
     close: <IoIosCloseCircleOutline size={28}/>,
-    change: <MdPublishedWithChanges size={16}/>,
+    change: <GoUpload size={16}/>,
     export: <CiExport />
   };
 

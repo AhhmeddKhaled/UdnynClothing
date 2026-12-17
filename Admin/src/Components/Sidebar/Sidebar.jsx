@@ -88,9 +88,6 @@ export default function Sidebar({ user, onLogout }) {
       ? t("sidebar", "switchToLightMode")
       : t("sidebar", "switchToDarkMode");
 
-  const directionClass =
-    language === "ar" ? styles.rtl : styles.ltr;
-
   const routes = {
     allOrders: "/orders",
     addOrder: "/orders/new",
@@ -151,7 +148,7 @@ export default function Sidebar({ user, onLogout }) {
         className={[
           styles.sbAside,
           open ? styles.sbOpen : "",
-          directionClass,
+          language === "ar" ? styles.rtl : styles.ltr,
         ]
           .filter(Boolean)
           .join(" ")}
@@ -181,7 +178,9 @@ export default function Sidebar({ user, onLogout }) {
               key={item.path}
               to={item.path}
               end={item.path === "/dashboard"}
-              className={styles.sbItem}
+              className={({ isActive }) =>
+                `${styles.sbItem} ${isActive ? styles.active : ""}`
+              }
               aria-disabled={!isAdmin}
               disabled={!isAdmin}
               tabIndex={isAdmin ? 0 : -1}
@@ -199,6 +198,7 @@ export default function Sidebar({ user, onLogout }) {
 
           {/* Orders Dropdown */}
           <Dropdown
+            classes={styles.sbItem}
             icon={<IoListCircleOutline size={24} />}
             label={t("sidebar", "orders")}
             options={[

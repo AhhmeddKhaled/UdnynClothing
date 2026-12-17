@@ -4,7 +4,7 @@ import styles from "./Dropdown.module.css";
 
 import { MdKeyboardArrowDown } from "react-icons/md";
 
-export default function Dropdown({ label, icon = null, onSelect, options, to }) {
+export default function Dropdown({ label, icon = null, onSelect, options, to , classess}) {
   const [open, setOpen] = useState(false);
 
   const handleOptionSelect = () => {
@@ -16,7 +16,7 @@ export default function Dropdown({ label, icon = null, onSelect, options, to }) 
   }
 
   return (
-    <div className={` ${styles.dropdown} ${open ? styles.open : ""}`} >
+    <div className={` ${styles.dropdown} ${classess} ${open ? styles.open : ""}`} >
       <button className={styles.dropdownButton} onClick={() => setOpen(!open)}>
         {icon && <span className={styles.icon}>{icon}</span>}
         {label}

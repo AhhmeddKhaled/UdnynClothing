@@ -28,6 +28,14 @@
   }
 
   tbody {
+
+    tr {
+      transition: var(--dur-fast) background ease-out;
+
+      &:hover {
+        background-color: hsl(from var(--color-accent) h s l / .1);
+      }
+    }
     tr:has(span.OutOfStock) {
       opacity: 0.5;
       cursor: not-allowed;

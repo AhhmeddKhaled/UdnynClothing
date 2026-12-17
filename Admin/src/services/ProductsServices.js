@@ -31,15 +31,11 @@ export const AVAILABLE_STOCK_TABLE_DATA = (t, canManageImages = false) => [
     label: t("availableStock", "retailPriceShort"),
     key: "retailPrice",
   },
-  {
-    label: t("availableStock", "image"),
-    key: "imagePath",
-  },
   ...(canManageImages
     ? [
         {
-          label: t("availableStock", "actions"),
-          key: "actions",
+          label: "",
+          key: "",
         },
       ]
     : []),

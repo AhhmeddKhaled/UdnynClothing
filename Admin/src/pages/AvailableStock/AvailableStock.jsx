@@ -223,10 +223,11 @@ export default function AvailableStock() {
     getImageUrl,
     openImagePicker,
     handleImageUpload,
+    imageUploadMessage,
     handleImport,
     clearFilters,
 
-    successMessage,
+    feedBackMessage
   } = useAvailableStockLogic();
 
  const actions = canManageImages
@@ -338,16 +339,17 @@ export default function AvailableStock() {
   // =====================================
 
   useEffect(() => {
-    if (successMessage) {
+       if (feedBackMessage.message) {
       showToast(
-        t("availableStock", "importSuccess"),
-        "success",
+        feedBackMessage.message,
+        feedBackMessage.status,
         {
-          title: t("toast", "success"),
+          title: t("toast", feedBackMessage.status),
         }
       );
     }
-  }, [successMessage, showToast, language]);
+
+  }, [showToast, language, feedBackMessage]);
 
   // =====================================
   // Loading & Error States
