@@ -218,7 +218,7 @@
     "wholesale": "جملة",
     "offer": "عرض"
   },
-  "availableStock": {
+  "products": {
     "pageTitle": "المخزون المتاح",
     "pageSubtitle": "إدارة المنتجات ومتابعة المخزون المتاح",
     "importing": "جارٍ الاستيراد...",

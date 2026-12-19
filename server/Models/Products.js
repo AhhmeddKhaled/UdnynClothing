@@ -1,44 +1,89 @@
+
 const mongoose = require("mongoose");
+
+const VariantSchema = new mongoose.Schema(
+  {
+    color: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    size: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    stockQty: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+  },
+  { _id: true }
+);
 
 const ProductsSchema = new mongoose.Schema(
   {
-    id: {
-      type: Number,
-      require: true,
-      unique: true,
-    },
-
     name: {
       type: String,
-      require: true,
+      required: true,
       unique: true,
+      trim: true,
     },
-    price: {
+
+    purchasePrice: {
       type: Number,
-      require: true,
+      required: true,
+      min: 0,
     },
-    category: {
-      type: String,
-      require: false,
+
+    wholesalePrice: {
+      type: Number,
+      required: true,
+      min: 0,
     },
-    factory: {
-      type: String,
-      require: false,
+
+    retailPrice: {
+      type: Number,
+      required: true,
+      min: 0,
     },
-    // image: {
-    //   type: String,
-    // },
+
+    category: String,
+
+    factory: String,
+
+    colors: {
+      type: [String],
+      default: [],
+    },
+
+    sizes: {
+      type: [String],
+      default: [],
+    },
+
+    variants: {
+      type: [VariantSchema],
+      default: [],
+    },
+
     isActive: {
       type: Boolean,
-      require: true,
       default: true,
     },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
-const Products = mongoose.model("Product", ProductsSchema, "product_catalog");
+const Products = mongoose.model(
+  "Product",
+  ProductsSchema,
+  "product_catalog"
+);
 
 module.exports = Products;

@@ -1,0 +1,17 @@
+const express = require("express");
+
+const {
+  getSuppliers,
+  getSupplier,
+  createSupplier,
+  updateSupplier,
+} = require("../Controllers/Suppliers");
+
+const router = express.Router();
+
+router.get("/", getSuppliers);
+router.get("/:id", getSupplier);
+router.post("/", createSupplier);
+router.put("/:id", updateSupplier);
+
+module.exports = router;

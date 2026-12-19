@@ -6,6 +6,7 @@ import { authFetch } from "../services/UsersServices.js";
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 function getCurrentUser() {
@@ -16,7 +17,7 @@ function getCurrentUser() {
   }
 }
 
-export function useAvailableStockLogic() {
+export function useProductsLogic() {
 
   const {
     data,
@@ -24,7 +25,7 @@ export function useAvailableStockLogic() {
     loading,
     error,
     load,
-  } = useFetchData("/api/availableStock", {
+  } = useFetchData("/api/products", {
     initialData: { products: [] },
     enabled: true,
   });

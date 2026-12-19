@@ -1,34 +1,34 @@
 export const AVAILABLE_STOCK_TABLE_DATA = (t, canManageImages = false) => [
   {
-    label: t("availableStock", "id"),
-    key: "itemId",
+    label: t("products", "id"),
+    key: "_id",
   },
+  // {
+  //   label: t("products", "image"),
+  //   key: "imagePath",
+  // },
   {
-    label: t("availableStock", "image"),
-    key: "imagePath",
-  },
-  {
-    label: t("availableStock", "productName"),
+    label: t("products", "productName"),
     key: "name",
   },
   {
-    label: t("availableStock", "status"),
-    key: "active",
+    label: t("products", "status"),
+    key: "isActive",
   },
+  // {
+  //   label: t("products", "quantity"),
+  //   key: "qty",
+  // },
   {
-    label: t("availableStock", "quantity"),
-    key: "qty",
-  },
-  {
-    label: t("availableStock", "purchasePriceShort"),
+    label: t("products", "purchasePriceShort"),
     key: "purchasePrice",
   },
   {
-    label: t("availableStock", "wholesalePriceShort"),
+    label: t("products", "wholesalePriceShort"),
     key: "wholesalePrice",
   },
   {
-    label: t("availableStock", "retailPriceShort"),
+    label: t("products", "retailPriceShort"),
     key: "retailPrice",
   },
   ...(canManageImages

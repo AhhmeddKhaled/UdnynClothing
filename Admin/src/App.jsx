@@ -9,7 +9,6 @@ import ProtectedRoute from "./Layout/ProtectedRoute.jsx";
 import { getRole, HomeRedirect } from "./services/UsersServices.js";
 
 import Dashboard from "./pages/Dashboard/Dashboard.jsx";
-import AvailableStock from "./pages/AvailableStock/AvailableStock.jsx";
 import Products from "./pages/Products/Products";
 import Users from "./pages/Users/Users.jsx";
 import Catalog from "./pages/Catalog/Catalog.jsx";
@@ -96,7 +95,7 @@ function App() {
           <Route
             path="products"
             element={
-              <AvailableStock />
+              <Products />
             }
           />
 

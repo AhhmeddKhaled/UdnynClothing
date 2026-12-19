@@ -217,7 +217,7 @@
     "wholesale": "Wholesale",
     "offer": "Offer"
   },
-  "availableStock": {
+  "products": {
     "pageTitle": "Available Stock",
     "pageSubtitle": "Manage your products and available inventory",
     "importing": "Importing...",
