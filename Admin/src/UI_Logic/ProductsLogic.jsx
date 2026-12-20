@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFetchData } from "../Hooks/useFetchData.jsx";
 import { authFetch } from "../services/UsersServices.js";
+import useDeleteItem from "../Hooks/useDeleteItem.jsx";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -31,6 +32,15 @@ export function useProductsLogic() {
   });
 
   const products = Array.isArray(data?.products) ? data.products : [];
+
+  const {
+    deleteItem,
+    isDeleting,
+    error: deleteError,
+    feedBack: deleteFeedBack
+  } = useDeleteItem("/api/products/",setProducts);
+
+
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -287,6 +297,11 @@ const handleImport = useCallback(async (event) => {
     imageUploadMessage,
     handleImport,
     clearFilters,
+
+    deleteItem,
+    isDeleting,
+    deleteError,
+    deleteFeedBack,
 
     successMessage,
     feedBackMessage

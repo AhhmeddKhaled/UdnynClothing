@@ -1,11 +1,13 @@
 
 import { useCallback, useState } from "react";
-import { getToken } from "../services/UsersServices.js";
+import { getToken } from "../services/UsersServices";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export default function useDeleteItem(url) {
+export default function useDeleteItem(url, setData) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [feedBack, setFeedBack] = useState({});
+  
   const [error, setError] = useState(null);
 
   const deleteItem = useCallback(async (id) => {
@@ -19,39 +21,49 @@ export default function useDeleteItem(url) {
       setIsDeleting(true);
       setError(null);
 
-      const response = await fetch(
-        `${API_URL}${url}${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API_URL}${url}${id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-      const data = await response.json().catch(() => null);
+      const result = await response.json().catch(() => null);
 
-      if (!response.ok || data?.success === false) {
+      if (!response.ok || result?.success === false) {
         throw new Error(
-          data?.message ||
-          data?.error ||
+          result?.message ||
+          result?.error ||
           `Failed to delete: ${response.status}`
         );
       }
 
-      return data;
+      // Update products inside API response
+      if (typeof setData === "function") {
+        setData((prevData) => ({
+          ...prevData,
+          products: Array.isArray(prevData?.products)
+            ? prevData.products.filter(
+                (item) => String(item._id) !== String(id)
+              )
+            : prevData?.products,
+        }));
+      }
+
+      
+      setFeedBack({message: result.message, status: result.success ? "success" : "error"});
+
+      return result;
+
     } catch (err) {
       setError(err.message);
       throw err;
+
     } finally {
       setIsDeleting(false);
     }
-  }, [url]);
+  }, [url, setData]);
 
-  return {
-    deleteItem,
-    isDeleting,
-    error,
-  };
+  return { deleteItem, isDeleting, error, feedBack };
 }

@@ -115,15 +115,8 @@ async function createProduct(req, res, next) {
     });
 
   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: "هذا المنتج مسجل بالفعل",
-      });
-    }
-
-    next(error);
-  }
+  next(error);
+}
 }
 
 async function updateProduct(req, res, next) {
@@ -178,9 +171,42 @@ async function updateProduct(req, res, next) {
   }
 }
 
+async function deleteProduct(req, res, next) {
+  try {
+    const { _id } = req.params;
+
+    if (!_id || !mongoose.Types.ObjectId.isValid(_id)) {
+      return res.status(400).json({
+        success: false,
+        message: "رقم المنتج غير صحيح",
+      });
+    }
+
+    const product = await Products.findById(_id);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "المنتج غير موجود",
+      });
+    }
+
+    await Products.deleteOne({ _id: product._id });
+
+    return res.status(200).json({
+      success: true,
+      message: "تم حذف المنتج بنجاح",
+    });
+
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getProducts,
   getOneProduct,
   createProduct,
-  updateProduct
+  updateProduct,
+  deleteProduct
 };

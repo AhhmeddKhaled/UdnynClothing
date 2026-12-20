@@ -46,9 +46,6 @@ app.use("/api/products",productsRoutes);
 app.use("/api/suppliers", suppliersRoutes);
 app.use("/api/purchase-invoices", purchaseInvoicesRoutes);
 
-
-
-
 app.use(errorHandler);
 
 const server = app.listen(PORT, "0.0.0.0", () => {

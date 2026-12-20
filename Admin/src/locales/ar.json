@@ -77,7 +77,9 @@
     "addProduct": "إضافة منتج",
     "productName": "اسم المنتج",
     "price": "السعر",
-    "quantity": "الكمية"
+    "quantity": "الكمية",
+    "noProducts": "لا يوجد منتجات"
+
   },
 "orders": {
   "title": "الطلبات",

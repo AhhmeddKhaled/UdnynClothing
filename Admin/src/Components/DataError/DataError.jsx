@@ -1,7 +1,7 @@
 import styles from "./DataError.module.css";
 import { useLanguage } from "../../context/LanguageContext";
 
-export default function DataError({imageSrc}) {
+export default function DataError({imageSrc, message}) {
     const { language, t } = useLanguage();
     
     return (
@@ -12,7 +12,7 @@ export default function DataError({imageSrc}) {
             <img src={imageSrc} />
 
             <strong className={styles.try}>
-                No data available; please try again.
+                {message}
             </strong>
 
         </div>

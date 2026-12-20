@@ -5,6 +5,7 @@ const {
   createProduct,
   getOneProduct,
   updateProduct,
+  deleteProduct,
 } = require("../Controllers/Products");
 
 const router = express.Router();
@@ -16,5 +17,7 @@ router.get("/:_id", getOneProduct);
 router.post("/", createProduct);
 
 router.put("/:_id", updateProduct);
+
+router.delete("/:_id", deleteProduct)
 
 module.exports = router;

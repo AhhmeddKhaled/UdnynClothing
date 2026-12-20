@@ -90,7 +90,6 @@ const ProductActions = memo(function ProductActions({
       </Button>
 
       <Button variant="edit" />
-      <Button variant="delete" />
     </div>
   );
 });
@@ -135,36 +134,52 @@ export default function Products() {
     canImport,
 
     fileInputRefs,
-    products,
-    getImageUrl,
     openImagePicker,
     handleImageUpload,
-    imageUploadMessage,
     handleImport,
     clearFilters,
 
-    feedBackMessage
+    deleteItem,
+    isDeleting,
+    deleteError,
+
+    feedBackMessage,
+    deleteFeedBack
   } = useProductsLogic();
 
   console.log(filteredProducts);
-  
- const actions = canManageImages
-  ? [
-      {
-        label: tr("changeImage"),
-        element: (product) => (
-          <ProductActions
-            product={product}
-            view="desktop"
-            imageUploadingFor={imageUploadingFor}
-            fileInputRefs={fileInputRefs}
-            openImagePicker={openImagePicker}
-            handleImageUpload={handleImageUpload}
-          />
-        ),
-      },
-    ]
-  : [];
+
+  const actions = [
+    {
+      element: (product) => (
+     
+         <Button
+        variant="change"
+        onClick={() => openImagePicker(product.itemId, "desktop")}
+      >
+        <input
+          ref={(element) => {
+            fileInputRefs.current[`${product.itemId}-desktop`] = element;
+          }}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+          disabled={imageUploadingFor}
+          onChange={(event) => handleImageUpload(event, product)}
+        />
+      </Button>
+      ),
+    },
+    {
+      element: (product) => (
+        <Button 
+        variant="delete" 
+        onClick={() => deleteItem(product._id,filteredProducts)}
+        disabled={isDeleting}
+        />
+      )
+    }
+  ]
 
   // =====================================
   // Select All Products
@@ -256,18 +271,20 @@ export default function Products() {
   // Import Success Toast
   // =====================================
 
+  console.log(deleteFeedBack);
+  
   useEffect(() => {
-       if (feedBackMessage.message) {
+    if (deleteFeedBack.message) {
       showToast(
-        feedBackMessage.message,
-        feedBackMessage.status,
+        deleteFeedBack.message,
+        deleteFeedBack.status,
         {
-          title: t("toast", feedBackMessage.status),
+          title: t("toast", deleteFeedBack.status),
         }
       );
     }
 
-  }, [showToast, language, feedBackMessage]);
+  }, [showToast, language, deleteFeedBack]);
 
   // =====================================
   // Loading & Error States
@@ -302,7 +319,6 @@ export default function Products() {
       )}
 
       {/* Page Header */}
-
       <section>
         <ContentHeader
           title={tr("pageTitle")}
@@ -336,24 +352,7 @@ export default function Products() {
         />
       </section>
 
-      {/* Error State */}
-
-      {error && (
-        <section className="available-stock-error" role="alert">
-          <p>{error}</p>
-
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={products}
-          >
-            {tr("tryAgain")}
-          </button>
-        </section>
-      )}
-
       {/* Search and Filters */}
-
       <section className={styles.availableStockToolbar}>
         <Form classess={styles.filterForm} width="full">
           <FieldInputGroup
@@ -410,80 +409,28 @@ export default function Products() {
       </section>
 
       {/* Desktop Table */}
-
       <section className={styles.availableStockTableSection}>
 
+       { filteredProducts.length > 0 &&
         <Table classess={styles.productsTable}
-          tableHeader={AVAILABLE_STOCK_TABLE_DATA(t, canManageImages)}
-          tableBody={filteredProducts} 
+        tableHeader={AVAILABLE_STOCK_TABLE_DATA(t)}
+          tableBody={filteredProducts}
           actions={actions}
           />
+        }
 
-        
+        {filteredProducts.length <= 0 && <DataError 
+        imageSrc="svg/noProducts.svg"
+        message={tr("noProducts")}
+        /> }
+
+
       </section>
 
       {/* Responsive Product Cards */}
 
-      <section
-        className={styles.availableStockCards}
-        aria-label={tr("pageTitle")}
-      >
-        {filteredProducts.length === 0 ? (
-          <div className={styles.state}>
-            {tr("noProducts")}
-          </div>
-        ) : (
-          filteredProducts.map((product) => (
-            <article
-              className={styles.availableStockCard}
-              key={`mobile-${product.itemId}`}
-            >
-              <div className={styles.availableStockCardHeader}>
-                <ProductImage
-                  product={product}
-                  getImageUrl={getImageUrl}
-                  onOpenImage={handleOpenImage}
-                  tr={tr}
-                />
-
-                <div className={styles.availableStockCardIdentit}>
-                  <h2>{product.name || tr("unnamedProduct")}</h2>
-
-                  <p>
-                    {tr("productId")}:{" "}
-                    <strong>{product.itemId ?? "-"}</strong>
-                  </p>
-
-                  <p>
-                    {tr("quantity")}:{" "}
-                    <strong>{product.qty ?? 0}</strong>
-                  </p>
-                </div>
-              </div>
-
-              <div className={styles.availableStockCardDetails}>
-                {renderProductDetails(product)}
-              </div>
-
-              {canManageImages && (
-                <div className={styles.availableStockCardActions}>
-                  <ProductActions
-                    product={product}
-                    view="mobile"
-                    imageUploadingFor={imageUploadingFor}
-                    fileInputRefs={fileInputRefs}
-                    openImagePicker={openImagePicker}
-                    handleImageUpload={handleImageUpload}
-                  />
-                </div>
-              )}
-            </article>
-          ))
-        )}
-      </section>
 
       {/* Single Image Viewer */}
-
       <ViewImage
         imageSrc={selectedImage}
         openImage={Boolean(selectedImage)}

@@ -281,7 +281,7 @@ export function formatDate(date) {
 }
 
 export function formatID(id) {
-  return id.slice(0,5)
+  return id.slice(8,16)
 }
 
 export function getOrderSubtotal(order) {

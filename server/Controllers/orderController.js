@@ -670,6 +670,7 @@ async function deleteOrder(req, res, next) {
       message: "Order deleted successfully",
       order: deletedOrder,
     });
+    
   } catch (error) {
     if (error.statusCode) {
       return sendError(res, error.statusCode, error.message);

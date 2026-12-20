@@ -76,7 +76,8 @@
     "addProduct": "Add Product",
     "productName": "Product Name",
     "price": "Price",
-    "quantity": "Quantity"
+    "quantity": "Quantity",
+    "noProducts": "No products"
   },
 "orders": {
   "title": "Orders",
