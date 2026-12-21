@@ -37,12 +37,10 @@ async function getOneProduct(req, res, next) {
       success: true,
       product,
     });
-
   } catch (err) {
     next(err);
   }
 }
-
 
 async function createProduct(req, res, next) {
   try {
@@ -70,7 +68,7 @@ async function createProduct(req, res, next) {
       wholesalePrice == null ||
       retailPrice == null ||
       [purchasePrice, wholesalePrice, retailPrice].some(
-        (price) => !Number.isFinite(Number(price)) || Number(price) < 0
+        (price) => !Number.isFinite(Number(price)) || Number(price) < 0,
       )
     ) {
       return res.status(400).json({
@@ -92,7 +90,7 @@ async function createProduct(req, res, next) {
         color: color.trim(),
         size: size.trim(),
         stockQty: 0,
-      }))
+      })),
     );
 
     const product = await Products.create({
@@ -113,59 +111,72 @@ async function createProduct(req, res, next) {
       message: "تم إضافة المنتج بنجاح",
       product,
     });
-
   } catch (error) {
-  next(error);
-}
+    next(error);
+  }
 }
 
 async function updateProduct(req, res, next) {
   try {
-    const productId = Number(req.params.id);
+    console.log("UPDATE PRODUCT REQUEST:", {
+      params: req.params,
+      body: req.body,
+    });
+    const { _id } = req.params;
 
-    if (!Number.isFinite(productId)) {
+    if (!mongoose.Types.ObjectId.isValid(_id)) {
       return res.status(400).json({
         success: false,
         message: "رقم المنتج غير صحيح",
       });
     }
 
-    const { name, price, category, factory, image, isActive } = req.body;
+    const allowedFields = [
+      "name",
+      "purchasePrice",
+      "wholesalePrice",
+      "retailPrice",
+      "category",
+      "factory",
+      "colors",
+      "sizes",
+      "variants",
+      "isActive",
+    ];
 
-    const existingProduct = await Products.findOne({ id: productId });
+    const updateData = {};
 
-    if (!existingProduct) {
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updateData[field] = req.body[field];
+      }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "لا توجد بيانات للتحديث",
+      });
+    }
+
+    const updatedProduct = await Products.findByIdAndUpdate(
+      _id,
+      { $set: updateData },
+      { new: true, runValidators: true },
+    );
+
+    if (!updatedProduct) {
       return res.status(404).json({
         success: false,
         message: "المنتج غير موجود",
       });
     }
 
-    const updateData = {};
-
-    if (name !== undefined) updateData.name = name.trim();
-    if (price !== undefined) updateData.price = price;
-    if (category !== undefined) updateData.category = category;
-    if (factory !== undefined) updateData.factory = factory;
-    if (image !== undefined) updateData.image = image;
-    if (isActive !== undefined) updateData.isActive = isActive;
-
-    // تعديل المنتج
-    const updatedProduct = await Products.findOneAndUpdate(
-      { id: productId },
-      { $set: updateData },
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
-
     return res.status(200).json({
       success: true,
-      message: "تم تعديل المنتج بنجاح",
+      message: "تم تحديث المنتج بنجاح",
       product: updatedProduct,
     });
-
   } catch (error) {
     next(error);
   }
@@ -197,7 +208,6 @@ async function deleteProduct(req, res, next) {
       success: true,
       message: "تم حذف المنتج بنجاح",
     });
-
   } catch (err) {
     next(err);
   }
@@ -208,5 +218,5 @@ module.exports = {
   getOneProduct,
   createProduct,
   updateProduct,
-  deleteProduct
+  deleteProduct,
 };

@@ -5,6 +5,7 @@ import { formatID, formatMoney } from "../../services/OrdersServices.js";
 
 import OrderStatus from "../OrderStatus/OrderStatus.jsx";
 import { useLanguage } from "../../context/LanguageContext";
+import ProductStatus from "../ProductStatus/ProductStatus";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL
 
@@ -56,7 +57,7 @@ function isImageColumn(key) {
   return imageKeys.includes(key);
 }
 
-function formatTableItem(key, formattedValue) {
+function formatTableItem(key, formattedValue, t, product) {
   if (formattedValue == null || formattedValue === "--") {
     return <span>--</span>;
   }
@@ -73,6 +74,10 @@ function formatTableItem(key, formattedValue) {
         }}
       />
     );
+  }
+
+  if (key === 'isActive') {
+    return <ProductStatus isActive={false} change={true} product={product}/>
   }
 
   switch (key) {
@@ -93,7 +98,7 @@ function formatTableItem(key, formattedValue) {
 
 export default function Table({ tableHeader, tableBody, actions = null, classess }) {
 
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
 
   const [selectedProducts, setSelectedProducts] = useState([]);
   const selectAllRef = useRef(null);
@@ -167,9 +172,10 @@ export default function Table({ tableHeader, tableBody, actions = null, classess
       <tbody>
         {tableBody.map((item) => {
           const id = String(item.itemId ?? item._id);
-
+          console.log(item);
+          
           return (
-            <tr key={item._id ?? item.itemId}>
+            <tr key={item._id ?? item.itemId} className={item.isActive ? "isActive" : "inActive"}>
               <td className={styles.productSelect}>
                 <input
                   type="checkbox"
@@ -187,7 +193,7 @@ export default function Table({ tableHeader, tableBody, actions = null, classess
 
                 return (
                   <td key={th.key}>
-                    {formatTableItem(th.key, formattedValue)}
+                    {formatTableItem(th.key, formattedValue, t,item)}
                   </td>
                 );
               })}

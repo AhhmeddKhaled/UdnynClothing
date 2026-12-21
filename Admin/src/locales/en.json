@@ -3,7 +3,9 @@
     "save": "Save",
     "cancel": "Cancel",
     "search": "Search",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "isActive": "Active",
+    "inActive": "inActive"
   },
   "dashboard": {
     "title": "Dashboard",

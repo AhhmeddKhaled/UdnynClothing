@@ -90,12 +90,12 @@ select {
 }
 
 label {
-    font-size: var(--text-sm);
-    font-weight: 500;
-    text-transform: capitalize;
-    color: var(--color-ink);
-  }
-  
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-transform: capitalize;
+  color: var(--color-ink);
+}
+
 input,
 label {
   cursor: pointer;
@@ -129,7 +129,7 @@ input[type="submit"] {
 
 a:disabled {
   pointer-events: not-allowed;
-  opacity: .5;
+  opacity: 0.5;
   background-color: red;
 }
 
@@ -149,7 +149,6 @@ th,
 td {
   border-color: var(--color-line);
 }
-
 
 /* Order Status Background  */
 .pending {
@@ -172,12 +171,14 @@ td {
   background-color: var(--status-shipping-bg);
 }
 
-.delivered {
+.delivered,
+.isActive {
   color: var(--status-delivered);
   background: var(--status-delivered-bg);
 }
 
-.cancelled {
+.cancelled,
+.inActive {
   color: var(--status-cancelled);
   background: var(--status-cancelled-bg);
 }
@@ -185,6 +186,20 @@ td {
 .returned {
   color: var(--status-returned);
   background: var(--status-returned-bg);
+}
+
+tr.inActive {
+  background-color: transparent;
+  color: var(--color-ink);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+tr.isActive {
+  background-color: transparent;
+  color: var(--color-ink);
+  opacity: 1;
+  cursor:  pointer;
 }
 
 /* Common cards (tokens already switch with the theme, no dark-only overrides needed) */

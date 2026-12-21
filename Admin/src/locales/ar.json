@@ -3,7 +3,9 @@
     "save": "حفظ",
     "cancel": "إلغاء",
     "search": "بحث",
-    "loading": "جاري التحميل"
+    "loading": "جاري التحميل",
+    "isActive": "نشط",
+    "inActive": "غير نشط"
   },
   "dashboard": {
     "title": "لوحة التحكم",

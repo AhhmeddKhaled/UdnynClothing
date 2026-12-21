@@ -16,7 +16,7 @@ router.get("/:_id", getOneProduct);
 
 router.post("/", createProduct);
 
-router.put("/:_id", updateProduct);
+router.patch("/:_id", updateProduct);
 
 router.delete("/:_id", deleteProduct)
 

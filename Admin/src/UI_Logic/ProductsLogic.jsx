@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFetchData } from "../Hooks/useFetchData.jsx";
 import { authFetch } from "../services/UsersServices.js";
 import useDeleteItem from "../Hooks/useDeleteItem.jsx";
+import useUpdateData from "../Hooks/useUpdateData.jsx";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -38,7 +39,15 @@ export function useProductsLogic() {
     isDeleting,
     error: deleteError,
     feedBack: deleteFeedBack
-  } = useDeleteItem("/api/products/",setProducts);
+  } = useDeleteItem("/api/products/", setProducts);
+
+  const {
+    updateData,
+    isUpdating,
+    error: errorUpdate,
+    loading: loadingUpdate
+  } = useUpdateData("/api/products")
+
 
 
 
@@ -48,10 +57,10 @@ export function useProductsLogic() {
 
   const [importing, setImporting] = useState(false);
   const [imageUploadingFor, setImageUploadingFor] = useState(null);
-  const [imageUploadMessage,setImageUploadMessage] = useState({messgae: "", status: "success"});
+  const [imageUploadMessage, setImageUploadMessage] = useState({ messgae: "", status: "success" });
 
   const [successMessage, setSuccessMessage] = useState("");
-  const [feedBackMessage, setFeedBackMessage] = useState({messgae: "", status: ""})
+  const [feedBackMessage, setFeedBackMessage] = useState({ messgae: "", status: "" })
 
   const fileInputRefs = useRef({});
   const currentUser = useMemo(() => getCurrentUser(), []);
@@ -135,17 +144,17 @@ export function useProductsLogic() {
     if (!file) return;
 
     if (!IMAGE_TYPES.includes(file.type)) {
-      setImageUploadMessage({message: "Please choose a JPG, PNG, or WEBP image.", status: "error"});
+      setImageUploadMessage({ message: "Please choose a JPG, PNG, or WEBP image.", status: "error" });
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      setImageUploadMessage({message: "The image size must not exceed 5 MB.", status: "error"});
+      setImageUploadMessage({ message: "The image size must not exceed 5 MB.", status: "error" });
       return;
     }
 
     if (product.itemId == null || product.itemId === "") {
-      setImageUploadMessage({message: "Product ID is missing.", status: "error"});
+      setImageUploadMessage({ message: "Product ID is missing.", status: "error" });
       return;
     }
 
@@ -192,76 +201,76 @@ export function useProductsLogic() {
         ),
       }));
 
-      setImageUploadMessage({messgae: "Product image saved successfully.", status: "success"});
+      setImageUploadMessage({ messgae: "Product image saved successfully.", status: "success" });
     } catch (err) {
       console.error("Image upload error:", err);
-     setImageUploadMessage({messgae: err.message || "An error occurred while uploading the image.", status: "error"});
+      setImageUploadMessage({ messgae: err.message || "An error occurred while uploading the image.", status: "error" });
     } finally {
       setImageUploadingFor(null);
     }
   }, []);
 
-const handleImport = useCallback(async (event) => {
-  event.preventDefault();
+  const handleImport = useCallback(async (event) => {
+    event.preventDefault();
 
-  const file = event.target.files?.[0];
-  event.target.value = "";
+    const file = event.target.files?.[0];
+    event.target.value = "";
 
-  if (!file) return;
+    if (!file) return;
 
-  const allowedExtensions = /\.(xlsx|xls)$/i;
+    const allowedExtensions = /\.(xlsx|xls)$/i;
 
-  if (!allowedExtensions.test(file.name)) {
-    setFeedBackMessage({
-      message: "Please select an Excel file (.xlsx or .xls).",
-      status: "error",
-    });
-    return;
-  }
-
-  setImporting(true);
-
-  try {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const response = await authFetch(
-      "/api/availableStock/import",
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok || data?.success === false) {
+    if (!allowedExtensions.test(file.name)) {
       setFeedBackMessage({
-        message: data?.message || "Failed to import Excel file.",
+        message: "Please select an Excel file (.xlsx or .xls).",
         status: "error",
       });
       return;
     }
 
-    await load();
+    setImporting(true);
 
-    setFeedBackMessage({
-      message: data.message || "Products imported successfully.",
-      status: "success",
-    });
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
 
-  } catch (err) {
-    console.error("Excel import error:", err);
+      const response = await authFetch(
+        "/api/availableStock/import",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
-    setFeedBackMessage({
-      message: err.message || "An error occurred while importing the file.",
-      status: "error",
-    });
+      const data = await response.json().catch(() => ({}));
 
-  } finally {
-    setImporting(false);
-  }
-}, [load]);
+      if (!response.ok || data?.success === false) {
+        setFeedBackMessage({
+          message: data?.message || "Failed to import Excel file.",
+          status: "error",
+        });
+        return;
+      }
+
+      await load();
+
+      setFeedBackMessage({
+        message: data.message || "Products imported successfully.",
+        status: "success",
+      });
+
+    } catch (err) {
+      console.error("Excel import error:", err);
+
+      setFeedBackMessage({
+        message: err.message || "An error occurred while importing the file.",
+        status: "error",
+      });
+
+    } finally {
+      setImporting(false);
+    }
+  }, [load]);
 
   const clearFilters = useCallback(() => {
     setSearch("");
@@ -304,6 +313,11 @@ const handleImport = useCallback(async (event) => {
     deleteFeedBack,
 
     successMessage,
-    feedBackMessage
+    feedBackMessage,
+
+    updateData,
+    isUpdating,
+    error: errorUpdate,
+    loading: loadingUpdate
   };
 }

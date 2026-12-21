@@ -11,10 +11,10 @@ export const AVAILABLE_STOCK_TABLE_DATA = (t, canManageImages = false) => [
     label: t("products", "productName"),
     key: "name",
   },
-  // {
-  //   label: t("products", "status"),
-  //   key: "isActive",
-  // },
+  {
+    label: t("products", "status"),
+    key: "isActive",
+  },
   // {
   //   label: t("products", "quantity"),
   //   key: "qty",
@@ -32,3 +32,14 @@ export const AVAILABLE_STOCK_TABLE_DATA = (t, canManageImages = false) => [
     key: "retailPrice",
   }
 ];
+
+export const PRODUCT_STATUS =  (t) => [
+  {
+    key: "isActive",
+    label: t("common", "isActive")
+  },
+    {
+    key: "inActive",
+    label: t("common", "inActive")
+  },
+]

@@ -1,53 +1,63 @@
-import { useState } from "react";
+
+import { useState, useCallback } from "react";
 import { getToken } from "../services/UsersServices.js";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export default function useUpdateData(id) {
+export default function useUpdateData(url) {
   const [isUpdating, setIsUpdating] = useState(false);
-
   const [error, setError] = useState(null);
-
   const [loading, setLoading] = useState(false);
 
-  const updateStatus = async (newStatus) => {
+  const updateData = useCallback(async (id, updates) => {
+    if (!id) {
+      throw new Error("ID is required");
+    }
+
+    if (!updates || typeof updates !== "object" || Array.isArray(updates)) {
+      throw new Error("Updates must be an object");
+    }
+
     try {
       setIsUpdating(true);
-      setError(null);
       setLoading(true);
+      setError(null);
 
-      const response = await fetch(`${API_URL}/api/orders/${id}/status`, {
+      const response = await fetch(`${API_URL}${url}/${id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${getToken()}`,
         },
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify(updates),
       });
-
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => null);
-          setLoading(false);
-
-          console.error("Server error:", errorData);
-
-          throw new Error(
-            errorData?.message ||
-              errorData?.error ||
-              `Failed to update: ${response.status}`,
-          );
-        }
 
       const data = await response.json().catch(() => null);
 
+      if (!response.ok || data?.success === false) {
+        throw new Error(
+          data?.message ||
+          data?.error ||
+          `Failed to update: ${response.status}`
+        );
+      }
+
       return data;
+
     } catch (err) {
       setError(err.message);
       throw err;
+
     } finally {
       setIsUpdating(false);
+      setLoading(false);
     }
-  };
+  }, [url]);
 
-  return { updateStatus, isUpdating, error, loading };
+  return {
+    updateData,
+    isUpdating,
+    error,
+    loading,
+  };
 }
