@@ -8,6 +8,8 @@ import { useProductsLogic } from "../../UI_Logic/ProductsLogic.jsx";
 import ContentHeader from "../../Components/ContentHeader/ContentHeader.jsx";
 import ViewImage from "../../Components/ViewImage/ViewImage";
 
+
+
 // IMPORT COMPONENTS
 import {
   Form,
@@ -25,6 +27,7 @@ import { useLanguage } from "../../context/LanguageContext";
 // IMPORT SERVICES 
 import { AVAILABLE_STOCK_TABLE_DATA } from "../../services/ProductsServices";
 import Table from "../../Components/Table/Table";
+import AddProduct from "./addProduct/addProduct";
 // =====================================
 // Product Image
 // =====================================
@@ -111,6 +114,13 @@ export default function Products() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedProducts, setSelectedProducts] = useState([]);
 
+  const [openFly, setOpenFly] = useState(false);
+
+  useEffect(() => {
+  console.log("openFly changed:", openFly);
+}, [openFly]);
+
+
   const tr = (key) => t("products", key);
 
   const {
@@ -152,30 +162,30 @@ export default function Products() {
   const actions = [
     {
       element: (product) => (
-     
-         <Button
-        variant="change"
-        onClick={() => openImagePicker(product.itemId, "desktop")}
-      >
-        <input
-          ref={(element) => {
-            fileInputRefs.current[`${product.itemId}-desktop`] = element;
-          }}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          hidden
-          disabled={imageUploadingFor}
-          onChange={(event) => handleImageUpload(event, product)}
-        />
-      </Button>
+
+        <Button
+          variant="change"
+          onClick={() => openImagePicker(product.itemId, "desktop")}
+        >
+          <input
+            ref={(element) => {
+              fileInputRefs.current[`${product.itemId}-desktop`] = element;
+            }}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            disabled={imageUploadingFor}
+            onChange={(event) => handleImageUpload(event, product)}
+          />
+        </Button>
       ),
     },
     {
       element: (product) => (
-        <Button 
-        variant="delete" 
-        onClick={() => deleteItem(product._id,filteredProducts)}
-        disabled={isDeleting}
+        <Button
+          variant="delete"
+          onClick={() => deleteItem(product._id, filteredProducts)}
+          disabled={isDeleting}
         />
       )
     }
@@ -271,8 +281,7 @@ export default function Products() {
   // Import Success Toast
   // =====================================
 
-  console.log(deleteFeedBack);
-  
+
   useEffect(() => {
     if (deleteFeedBack.message) {
       showToast(
@@ -304,6 +313,11 @@ export default function Products() {
 
   return (
     <section className={styles.availableStockPage}>
+
+      <AddProduct
+        isOpen={openFly}
+        setIsOpen={setOpenFly}
+      />
       {/* Toast */}
 
       {toast && (
@@ -325,9 +339,9 @@ export default function Products() {
           subTitle={tr("pageSubtitle")}
           classess={styles.header}
           action={
-            canImport && (
+            <>
               <Button
-                variant="primary"
+                variant="text"
                 radius="radius-md"
                 disabled={importing}
               >
@@ -347,7 +361,16 @@ export default function Products() {
                   />
                 </label>
               </Button>
-            )
+              <Button
+                variant="primary"
+                onClick={() => {
+                  console.log("Add Product Clicked");
+                  setOpenFly(true);
+                }}
+              >
+                {tr("addProduct")}
+              </Button>
+            </>
           }
         />
       </section>
@@ -411,18 +434,18 @@ export default function Products() {
       {/* Desktop Table */}
       <section className={styles.availableStockTableSection}>
 
-       { filteredProducts.length > 0 &&
-        <Table classess={styles.productsTable}
-        tableHeader={AVAILABLE_STOCK_TABLE_DATA(t)}
-          tableBody={filteredProducts}
-          actions={actions}
+        {filteredProducts.length > 0 &&
+          <Table classess={styles.productsTable}
+            tableHeader={AVAILABLE_STOCK_TABLE_DATA(t)}
+            tableBody={filteredProducts}
+            actions={actions}
           />
         }
 
-        {filteredProducts.length <= 0 && <DataError 
-        imageSrc="svg/noProducts.svg"
-        message={tr("noProducts")}
-        /> }
+        {filteredProducts.length <= 0 && <DataError
+          imageSrc="svg/noProducts.svg"
+          message={tr("noProducts")}
+        />}
 
 
       </section>

@@ -89,6 +89,10 @@ select {
   min-width: 220px;
 }
 
+select {
+  width: 100%;
+}
+
 label {
   font-size: var(--text-sm);
   font-weight: 500;

@@ -43,3 +43,19 @@ export const PRODUCT_STATUS =  (t) => [
     label: t("common", "inActive")
   },
 ]
+
+export const PRODUCTS_CATEGORIES = (t) => [
+  { key: "khimar", label: t("products", "khimar") },
+  { key: "niqab", label: t("products", "niqab") },
+  { key: "hijab", label: t("products", "hijab") },
+  { key: "abayas", label: t("products", "abayas") },
+  { key: "isdal", label: t("products", "isdal") },
+  { key: "sets", label: t("products", "sets") },
+  { key: "skirts", label: t("products", "skirts") },
+  { key: "dresses", label: t("products", "dresses") },
+  { key: "cardigans", label: t("products", "cardigans") },
+  { key: "sleeves", label: t("products", "sleeves") },
+  { key: "socks", label: t("products", "socks") },
+  { key: "accessories", label: t("products", "accessories") },
+  { key: "other", label: t("products", "other") },
+];

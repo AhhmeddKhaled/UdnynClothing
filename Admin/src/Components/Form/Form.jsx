@@ -163,8 +163,8 @@ export function FieldSelectGroup({ label = {}, selectOptions = {} }) {
             {selectOptions.startValue}
           </option>
           {selectOptions.selectList.map((option, i) => (
-            <option value={option} key={i}>
-              {option}
+            <option value={option.key} key={i}>
+              {option.label}
             </option>
           ))}
         </select>
