@@ -106,6 +106,7 @@
     "productId": "كود المنتج",
     "active": "نشط",
     "inactive": "غير نشط",
+    "available": "متاح",
     "outOfStock": "نفد المخزون",
     "noImage": "لا توجد صورة",
     "tryAgain": "إعادة المحاولة",

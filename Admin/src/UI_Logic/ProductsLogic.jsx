@@ -4,6 +4,7 @@ import { useFetchData } from "../Hooks/useFetchData.jsx";
 import { authFetch } from "../services/UsersServices.js";
 import useDeleteItem from "../Hooks/useDeleteItem.jsx";
 import useUpdateData from "../Hooks/useUpdateData.jsx";
+import useAddItem from "../Hooks/useAddData.jsx";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -20,6 +21,18 @@ function getCurrentUser() {
 }
 
 export function useProductsLogic() {
+
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [manufacturerFilter, setManufacturerFilter] = useState("");
+
+  const [importing, setImporting] = useState(false);
+  const [imageUploadingFor, setImageUploadingFor] = useState(null);
+  const [imageUploadMessage, setImageUploadMessage] = useState({ messgae: "", status: "success" });
+
+  const [successMessage, setSuccessMessage] = useState("");
+  const [feedBackMessage, setFeedBackMessage] = useState({ messgae: "", status: "" })
+  const [feedBack, setFeedBack] = useState({ message: "", status: "" })
 
   const {
     data,
@@ -38,29 +51,25 @@ export function useProductsLogic() {
     deleteItem,
     isDeleting,
     error: deleteError,
-    feedBack: deleteFeedBack
-  } = useDeleteItem("/api/products/", setProducts);
+  } = useDeleteItem("/api/products/", setProducts, setFeedBack);
 
   const {
     updateData,
     isUpdating,
     error: errorUpdate,
     loading: loadingUpdate
-  } = useUpdateData("/api/products")
+  } = useUpdateData("/api/products");
+
+  const {
+    error: errorAddProduct,
+    loading: isAddingg,
+    addItem
+  } = useAddItem("/api/products/")
 
 
 
 
-  const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
-  const [manufacturerFilter, setManufacturerFilter] = useState("");
 
-  const [importing, setImporting] = useState(false);
-  const [imageUploadingFor, setImageUploadingFor] = useState(null);
-  const [imageUploadMessage, setImageUploadMessage] = useState({ messgae: "", status: "success" });
-
-  const [successMessage, setSuccessMessage] = useState("");
-  const [feedBackMessage, setFeedBackMessage] = useState({ messgae: "", status: "" })
 
   const fileInputRefs = useRef({});
   const currentUser = useMemo(() => getCurrentUser(), []);
@@ -278,6 +287,54 @@ export function useProductsLogic() {
     setManufacturerFilter("");
   }, []);
 
+  const handleSubmit = async (e, formProduct, setFormProduct, setIsOpen) => {
+    e.preventDefault();
+
+    try {
+      const result = await addItem(formProduct, setFeedBack);
+
+      console.log("ADD RESULT:", result);
+
+      setFormProduct({
+        name: "",
+        purchasePrice: "",
+        wholesalePrice: "",
+        retailPrice: "",
+        category: "",
+      });
+
+      setIsOpen(false);
+
+      await load();
+    } catch (error) {
+      console.error("Add Product Error:", error);
+    }
+  };
+
+const handleDeleteProduct = async (id) => {
+  try {
+    await deleteItem(id);
+  } catch (error) {
+    console.error("Delete Product Error:", error);
+  }
+};
+
+const getTotalStock = (product) => {
+  if (!product) return 0;
+
+  // المنتج له Variants
+  if (Array.isArray(product.variants) && product.variants.length > 0) {
+    return product.variants.reduce(
+      (total, variant) => total + Number(variant.stockQty || 0),
+      0
+    );
+  }
+
+  // المنتج بدون Variants
+  return Number(product.stockQty || 0);
+};
+
+
   return {
     products,
     filteredProducts,
@@ -286,6 +343,7 @@ export function useProductsLogic() {
 
     loading,
     error,
+
     importing,
     imageUploadingFor,
 
@@ -310,14 +368,23 @@ export function useProductsLogic() {
     deleteItem,
     isDeleting,
     deleteError,
-    deleteFeedBack,
+    handleDeleteProduct,
 
     successMessage,
     feedBackMessage,
 
     updateData,
     isUpdating,
-    error: errorUpdate,
-    loading: loadingUpdate
+    errorUpdate,
+    loadingUpdate,
+
+    errorAddProduct,
+    isAddingg,
+    handleSubmit,
+
+    getTotalStock,
+
+    feedBack,
+    setFeedBack,
   };
 }

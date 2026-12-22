@@ -11,7 +11,7 @@ import Avatar from "./Avatar.jsx";
 import { getUser } from "../../services/UsersServices";
 
 export default function ToolBar() {
-  
+
   const user = getUser();
 
   const { language, t } = useLanguage();
@@ -31,18 +31,18 @@ export default function ToolBar() {
       <div className={styles.toolBarUser}>
         <div className={styles.toolBarActions}>
 
-          <Language classes={styles.lang}/>
+          <Language classes={styles.lang} />
 
-          <Notifications classes={styles.notifi}/>
+          <Notifications classes={styles.notifi} />
 
         </div>
         <div className={styles.toolBarUserInfo}>
           <span className={styles.toolBarUserInfoName}>
-            {user.name}
-          </span>
+            {user?.name ?? ""}          
+            </span>
 
           <span className={styles.toolBarUserInfoEmail}>
-            {user.email}
+            {user?.email}
           </span>
         </div>
 

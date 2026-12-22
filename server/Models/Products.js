@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const VariantSchema = new mongoose.Schema(
@@ -21,7 +20,7 @@ const VariantSchema = new mongoose.Schema(
       min: 0,
     },
   },
-  { _id: true }
+  { _id: true },
 );
 
 const ProductsSchema = new mongoose.Schema(
@@ -69,7 +68,11 @@ const ProductsSchema = new mongoose.Schema(
       type: [VariantSchema],
       default: [],
     },
-
+    stockQty: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     isActive: {
       type: Boolean,
       default: true,
@@ -77,13 +80,9 @@ const ProductsSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-const Products = mongoose.model(
-  "Product",
-  ProductsSchema,
-  "product_catalog"
-);
+const Products = mongoose.model("Product", ProductsSchema, "product_catalog");
 
 module.exports = Products;

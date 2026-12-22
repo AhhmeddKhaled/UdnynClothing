@@ -1,13 +1,10 @@
-
 import { useCallback, useState } from "react";
 import { getToken } from "../services/UsersServices";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export default function useDeleteItem(url, setData) {
+export default function useDeleteItem(url, setData, setFeedBack) {
   const [isDeleting, setIsDeleting] = useState(false);
-  const [feedBack, setFeedBack] = useState({});
-  
   const [error, setError] = useState(null);
 
   const deleteItem = useCallback(async (id) => {
@@ -39,31 +36,37 @@ export default function useDeleteItem(url, setData) {
         );
       }
 
-      // Update products inside API response
       if (typeof setData === "function") {
         setData((prevData) => ({
           ...prevData,
           products: Array.isArray(prevData?.products)
             ? prevData.products.filter(
-                (item) => String(item._id) !== String(id)
-              )
+              (item) => String(item._id) !== String(id)
+            )
             : prevData?.products,
         }));
       }
 
-      
-      setFeedBack({message: result.message, status: result.success ? "success" : "error"});
+      setFeedBack?.({
+        message: result.message || "تم حذف المنتج بنجاح",
+        status: "success",
+      });
+      console.log("DELETE FEEDBACK SENT:", result.message);
 
       return result;
-
     } catch (err) {
       setError(err.message);
-      throw err;
 
+      setFeedBack?.({
+        message: err.message,
+        status: "error",
+      });
+
+      throw err;
     } finally {
       setIsDeleting(false);
     }
-  }, [url, setData]);
+  }, [url, setData, setFeedBack]);
 
-  return { deleteItem, isDeleting, error, feedBack };
+  return { deleteItem, isDeleting, error };
 }

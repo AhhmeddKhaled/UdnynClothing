@@ -6,7 +6,7 @@ export default function Avatar({classes}) {
 
     return (
          <div className={`${styles.toolBarUserInfoAvatar} ${classes}`}>
-            {user.name.slice(0,1)}
+            {user?.name.slice(0,1)}
         </div>
     )
 }

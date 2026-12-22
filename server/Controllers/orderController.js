@@ -265,12 +265,6 @@ async function createOrder(req, res, next) {
             .session(session)
             .lean();
 
-          console.log("STOCK DEBUG:", {
-            itemId,
-            requestedQuantity: quantity,
-            stock: existingItem,
-          });
-
           const message =
             !existingItem || !existingItem.active
               ? `Item ${itemId} is unavailable`

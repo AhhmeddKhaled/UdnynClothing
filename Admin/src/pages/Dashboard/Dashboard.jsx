@@ -33,7 +33,6 @@ export default function Dashboard() {
     photoPercentage,
   } = useDashboardLogic();
 
-  console.log(negative);
   
   const statsData = [
     {

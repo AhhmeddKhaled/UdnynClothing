@@ -31,7 +31,7 @@ const PurchaseInvoiceSchema = new mongoose.Schema(
 
         variantId: {
           type: mongoose.Schema.Types.ObjectId,
-          required: true,
+          default: null,
         },
 
         productName: {
@@ -41,12 +41,12 @@ const PurchaseInvoiceSchema = new mongoose.Schema(
 
         color: {
           type: String,
-          required: true,
+          default: "",
         },
 
         size: {
           type: String,
-          required: true,
+          default: "",
         },
 
         quantity: {

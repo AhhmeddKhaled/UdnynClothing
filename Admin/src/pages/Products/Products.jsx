@@ -27,7 +27,7 @@ import { useLanguage } from "../../context/LanguageContext";
 // IMPORT SERVICES 
 import { AVAILABLE_STOCK_TABLE_DATA } from "../../services/ProductsServices";
 import Table from "../../Components/Table/Table";
-import AddProduct from "./addProduct/addProduct";
+import AddProduct from "./AddProduct/AddProduct";
 // =====================================
 // Product Image
 // =====================================
@@ -113,15 +113,19 @@ export default function Products() {
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedProducts, setSelectedProducts] = useState([]);
-
   const [openFly, setOpenFly] = useState(false);
 
-  useEffect(() => {
-  console.log("openFly changed:", openFly);
-}, [openFly]);
-
-
   const tr = (key) => t("products", key);
+
+  const [formProduct, setFormProduct] = useState({
+    name: "",
+    purchasePrice: "",
+    wholesalePrice: "",
+    retailPrice: "",
+    category: "",
+  });
+
+
 
   const {
     filteredProducts,
@@ -153,12 +157,18 @@ export default function Products() {
     isDeleting,
     deleteError,
 
-    feedBackMessage,
-    deleteFeedBack
+    errorAddProduct,
+    isAddingg,
+    addItem,
+
+    feedBack,
+    handleSubmit,
+
+    handleDeleteProduct
   } = useProductsLogic();
 
-  console.log(filteredProducts);
 
+  console.log(filteredProducts)
   const actions = [
     {
       element: (product) => (
@@ -184,7 +194,7 @@ export default function Products() {
       element: (product) => (
         <Button
           variant="delete"
-          onClick={() => deleteItem(product._id, filteredProducts)}
+          onClick={() => handleDeleteProduct(product._id)}
           disabled={isDeleting}
         />
       )
@@ -282,19 +292,21 @@ export default function Products() {
   // =====================================
 
 
-  useEffect(() => {
-    if (deleteFeedBack.message) {
-      showToast(
-        deleteFeedBack.message,
-        deleteFeedBack.status,
-        {
-          title: t("toast", deleteFeedBack.status),
-        }
-      );
+useEffect(() => {
+  console.log("FEEDBACK IN PRODUCTS:", feedBack);
+
+  if (!feedBack?.message) return;
+
+  console.log("CALLING SHOW TOAST");
+
+  showToast(
+    feedBack.message,
+    feedBack.status,
+    {
+      title: t("toast", feedBack.status),
     }
-
-  }, [showToast, language, deleteFeedBack]);
-
+  );
+}, [feedBack]);
   // =====================================
   // Loading & Error States
   // =====================================
@@ -317,6 +329,10 @@ export default function Products() {
       <AddProduct
         isOpen={openFly}
         setIsOpen={setOpenFly}
+        setFormProduct={setFormProduct}
+        formProduct={formProduct}
+        handleSubmit={handleSubmit}
+
       />
       {/* Toast */}
 
@@ -364,7 +380,6 @@ export default function Products() {
               <Button
                 variant="primary"
                 onClick={() => {
-                  console.log("Add Product Clicked");
                   setOpenFly(true);
                 }}
               >

@@ -57,7 +57,7 @@ function isImageColumn(key) {
   return imageKeys.includes(key);
 }
 
-function formatTableItem(key, formattedValue, t, product) {
+function formatTableItem(key, formattedValue, product) {
   if (formattedValue == null || formattedValue === "--") {
     return <span>--</span>;
   }
@@ -77,7 +77,7 @@ function formatTableItem(key, formattedValue, t, product) {
   }
 
   if (key === 'isActive') {
-    return <ProductStatus isActive={false} change={true} product={product}/>
+    return <ProductStatus isActive={product?.isActive} product={product}/>
   }
 
   switch (key) {
@@ -92,7 +92,7 @@ function formatTableItem(key, formattedValue, t, product) {
       return <a href="#">{formattedValue}</a>;
 
     default:
-      return <span>{formattedValue}</span>;
+      return <>{formattedValue}</>;
   }
 }
 
@@ -172,7 +172,6 @@ export default function Table({ tableHeader, tableBody, actions = null, classess
       <tbody>
         {tableBody.map((item) => {
           const id = String(item.itemId ?? item._id);
-          console.log(item);
           
           return (
             <tr key={item._id ?? item.itemId} className={item.isActive ? "isActive" : "inActive"}>
@@ -193,7 +192,7 @@ export default function Table({ tableHeader, tableBody, actions = null, classess
 
                 return (
                   <td key={th.key}>
-                    {formatTableItem(th.key, formattedValue, t,item)}
+                    {formatTableItem(th.key, formattedValue,item)}
                   </td>
                 );
               })}

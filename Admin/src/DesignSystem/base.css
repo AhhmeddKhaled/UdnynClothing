@@ -176,13 +176,15 @@ td {
 }
 
 .delivered,
-.isActive {
+.isActive,
+.available {
   color: var(--status-delivered);
   background: var(--status-delivered-bg);
 }
 
 .cancelled,
-.inActive {
+.inActive,
+.outOfStock {
   color: var(--status-cancelled);
   background: var(--status-cancelled-bg);
 }
@@ -203,7 +205,6 @@ tr.isActive {
   background-color: transparent;
   color: var(--color-ink);
   opacity: 1;
-  cursor:  pointer;
 }
 
 /* Common cards (tokens already switch with the theme, no dark-only overrides needed) */

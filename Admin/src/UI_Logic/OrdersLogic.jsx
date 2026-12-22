@@ -83,6 +83,7 @@ const STATUSES = [
   const [showAddOrder, setShowAddOrder] = useState(false);
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [formError, setFormError] = useState("");
+  const [feedBack, setFeedBack] = useState({message: "", status: ""})
 
   const getStatusLabel = (status) => {
   const statusMap = {
@@ -647,7 +648,7 @@ const STATUSES = [
 
   const deleteOrder = async (id) => {
     try {
-      await deleteItem(id);
+      await deleteItem(id,setFeedBack);
 
       // Refresh after successful deletion
       await refreshOrders();
@@ -737,5 +738,7 @@ const STATUSES = [
 
     setUnitPrice,
     unit,
+
+    feedBack
   };
 }

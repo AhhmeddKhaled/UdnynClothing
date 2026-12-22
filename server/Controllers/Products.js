@@ -118,10 +118,6 @@ async function createProduct(req, res, next) {
 
 async function updateProduct(req, res, next) {
   try {
-    console.log("UPDATE PRODUCT REQUEST:", {
-      params: req.params,
-      body: req.body,
-    });
     const { _id } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(_id)) {

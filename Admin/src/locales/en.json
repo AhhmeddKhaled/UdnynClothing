@@ -105,6 +105,7 @@
     "productId": "Product ID",
     "active": "Active",
     "inactive": "Inactive",
+    "available": "available",
     "outOfStock": "Out of stock",
     "noImage": "No Image",
     "tryAgain": "Try Again",

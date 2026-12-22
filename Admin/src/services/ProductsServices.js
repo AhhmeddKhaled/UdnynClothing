@@ -33,16 +33,20 @@ export const AVAILABLE_STOCK_TABLE_DATA = (t, canManageImages = false) => [
   }
 ];
 
-export const PRODUCT_STATUS =  (t) => [
+export const PRODUCT_STATUS = (t) => [
   {
-    key: "isActive",
-    label: t("common", "isActive")
+    key: "available",
+    className: "available",
+    label: t("products", "available"),
+    isActive: true,
   },
-    {
-    key: "inActive",
-    label: t("common", "inActive")
+  {
+    key: "outOfStock",
+    className: "outOfStock",
+    label: t("products", "outOfStock"),
+    isActive: false,
   },
-]
+];
 
 export const PRODUCTS_CATEGORIES = (t) => [
   { key: "khimar", label: t("products", "khimar") },

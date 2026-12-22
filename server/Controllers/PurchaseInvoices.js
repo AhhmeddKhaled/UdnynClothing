@@ -10,13 +10,7 @@ async function createPurchaseInvoice(req, res, next) {
   const session = await mongoose.startSession();
 
   try {
-    const {
-      invoiceNumber,
-      supplier,
-      invoiceDate,
-      items,
-      notes,
-    } = req.body;
+    const { invoiceNumber, supplier, invoiceDate, items, notes } = req.body;
 
     // Basic validation
     if (!invoiceNumber?.trim()) {
@@ -40,10 +34,7 @@ async function createPurchaseInvoice(req, res, next) {
       });
     }
 
-    if (
-      invoiceDate &&
-      !Number.isFinite(new Date(invoiceDate).getTime())
-    ) {
+    if (invoiceDate && !Number.isFinite(new Date(invoiceDate).getTime())) {
       return res.status(400).json({
         success: false,
         message: "تاريخ الفاتورة غير صحيح",
@@ -82,20 +73,14 @@ async function createPurchaseInvoice(req, res, next) {
     for (const item of items) {
       const { product, variantId, quantity, purchasePrice } = item;
 
-      if (
-        !mongoose.Types.ObjectId.isValid(product) ||
-        !mongoose.Types.ObjectId.isValid(variantId)
-      ) {
+      if (!mongoose.Types.ObjectId.isValid(product)) {
         return res.status(400).json({
           success: false,
-          message: "معرف المنتج أو التركيبة غير صحيح",
+          message: "معرف المنتج غير صحيح",
         });
       }
 
-      if (
-        !Number.isInteger(Number(quantity)) ||
-        Number(quantity) <= 0
-      ) {
+      if (!Number.isInteger(Number(quantity)) || Number(quantity) <= 0) {
         return res.status(400).json({
           success: false,
           message: "الكمية يجب أن تكون عددًا صحيحًا أكبر من صفر",
@@ -113,17 +98,6 @@ async function createPurchaseInvoice(req, res, next) {
         });
       }
 
-      const variantKey = `${product}_${variantId}`;
-
-      if (usedVariants.has(variantKey)) {
-        return res.status(400).json({
-          success: false,
-          message: "لا يمكن تكرار نفس اللون والمقاس في الفاتورة",
-        });
-      }
-
-      usedVariants.add(variantKey);
-
       const productDoc = await Products.findById(product);
 
       if (!productDoc || !productDoc.isActive) {
@@ -133,14 +107,53 @@ async function createPurchaseInvoice(req, res, next) {
         });
       }
 
-      const variant = productDoc.variants.id(variantId);
+      const hasVariants =
+        Array.isArray(productDoc.variants) &&
+        productDoc.variants.length > 0;
 
-      if (!variant) {
-        return res.status(404).json({
+      let variant = null;
+
+      // Product with variants
+      if (hasVariants) {
+        if (
+          !variantId ||
+          !mongoose.Types.ObjectId.isValid(variantId)
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: `يجب تحديد اللون والمقاس للمنتج: ${productDoc.name}`,
+          });
+        }
+
+        variant = productDoc.variants.id(variantId);
+
+        if (!variant) {
+          return res.status(404).json({
+            success: false,
+            message: `التركيبة غير موجودة في المنتج: ${productDoc.name}`,
+          });
+        }
+      } else {
+        // Product without variants
+        if (variantId) {
+          return res.status(400).json({
+            success: false,
+            message: `المنتج ${productDoc.name} لا يحتوي على تركيبات`,
+          });
+        }
+      }
+
+      // Prevent duplicate product/variant
+      const variantKey = `${product}_${variant?._id || "base"}`;
+
+      if (usedVariants.has(variantKey)) {
+        return res.status(400).json({
           success: false,
-          message: `التركيبة غير موجودة في المنتج: ${productDoc.name}`,
+          message: "لا يمكن تكرار نفس المنتج أو التركيبة في الفاتورة",
         });
       }
+
+      usedVariants.add(variantKey);
 
       const itemQuantity = Number(quantity);
       const itemPrice = Number(purchasePrice);
@@ -148,10 +161,10 @@ async function createPurchaseInvoice(req, res, next) {
 
       preparedItems.push({
         product: productDoc._id,
-        variantId: variant._id,
+        variantId: variant?._id || null,
         productName: productDoc.name,
-        color: variant.color,
-        size: variant.size,
+        color: variant?.color || "",
+        size: variant?.size || "",
         quantity: itemQuantity,
         purchasePrice: itemPrice,
         total: itemTotal,
@@ -178,27 +191,46 @@ async function createPurchaseInvoice(req, res, next) {
             notes,
           },
         ],
-        { session }
+        { session },
       );
 
-      // Increase stock for each variant
+      // Increase stock
       for (const item of preparedItems) {
-        const result = await Products.updateOne(
-          {
-            _id: item.product,
-            "variants._id": item.variantId,
-          },
-          {
-            $inc: {
-              "variants.$.stockQty": item.quantity,
+        let result;
+
+        if (item.variantId) {
+          // Product with variants
+          result = await Products.updateOne(
+            {
+              _id: item.product,
+              "variants._id": item.variantId,
             },
-          },
-          { session }
-        );
+            {
+              $inc: {
+                "variants.$.stockQty": item.quantity,
+              },
+            },
+            { session },
+          );
+        } else {
+          // Product without variants
+          result = await Products.updateOne(
+            {
+              _id: item.product,
+              variants: { $size: 0 },
+            },
+            {
+              $inc: {
+                stockQty: item.quantity,
+              },
+            },
+            { session },
+          );
+        }
 
         if (result.matchedCount !== 1) {
           throw new Error(
-            `فشل تحديث مخزون المنتج ${item.product}`
+            `فشل تحديث مخزون المنتج ${item.product}`,
           );
         }
       }
@@ -208,10 +240,9 @@ async function createPurchaseInvoice(req, res, next) {
 
     return res.status(201).json({
       success: true,
-      message: "تم إنشاء طلب الشراء وتحديث المخزون بنجاح",
+      message: "تم إنشاء فاتورة الشراء وتحديث المخزون بنجاح",
       invoice: createdInvoice,
     });
-
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
@@ -225,7 +256,6 @@ async function createPurchaseInvoice(req, res, next) {
     await session.endSession();
   }
 }
-
 
 // Get All Purchase Invoices
 async function getPurchaseInvoices(req, res, next) {
@@ -244,7 +274,6 @@ async function getPurchaseInvoices(req, res, next) {
   }
 }
 
-
 // Get One Purchase Invoice
 async function getOnePurchaseInvoice(req, res, next) {
   try {
@@ -257,8 +286,10 @@ async function getOnePurchaseInvoice(req, res, next) {
       });
     }
 
-    const invoice = await PurchaseInvoice.findById(_id)
-      .populate("supplier", "name phone address");
+    const invoice = await PurchaseInvoice.findById(_id).populate(
+      "supplier",
+      "name phone address",
+    );
 
     if (!invoice) {
       return res.status(404).json({
@@ -275,7 +306,6 @@ async function getOnePurchaseInvoice(req, res, next) {
     next(error);
   }
 }
-
 
 module.exports = {
   createPurchaseInvoice,
