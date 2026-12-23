@@ -5,6 +5,9 @@ import { authFetch } from "../services/UsersServices.js";
 import useDeleteItem from "../Hooks/useDeleteItem.jsx";
 import useUpdateData from "../Hooks/useUpdateData.jsx";
 import useAddItem from "../Hooks/useAddData.jsx";
+import { useLanguage } from "../context/LanguageContext.jsx";
+import { PRODUCT_FACTORIES, PRODUCTS_CATEGORIES } from "../services/ProductsServices.js";
+
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -21,10 +24,12 @@ function getCurrentUser() {
 }
 
 export function useProductsLogic() {
+const { t } = useLanguage();
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [manufacturerFilter, setManufacturerFilter] = useState("");
+  const [productStatusFilter,setProductStatusFilter] = useState("")
 
   const [importing, setImporting] = useState(false);
   const [imageUploadingFor, setImageUploadingFor] = useState(null);
@@ -58,16 +63,13 @@ export function useProductsLogic() {
     isUpdating,
     error: errorUpdate,
     loading: loadingUpdate
-  } = useUpdateData("/api/products");
+  } = useUpdateData("/api/products", setFeedBack);
 
   const {
     error: errorAddProduct,
     loading: isAddingg,
     addItem
-  } = useAddItem("/api/products/")
-
-
-
+  } = useAddItem("/api/products/");
 
 
 
@@ -80,52 +82,94 @@ export function useProductsLogic() {
 
   const canImport = canManageImages;
 
-  const categories = useMemo(() => {
-    return [
-      ...new Set(
-        products.map((product) => product.category).filter(Boolean)
-      ),
-    ].sort((a, b) => String(a).localeCompare(String(b), "en"));
-  }, [products]);
+ const getTotalStock = (product) => {
+    if (!product) return 0;
+
+    if (Array.isArray(product.variants) && product.variants.length > 0) {
+      return product.variants.reduce(
+        (total, variant) => total + Number(variant.stockQty || 0),
+        0
+      );
+    }
+
+    return Number(product.stockQty || 0);
+  };
+
+
+const categories = useMemo(() => {
+  return [
+    ...new Set(
+      products.map((product) => product.category).filter(Boolean)
+    ),
+  ]
+    .sort((a, b) => String(a).localeCompare(String(b), "en"))
+    .map((category) => ({
+      key: category,
+      label: t("products", category),
+    }));
+}, [products, t]);
 
   const manufacturers = useMemo(() => {
     return [
       ...new Set(
-        products.map((product) => product.manufacturer).filter(Boolean)
+        products.map((product) => product.factory).filter(Boolean)
       ),
-    ].sort((a, b) => String(a).localeCompare(String(b), "en"));
+    ].sort((a, b) => String(a).localeCompare(String(b), "en")).map((factory) => ({
+      key: factory,
+      label: t("products", factory),
+    }));
   }, [products]);
 
+const status = useMemo(() => {
+  return [
+    ...new Set(
+      products.map((product) =>
+        getTotalStock(product) > 0 ? "available" : "outOfStock"
+      )
+    ),
+  ].map((key) => ({
+    key,
+    label: t("common", key),
+  }));
+}, [products, t]);
+
   const filteredProducts = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
+  const normalizedSearch = search.trim().toLowerCase();
 
-    return products.filter((product) => {
-      const matchesSearch =
-        !normalizedSearch ||
-        String(product.itemId ?? "")
-          .toLowerCase()
-          .includes(normalizedSearch) ||
-        String(product.name ?? "")
-          .toLowerCase()
-          .includes(normalizedSearch) ||
-        String(product.manufacturer ?? "")
-          .toLowerCase()
-          .includes(normalizedSearch);
+  return products.filter((product) => {
+    const matchesSearch =
+      !normalizedSearch ||
+      String(product.itemId ?? "").toLowerCase().includes(normalizedSearch) ||
+      String(product.name ?? "").toLowerCase().includes(normalizedSearch) ||
+      String(product.factory ?? "").toLowerCase().includes(normalizedSearch);
 
-      const matchesCategory =
-        !categoryFilter || product.category === categoryFilter;
+    const matchesCategory =
+      !categoryFilter || product.category === categoryFilter;
 
-      const matchesManufacturer =
-        !manufacturerFilter ||
-        product.manufacturer === manufacturerFilter;
+    const matchesManufacturer =
+      !manufacturerFilter || product.factory === manufacturerFilter;
 
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesManufacturer
-      );
-    });
-  }, [products, search, categoryFilter, manufacturerFilter]);
+    const productStatus = getTotalStock(product) > 0
+      ? "available"
+      : "outOfStock";
+
+    const matchesStatus =
+      !productStatusFilter || productStatus === productStatusFilter;
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesManufacturer &&
+      matchesStatus
+    );
+  });
+}, [
+  products,
+  search,
+  categoryFilter,
+  manufacturerFilter,
+  productStatusFilter,
+]);
 
   const getImageUrl = useCallback((imagePath) => {
     if (!imagePath || typeof imagePath !== "string") {
@@ -285,15 +329,23 @@ export function useProductsLogic() {
     setSearch("");
     setCategoryFilter("");
     setManufacturerFilter("");
+    setProductStatusFilter("")
   }, []);
 
-  const handleSubmit = async (e, formProduct, setFormProduct, setIsOpen) => {
+  const handleSubmit = async (e, formProduct, setFormProduct, setIsOpen, productId, setProductId) => {
     e.preventDefault();
 
     try {
-      const result = await addItem(formProduct, setFeedBack);
 
-      console.log("ADD RESULT:", result);
+      console.log("Category before submit:", formProduct.category);
+      if (productId) {
+        await updateData(productId, formProduct, {
+          success: t("products", "updateProductMessage"),
+          error: t("products", "updateProductError"),
+        });
+      } else {
+        await addItem(formProduct, setFeedBack);
+      }
 
       setFormProduct({
         name: "",
@@ -301,43 +353,69 @@ export function useProductsLogic() {
         wholesalePrice: "",
         retailPrice: "",
         category: "",
+        factory: "",
       });
 
+      setProductId(null);
       setIsOpen(false);
 
       await load();
+
     } catch (error) {
-      console.error("Add Product Error:", error);
+      console.error("Save Product Error:", error);
     }
   };
 
-const handleDeleteProduct = async (id) => {
-  try {
-    await deleteItem(id);
-  } catch (error) {
-    console.error("Delete Product Error:", error);
-  }
-};
+  const handleDeleteProduct = async (id) => {
+    try {
+      await deleteItem(id);
+    } catch (error) {
+      console.error("Delete Product Error:", error);
+    }
+  };
 
-const getTotalStock = (product) => {
-  if (!product) return 0;
+ const translatedProducts = filteredProducts.map((product) => ({
+  ...product,
+  formattedCategory: t("products", product.category),
+}));
 
-  // المنتج له Variants
-  if (Array.isArray(product.variants) && product.variants.length > 0) {
-    return product.variants.reduce(
-      (total, variant) => total + Number(variant.stockQty || 0),
-      0
-    );
-  }
+  const resetForm = (setProductId, setFormProduct, setOpenFly) => {
+    setProductId(null);
 
-  // المنتج بدون Variants
-  return Number(product.stockQty || 0);
-};
+    setFormProduct({
+      name: "",
+      purchasePrice: "",
+      wholesalePrice: "",
+      retailPrice: "",
+      category: "",
+    });
 
+    setOpenFly(true);
+  };
+
+  const handleRowClick = (id, setFormProduct, setProductId, setOpenFly) => {
+    const product = filteredProducts.find((item) => item._id === id);
+
+    if (!product) return;
+
+    setProductId(product._id);
+
+    setFormProduct({
+      name: product.name,
+      purchasePrice: String(product.purchasePrice),
+      wholesalePrice: String(product.wholesalePrice),
+      retailPrice: String(product.retailPrice),
+      category: product.category,
+      factory: product.factory,
+    });
+
+    setOpenFly(true);
+  };
 
   return {
     products,
-    filteredProducts,
+    translatedProducts,
+
     categories,
     manufacturers,
 
@@ -353,6 +431,8 @@ const getTotalStock = (product) => {
     setCategoryFilter,
     manufacturerFilter,
     setManufacturerFilter,
+    productStatusFilter,
+    setProductStatusFilter,
 
     canManageImages,
     canImport,
@@ -386,5 +466,11 @@ const getTotalStock = (product) => {
 
     feedBack,
     setFeedBack,
+
+    resetForm,
+    handleRowClick,
+
+    PRODUCTS_CATEGORIES,
+    PRODUCT_FACTORIES
   };
 }

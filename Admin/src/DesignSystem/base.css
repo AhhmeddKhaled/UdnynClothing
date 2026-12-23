@@ -194,6 +194,82 @@ td {
   background: var(--status-returned-bg);
 }
 
+.khimar {
+  background: #f3e8ff;
+  color: #9333ea;
+}
+
+.niqab {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.hijab {
+  background: #fce7f3;
+  color: #db2777;
+}
+
+.abayas {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.isdal {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.sets {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.skirts {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.dresses {
+  background: #ffe4e6;
+  color: #e11d48;
+}
+
+.cardigans {
+  background: #e0e7ff;
+  color: #4f46e5;
+}
+
+.sleeves {
+  background: #ccfbf1;
+  color: #0d9488;
+}
+
+.socks {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.accessories {
+  background: #fef9c3;
+  color: #ca8a04;
+}
+
+.other {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.category {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: bold;
+  text-transform: capitalize;
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: fit-content;
+}
 tr.inActive {
   background-color: transparent;
   color: var(--color-ink);

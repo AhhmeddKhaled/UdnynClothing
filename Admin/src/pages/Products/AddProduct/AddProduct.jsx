@@ -1,5 +1,3 @@
-import { useEffect } from "react";
-
 import {
   FieldInputGroup,
   FieldSelectGroup,
@@ -9,15 +7,18 @@ import {
 import { useLanguage } from "../../../context/LanguageContext";
 import styles from "./AddProduct.module.css";
 import FlyContainer from "../../../Components/FlyContainer/FlyContainer.jsx";
-import { PRODUCTS_CATEGORIES } from "../../../services/ProductsServices";
-
 
 export default function AddProduct({
   isOpen,
   setIsOpen,
   setFormProduct,
   formProduct,
-  handleSubmit
+  handleSubmit,
+  isEditing,
+  productId,
+  setProductId,
+  PRODUCTS_CATEGORIES,
+  PRODUCT_FACTORIES
 }) {
   const { t } = useLanguage();
   const tr = (key) => t("products", key);
@@ -35,11 +36,12 @@ export default function AddProduct({
       setIsOpen={setIsOpen}
       className={styles.addProduct}
     >
-      <Form classess={styles.addProductForm} onSubmit={(e) =>
-        handleSubmit(e, formProduct, setFormProduct, setIsOpen)
-      }>
-
-
+      <Form
+        classess={styles.addProductForm}
+        onSubmit={(e) =>
+          handleSubmit(e, formProduct, setFormProduct, setIsOpen,productId,setProductId)
+        }
+      >
         <FieldInputGroup
           label={{ name: tr("productName") }}
           inputOptions={{
@@ -84,17 +86,29 @@ export default function AddProduct({
           label={{ name: tr("category") }}
           selectOptions={{
             id: "product-category",
+            required: true,
             selectList: PRODUCTS_CATEGORIES(t),
             value: formProduct.category ?? "",
             onChange: (e) => handleChange("category", e.target.value),
           }}
         />
 
+        
+        <FieldSelectGroup
+          label={{ name: tr("factory") }}
+          selectOptions={{
+            id: "product-factory",
+            required: true,
+            selectList: PRODUCT_FACTORIES(t),
+            value: formProduct.factory ?? "",
+            onChange: (e) => handleChange("factory", e.target.value),
+          }}
+        />
+
         <FieldInputGroup
           inputOptions={{
             type: "submit",
-            required: true,
-            value: tr("addProduct"),
+            value: isEditing ? tr("updateProduct") : tr("addProduct"),
           }}
         />
       </Form>

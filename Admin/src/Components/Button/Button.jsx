@@ -43,7 +43,10 @@ export default function Button({
       {...props}
       type={type}
       className={`btn btn-${variant} btn-${radius} ${className} ${classess}`.trim()}
-      onClick={handleClick}
+      onClick={(e) => {
+        e.stopPropagation();
+        handleClick?.(e);
+      }}
       disabled={isDisabled}
       aria-busy={loading || undefined}
     >

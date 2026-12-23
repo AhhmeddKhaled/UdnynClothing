@@ -106,6 +106,12 @@ async function createProduct(req, res, next) {
       isActive: true,
     });
 
+    console.log("CATEGORY AFTER CREATE:", product.category);
+
+    const savedProduct = await Products.findById(product._id).lean();
+
+    console.log("CATEGORY FROM DATABASE:", savedProduct.category);
+
     return res.status(201).json({
       success: true,
       message: "تم إضافة المنتج بنجاح",

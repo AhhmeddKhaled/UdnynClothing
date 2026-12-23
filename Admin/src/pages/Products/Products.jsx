@@ -25,7 +25,7 @@ import Toast from "../../Components/Toast/Toast";
 import { useLanguage } from "../../context/LanguageContext";
 
 // IMPORT SERVICES 
-import { AVAILABLE_STOCK_TABLE_DATA } from "../../services/ProductsServices";
+import { AVAILABLE_STOCK_TABLE_DATA, PRODUCT_STATUS } from "../../services/ProductsServices";
 import Table from "../../Components/Table/Table";
 import AddProduct from "./AddProduct/AddProduct";
 // =====================================
@@ -116,6 +116,7 @@ export default function Products() {
   const [openFly, setOpenFly] = useState(false);
 
   const tr = (key) => t("products", key);
+  const [productId, setProductId] = useState(null);
 
   const [formProduct, setFormProduct] = useState({
     name: "",
@@ -123,14 +124,16 @@ export default function Products() {
     wholesalePrice: "",
     retailPrice: "",
     category: "",
+    factory: "",
   });
 
 
 
   const {
-    filteredProducts,
+    translatedProducts,
     categories,
     manufacturers,
+
 
     loading,
     error,
@@ -143,9 +146,8 @@ export default function Products() {
     setCategoryFilter,
     manufacturerFilter,
     setManufacturerFilter,
-
-    canManageImages,
-    canImport,
+    productStatusFilter,
+    setProductStatusFilter,
 
     fileInputRefs,
     openImagePicker,
@@ -164,11 +166,17 @@ export default function Products() {
     feedBack,
     handleSubmit,
 
-    handleDeleteProduct
+    handleDeleteProduct,
+    resetForm,
+    handleRowClick,
+
+    PRODUCTS_CATEGORIES,
+    PRODUCT_FACTORIES
   } = useProductsLogic();
 
+  console.log(translatedProducts);
+  
 
-  console.log(filteredProducts)
   const actions = [
     {
       element: (product) => (
@@ -201,50 +209,6 @@ export default function Products() {
     }
   ]
 
-  // =====================================
-  // Select All Products
-  // =====================================
-
-  const handleSelectAll = useCallback(
-    (event) => {
-      const visibleIds = filteredProducts.map((product) =>
-        String(product.itemId)
-      );
-
-      if (event.target.checked) {
-        setSelectedProducts((previous) => [
-          ...new Set([...previous, ...visibleIds]),
-        ]);
-      } else {
-        const visibleSet = new Set(visibleIds);
-
-        setSelectedProducts((previous) =>
-          previous.filter((id) => !visibleSet.has(id))
-        );
-      }
-    },
-    [filteredProducts]
-  );
-
-  // =====================================
-  // Select Single Product
-  // =====================================
-
-  const handleSelectProduct = useCallback((productId, checked) => {
-    const id = String(productId);
-
-    setSelectedProducts((previous) =>
-      checked
-        ? previous.includes(id)
-          ? previous
-          : [...previous, id]
-        : previous.filter((selectedId) => selectedId !== id)
-    );
-  }, []);
-
-  // =====================================
-  // Image Viewer
-  // =====================================
 
   const handleOpenImage = useCallback((product) => {
     setSelectedImage(product.imagePath || product.image || null);
@@ -254,62 +218,17 @@ export default function Products() {
     setSelectedImage(null);
   }, []);
 
-  // =====================================
-  // Product Details (Mobile Cards)
-  // =====================================
+  useEffect(() => {
+    if (!feedBack?.message) return;
 
-  const renderProductDetails = (product) => {
-    const details = [
-      [tr("quantity"), product.qty ?? 0],
-      [tr("purchasePrice"), product.purchasePrice ?? 0],
-      [tr("wholesalePrice"), product.wholesalePrice ?? 0],
-      [tr("retailPrice"), product.retailPrice ?? 0],
-      [tr("offerPrice"), product.offerPrice ?? 0],
-      [tr("category"), product.category || "-"],
-      [tr("manufacturer"), product.manufacturer || "-"],
-    ];
-
-    return details.map(([label, value]) => (
-      <div className="available-stock-card__field" key={label}>
-        <span>{label}</span>
-        <strong>{value}</strong>
-      </div>
-    ));
-  };
-
-  // =====================================
-  // Check Selected Products
-  // =====================================
-
-  const allVisibleSelected =
-    filteredProducts.length > 0 &&
-    filteredProducts.every((product) =>
-      selectedProducts.includes(String(product.itemId))
+    showToast(
+      feedBack.message,
+      feedBack.status,
+      {
+        title: t("toast", feedBack.status),
+      }
     );
-
-  // =====================================
-  // Import Success Toast
-  // =====================================
-
-
-useEffect(() => {
-  console.log("FEEDBACK IN PRODUCTS:", feedBack);
-
-  if (!feedBack?.message) return;
-
-  console.log("CALLING SHOW TOAST");
-
-  showToast(
-    feedBack.message,
-    feedBack.status,
-    {
-      title: t("toast", feedBack.status),
-    }
-  );
-}, [feedBack]);
-  // =====================================
-  // Loading & Error States
-  // =====================================
+  }, [feedBack]);
 
   if (loading) {
     return <LoadingSpinner />;
@@ -318,10 +237,6 @@ useEffect(() => {
   if (error) {
     return <DataError imageSrc="/svg/availableStock.svg" />;
   }
-
-  // =====================================
-  // Render
-  // =====================================
 
   return (
     <section className={styles.availableStockPage}>
@@ -332,7 +247,11 @@ useEffect(() => {
         setFormProduct={setFormProduct}
         formProduct={formProduct}
         handleSubmit={handleSubmit}
-
+        productId={productId}
+        setProductId={setProductId}
+        isEditing={productId ? true : false}
+        PRODUCTS_CATEGORIES={PRODUCTS_CATEGORIES}
+        PRODUCT_FACTORIES={PRODUCT_FACTORIES}
       />
       {/* Toast */}
 
@@ -379,9 +298,7 @@ useEffect(() => {
               </Button>
               <Button
                 variant="primary"
-                onClick={() => {
-                  setOpenFly(true);
-                }}
+                onClick={() => resetForm(setProductId, setFormProduct, setOpenFly)}
               >
                 {tr("addProduct")}
               </Button>
@@ -422,7 +339,7 @@ useEffect(() => {
 
           <FieldSelectGroup
             label={{
-              name: tr("manufacturer"),
+              name: tr("factory"),
             }}
             selectOptions={{
               id: "stock-manufacturer",
@@ -432,12 +349,24 @@ useEffect(() => {
             }}
           />
 
+             <FieldSelectGroup
+            label={{
+              name: tr("status"),
+            }}
+            selectOptions={{
+              id: "product-status",
+              selectList: PRODUCT_STATUS(t),
+              value: productStatusFilter,
+              onChange: (event) => setProductStatusFilter(event.target.value),
+            }}
+          />
+
           <div>
             <Button
               type="button"
               variant="text"
               onClick={clearFilters}
-              disabled={!search && !categoryFilter && !manufacturerFilter}
+              disabled={!search && !categoryFilter && !manufacturerFilter && !productStatusFilter}
               radius="radius-md"
             >
               {tr("clearFilters")}
@@ -449,15 +378,18 @@ useEffect(() => {
       {/* Desktop Table */}
       <section className={styles.availableStockTableSection}>
 
-        {filteredProducts.length > 0 &&
+        {translatedProducts.length > 0 &&
           <Table classess={styles.productsTable}
             tableHeader={AVAILABLE_STOCK_TABLE_DATA(t)}
-            tableBody={filteredProducts}
+            tableBody={translatedProducts}
             actions={actions}
+            onClick={(id) =>
+              handleRowClick(id, setFormProduct, setProductId, setOpenFly)
+            }
           />
         }
 
-        {filteredProducts.length <= 0 && <DataError
+        {translatedProducts.length <= 0 && <DataError
           imageSrc="svg/noProducts.svg"
           message={tr("noProducts")}
         />}

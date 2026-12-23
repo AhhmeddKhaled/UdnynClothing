@@ -31,7 +31,7 @@
 
     tr {
       transition: var(--dur-fast) background ease-out;
-
+      cursor: pointer;
       &:hover {
         background-color: hsl(from var(--color-accent) h s l / .1);
       }
