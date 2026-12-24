@@ -1,56 +1,69 @@
+
 import { useState } from "react";
 import { getToken } from "../services/UsersServices";
+import { getFeedback } from "../utils/feedbackUtils";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export default function useAddItem(url) {
+export default function useAddItem(url, setFeedBack, t) {
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
 
-
-    const addItem = async (item,setfeedBack) => {
-
+    const addItem = async (item, messages = {}) => {
         try {
             const token = getToken();
-            setError(null)
+
+            setError(null);
             setLoading(true);
 
             const response = await fetch(`${API_URL}${url}`, {
                 method: "POST",
                 headers: {
-                    "Content-type": "application/json",
-                    Authorization: `Bearer ${token}`
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify(item)
-            })
+                body: JSON.stringify(item),
+            });
 
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => null);
+            const data = await response.json().catch(() => ({}));
 
+            if (!response.ok || data?.success === false) {
+                const err = new Error(
+                    data?.message || data?.error || "Failed to add item"
+                );
 
-                throw new Error(
-                    errorData?.message || errorData?.error || `Faild To Add ${response.status}`
-                )
+                err.status = response.status;
+                err.data = data;
+
+                throw err;
             }
 
-            const data = await response.json();
-
-            setfeedBack({message: "تم الإضافة بنجاح",status: "success"})
+            setFeedBack?.({
+                message: messages.success || data.message,
+                status: "success",
+            });
 
             return data;
+
         } catch (err) {
             setError(err);
-            throw err
+
+            setFeedBack?.(
+                getFeedback(err, t, messages)
+            );
+
+            throw err;
+
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
     return {
         error,
         setError,
         loading,
         setLoading,
-        addItem
-    }
+        addItem,
+    };
 }

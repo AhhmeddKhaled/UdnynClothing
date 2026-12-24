@@ -6,6 +6,8 @@ const Products = require("../Models/Products");
 const Supplier = require("../Models/Supplier");
 
 // Create Purchase Invoice
+
+// Create Purchase Invoice
 async function createPurchaseInvoice(req, res, next) {
   const session = await mongoose.startSession();
 
@@ -107,49 +109,44 @@ async function createPurchaseInvoice(req, res, next) {
         });
       }
 
-      const hasVariants =
-        Array.isArray(productDoc.variants) &&
-        productDoc.variants.length > 0;
+      // Every product must have variants
+      if (
+        !Array.isArray(productDoc.variants) ||
+        productDoc.variants.length === 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `المنتج ${productDoc.name} لا يحتوي على تركيبات ألوان ومقاسات`,
+        });
+      }
 
-      let variant = null;
+      // Variant is required
+      if (
+        !variantId ||
+        !mongoose.Types.ObjectId.isValid(variantId)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `يجب تحديد اللون والمقاس للمنتج: ${productDoc.name}`,
+        });
+      }
 
-      // Product with variants
-      if (hasVariants) {
-        if (
-          !variantId ||
-          !mongoose.Types.ObjectId.isValid(variantId)
-        ) {
-          return res.status(400).json({
-            success: false,
-            message: `يجب تحديد اللون والمقاس للمنتج: ${productDoc.name}`,
-          });
-        }
+      const variant = productDoc.variants.id(variantId);
 
-        variant = productDoc.variants.id(variantId);
-
-        if (!variant) {
-          return res.status(404).json({
-            success: false,
-            message: `التركيبة غير موجودة في المنتج: ${productDoc.name}`,
-          });
-        }
-      } else {
-        // Product without variants
-        if (variantId) {
-          return res.status(400).json({
-            success: false,
-            message: `المنتج ${productDoc.name} لا يحتوي على تركيبات`,
-          });
-        }
+      if (!variant) {
+        return res.status(404).json({
+          success: false,
+          message: `التركيبة غير موجودة في المنتج: ${productDoc.name}`,
+        });
       }
 
       // Prevent duplicate product/variant
-      const variantKey = `${product}_${variant?._id || "base"}`;
+      const variantKey = `${product}_${variant._id}`;
 
       if (usedVariants.has(variantKey)) {
         return res.status(400).json({
           success: false,
-          message: "لا يمكن تكرار نفس المنتج أو التركيبة في الفاتورة",
+          message: "لا يمكن تكرار نفس التركيبة في الفاتورة",
         });
       }
 
@@ -161,10 +158,10 @@ async function createPurchaseInvoice(req, res, next) {
 
       preparedItems.push({
         product: productDoc._id,
-        variantId: variant?._id || null,
+        variantId: variant._id,
         productName: productDoc.name,
-        color: variant?.color || "",
-        size: variant?.size || "",
+        color: variant.color,
+        size: variant.size,
         quantity: itemQuantity,
         purchasePrice: itemPrice,
         total: itemTotal,
@@ -194,43 +191,24 @@ async function createPurchaseInvoice(req, res, next) {
         { session },
       );
 
-      // Increase stock
+      // Increase variant stock only
       for (const item of preparedItems) {
-        let result;
-
-        if (item.variantId) {
-          // Product with variants
-          result = await Products.updateOne(
-            {
-              _id: item.product,
-              "variants._id": item.variantId,
+        const result = await Products.updateOne(
+          {
+            _id: item.product,
+            "variants._id": item.variantId,
+          },
+          {
+            $inc: {
+              "variants.$.stockQty": item.quantity,
             },
-            {
-              $inc: {
-                "variants.$.stockQty": item.quantity,
-              },
-            },
-            { session },
-          );
-        } else {
-          // Product without variants
-          result = await Products.updateOne(
-            {
-              _id: item.product,
-              variants: { $size: 0 },
-            },
-            {
-              $inc: {
-                stockQty: item.quantity,
-              },
-            },
-            { session },
-          );
-        }
+          },
+          { session },
+        );
 
         if (result.matchedCount !== 1) {
           throw new Error(
-            `فشل تحديث مخزون المنتج ${item.product}`,
+            `فشل تحديث مخزون التركيبة ${item.variantId}`,
           );
         }
       }
@@ -243,6 +221,7 @@ async function createPurchaseInvoice(req, res, next) {
       message: "تم إنشاء فاتورة الشراء وتحديث المخزون بنجاح",
       invoice: createdInvoice,
     });
+
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
@@ -252,6 +231,7 @@ async function createPurchaseInvoice(req, res, next) {
     }
 
     next(error);
+
   } finally {
     await session.endSession();
   }

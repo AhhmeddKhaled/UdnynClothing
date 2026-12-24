@@ -1,15 +1,17 @@
+
 import { useState, useCallback } from "react";
 import { getToken } from "../services/UsersServices.js";
+import { getFeedback } from "../utils/feedbackUtils.js";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export default function useUpdateData(url, setFeedBack) {
+export default function useUpdateData(url, setFeedBack, t) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const updateData = useCallback(
-    async (id, updates, feedBack = {}) => {
+    async (id, updates, messages = {}) => {
       if (!id) {
         throw new Error("ID is required");
       }
@@ -36,37 +38,43 @@ export default function useUpdateData(url, setFeedBack) {
           body: JSON.stringify(updates),
         });
 
-        const data = await response.json().catch(() => null);
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok || data?.success === false) {
-          throw new Error(
+          const err = new Error(
             data?.message ||
-              data?.error ||
-              `Failed to update: ${response.status}`
+            data?.error ||
+            `Failed to update: ${response.status}`
           );
+
+          err.status = response.status;
+          err.data = data;
+
+          throw err;
         }
 
         setFeedBack?.({
-          message: feedBack.success,
+          message: messages.success || data.message,
           status: "success",
         });
 
         return data;
-      } catch (err) {
-        setError(err.message);
 
-        setFeedBack?.({
-          message: feedBack.error || err.message,
-          status: "error",
-        });
+      } catch (err) {
+        setError(err);
+        
+        setFeedBack?.(
+          getFeedback(err, t, messages)
+        );
 
         throw err;
+
       } finally {
         setIsUpdating(false);
         setLoading(false);
       }
     },
-    [url, setFeedBack]
+    [url, setFeedBack, t]
   );
 
   return {

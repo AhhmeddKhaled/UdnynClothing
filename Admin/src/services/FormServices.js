@@ -55,7 +55,7 @@ export function formValidition(inputType, value, fieldType = "input") {
     }
 
     case "text": {
-      const textValid = value.trim().length >= 4;
+      const textValid = value.trim().length >= 2;
 
       const message = textValid
         ? ""

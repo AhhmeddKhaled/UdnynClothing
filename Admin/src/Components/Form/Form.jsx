@@ -5,7 +5,6 @@ import styles from "./Form.module.css";
 import { IoIosSearch } from "react-icons/io";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 import { MdOutlineMailOutline } from "react-icons/md";
-import { TfiQuoteLeft } from "react-icons/tfi";
 
 import useFormLogic from "../../UI_Logic/FormLogic";
 
@@ -101,9 +100,6 @@ export function FieldInputGroup({
           {inputOptions.type === "search" && <IoIosSearch size={24} />}
 
           {inputOptions.type === "email" && <MdOutlineMailOutline size={24} />}
-
-          {inputOptions.type === "text" && <TfiQuoteLeft size={24} />}
-
 
           {inputOptions.type === "password" && showPassword &&
             <FaRegEye className={styles.clicked} size={24} onClick={handleShowPassword} />

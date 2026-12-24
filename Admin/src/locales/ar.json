@@ -82,6 +82,12 @@
     "updateProduct": "تعديل المنتج",
 
     "updateProductMessage": "تم تعديل المنتج بنجاح",
+"updateProductError": "فشل تعديل المنتج",
+"addProductMessage": "تمت إضافة المنتج بنجاح",
+"addProductError": "فشل إضافة المنتج",
+
+    "productColors": "ألوان المنتج",
+    "productSizes": "مقاسات المنتج",
 
 
     "price": "السعر",
@@ -117,35 +123,6 @@
     "tryAgain": "إعادة المحاولة",
     "importSuccess": "تم استيراد المنتجات بنجاح",
 
-    "khimar": "خمار",
-    "niqab": "نقاب",
-    "hijab": "طرح وحجاب",
-    "abayas": "عبايات",
-    "isdal": "إسدالات",
-    "sets": "أطقم",
-    "skirts": "جيبات",
-    "dresses": "فساتين",
-    "cardigans": "كارديجان",
-    "sleeves": "أكمام ودفايات",
-    "socks": "شرابات",
-    "accessories": "إكسسوارات الحجاب",
-    "other": "أخرى",
-
-    
-    "khimar": "Khimar",
-    "niqab": "Niqab",
-    "hijab": "Hijab & Scarves",
-    "abayas": "Abayas",
-    "isdal": "Prayer Dresses",
-    "sets": "Sets",
-    "skirts": "Skirts",
-    "dresses": "Dresses",
-    "cardigans": "Cardigans",
-    "sleeves": "Sleeves",
-    "socks": "Socks",
-    "accessories": "Hijab Accessories",
-    "other": "Other",
-
     "hijab-hayat": "حجاب حياة",
     "radium-maria": "راديوم - ماريا",
     "razan": "رزان",
@@ -180,7 +157,46 @@
     "kayan": "مصنع كيان",
     "sajda": "مصنع ساجدة",
     "sidall": "سيدال",
-    "kisaa": "كساء"
+    "kisaa": "كساء",
+
+  "black": "أسود",
+  "white": "أبيض",
+  "offWhite": "أوف وايت",
+  "beige": "بيج",
+  "lightBeige": "بيج فاتح",
+  "cream": "كريمي",
+  "gray": "رمادي",
+  "lightGray": "رمادي فاتح",
+  "darkGray": "رمادي غامق",
+  "brown": "بني",
+  "darkBrown": "بني غامق",
+  "camel": "جملي",
+  "mocha": "موكا",
+  "navy": "كحلي",
+  "blue": "أزرق",
+  "lightBlue": "أزرق فاتح",
+  "skyBlue": "سماوي",
+  "green": "أخضر",
+  "olive": "زيتوني",
+  "sage": "سيج",
+  "emerald": "زمردي",
+  "red": "أحمر",
+  "burgundy": "عنابي",
+  "wine": "نبيتي",
+  "pink": "وردي",
+  "dustyPink": "روز ترابي",
+  "mauve": "موف ترابي",
+  "purple": "بنفسجي",
+  "lilac": "ليلكي",
+  "mustard": "مستردة",
+  "yellow": "أصفر",
+  "orange": "برتقالي",
+
+  "nameRequired": "اسم المنتج مطلوب",
+    "invalidPrice": "يرجى إدخال أسعار صحيحة",
+    "invalidVariants": "صيغة الألوان والمقاسات غير صحيحة",
+    "colorsRequired": "يجب إضافة لون واحد على الأقل",
+    "sizesRequired": "يجب إضافة مقاس واحد على الأقل"
 },
 "orders": {
   "title": "الطلبات",
@@ -327,5 +343,17 @@
     "warning": "تحذير",
     "info": "معلومات",
     "close": "إغلاق الإشعار"
-  }
+  },
+  "feedback": {
+    "unauthorized": "انتهت صلاحية تسجيل الدخول",
+    "forbidden": "ليس لديك صلاحية لتنفيذ هذه العملية",
+    "notFound": "العنصر المطلوب غير موجود",
+    "duplicate": "هذا العنصر موجود بالفعل",
+    "serverError": "حدث خطأ في السيرفر، حاول مرة أخرى",
+    "networkError": "تعذر الاتصال بالسيرفر",
+    "generalError": "حدث خطأ غير متوقع",
+    "invalidProductId": "رقم المنتج غير صحيح",
+"noUpdateData": "لا توجد بيانات للتحديث",
+"productNotFound": "المنتج غير موجود"
+}
 }

@@ -115,6 +115,7 @@ export default function Products() {
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [openFly, setOpenFly] = useState(false);
 
+
   const tr = (key) => t("products", key);
   const [productId, setProductId] = useState(null);
 
@@ -125,6 +126,8 @@ export default function Products() {
     retailPrice: "",
     category: "",
     factory: "",
+    colors: [],
+    sizes: []
   });
 
 
@@ -153,6 +156,7 @@ export default function Products() {
     openImagePicker,
     handleImageUpload,
     handleImport,
+    handleChange,
     clearFilters,
 
     deleteItem,
@@ -171,11 +175,22 @@ export default function Products() {
     handleRowClick,
 
     PRODUCTS_CATEGORIES,
-    PRODUCT_FACTORIES
+    PRODUCT_FACTORIES,
+
+    handleAddColor,
+    handleAddSize,
+    colorInput,
+    setColorInput,
+    colorsList,
+    setColorsList,
+    sizeInput,
+    setSizeInput,
+    sizesList,
+    setSizesList,
   } = useProductsLogic();
 
   console.log(translatedProducts);
-  
+
 
   const actions = [
     {
@@ -244,14 +259,32 @@ export default function Products() {
       <AddProduct
         isOpen={openFly}
         setIsOpen={setOpenFly}
+
         setFormProduct={setFormProduct}
         formProduct={formProduct}
         handleSubmit={handleSubmit}
+
         productId={productId}
         setProductId={setProductId}
+
         isEditing={productId ? true : false}
+
         PRODUCTS_CATEGORIES={PRODUCTS_CATEGORIES}
         PRODUCT_FACTORIES={PRODUCT_FACTORIES}
+        
+        handleChange={handleChange}
+        handleAddColor={handleAddColor}
+        handleAddSize={handleAddSize}
+
+        colorInput={colorInput}
+        setColorInput={setColorInput}
+        colorsList={colorsList}
+        setColorsList={setColorsList}
+
+        sizeInput={sizeInput}
+        setSizeInput={setSizeInput}
+        sizesList={sizesList}
+        setSizesList={setSizesList}
       />
       {/* Toast */}
 
@@ -349,7 +382,7 @@ export default function Products() {
             }}
           />
 
-             <FieldSelectGroup
+          <FieldSelectGroup
             label={{
               name: tr("status"),
             }}

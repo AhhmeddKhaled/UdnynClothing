@@ -24,12 +24,12 @@ function getCurrentUser() {
 }
 
 export function useProductsLogic() {
-const { t } = useLanguage();
+  const { t } = useLanguage();
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [manufacturerFilter, setManufacturerFilter] = useState("");
-  const [productStatusFilter,setProductStatusFilter] = useState("")
+  const [productStatusFilter, setProductStatusFilter] = useState("")
 
   const [importing, setImporting] = useState(false);
   const [imageUploadingFor, setImageUploadingFor] = useState(null);
@@ -37,7 +37,13 @@ const { t } = useLanguage();
 
   const [successMessage, setSuccessMessage] = useState("");
   const [feedBackMessage, setFeedBackMessage] = useState({ messgae: "", status: "" })
-  const [feedBack, setFeedBack] = useState({ message: "", status: "" })
+  const [feedBack, setFeedBack] = useState({ message: "", status: "" });
+
+  const [colorInput, setColorInput] = useState("");
+  const [colorsList, setColorsList] = useState([]);
+
+  const [sizeInput, setSizeInput] = useState("");
+  const [sizesList, setSizesList] = useState([]);
 
   const {
     data,
@@ -63,13 +69,13 @@ const { t } = useLanguage();
     isUpdating,
     error: errorUpdate,
     loading: loadingUpdate
-  } = useUpdateData("/api/products", setFeedBack);
+  } = useUpdateData("/api/products", setFeedBack, t);
 
-  const {
+const {
     error: errorAddProduct,
     loading: isAddingg,
     addItem
-  } = useAddItem("/api/products/");
+} = useAddItem("/api/products/", setFeedBack, t);
 
 
 
@@ -82,7 +88,7 @@ const { t } = useLanguage();
 
   const canImport = canManageImages;
 
- const getTotalStock = (product) => {
+  const getTotalStock = (product) => {
     if (!product) return 0;
 
     if (Array.isArray(product.variants) && product.variants.length > 0) {
@@ -96,18 +102,18 @@ const { t } = useLanguage();
   };
 
 
-const categories = useMemo(() => {
-  return [
-    ...new Set(
-      products.map((product) => product.category).filter(Boolean)
-    ),
-  ]
-    .sort((a, b) => String(a).localeCompare(String(b), "en"))
-    .map((category) => ({
-      key: category,
-      label: t("products", category),
-    }));
-}, [products, t]);
+  const categories = useMemo(() => {
+    return [
+      ...new Set(
+        products.map((product) => product.category).filter(Boolean)
+      ),
+    ]
+      .sort((a, b) => String(a).localeCompare(String(b), "en"))
+      .map((category) => ({
+        key: category,
+        label: t("products", category),
+      }));
+  }, [products, t]);
 
   const manufacturers = useMemo(() => {
     return [
@@ -120,56 +126,56 @@ const categories = useMemo(() => {
     }));
   }, [products]);
 
-const status = useMemo(() => {
-  return [
-    ...new Set(
-      products.map((product) =>
-        getTotalStock(product) > 0 ? "available" : "outOfStock"
-      )
-    ),
-  ].map((key) => ({
-    key,
-    label: t("common", key),
-  }));
-}, [products, t]);
+  const status = useMemo(() => {
+    return [
+      ...new Set(
+        products.map((product) =>
+          getTotalStock(product) > 0 ? "available" : "outOfStock"
+        )
+      ),
+    ].map((key) => ({
+      key,
+      label: t("common", key),
+    }));
+  }, [products, t]);
 
   const filteredProducts = useMemo(() => {
-  const normalizedSearch = search.trim().toLowerCase();
+    const normalizedSearch = search.trim().toLowerCase();
 
-  return products.filter((product) => {
-    const matchesSearch =
-      !normalizedSearch ||
-      String(product.itemId ?? "").toLowerCase().includes(normalizedSearch) ||
-      String(product.name ?? "").toLowerCase().includes(normalizedSearch) ||
-      String(product.factory ?? "").toLowerCase().includes(normalizedSearch);
+    return products.filter((product) => {
+      const matchesSearch =
+        !normalizedSearch ||
+        String(product.itemId ?? "").toLowerCase().includes(normalizedSearch) ||
+        String(product.name ?? "").toLowerCase().includes(normalizedSearch) ||
+        String(product.factory ?? "").toLowerCase().includes(normalizedSearch);
 
-    const matchesCategory =
-      !categoryFilter || product.category === categoryFilter;
+      const matchesCategory =
+        !categoryFilter || product.category === categoryFilter;
 
-    const matchesManufacturer =
-      !manufacturerFilter || product.factory === manufacturerFilter;
+      const matchesManufacturer =
+        !manufacturerFilter || product.factory === manufacturerFilter;
 
-    const productStatus = getTotalStock(product) > 0
-      ? "available"
-      : "outOfStock";
+      const productStatus = getTotalStock(product) > 0
+        ? "available"
+        : "outOfStock";
 
-    const matchesStatus =
-      !productStatusFilter || productStatus === productStatusFilter;
+      const matchesStatus =
+        !productStatusFilter || productStatus === productStatusFilter;
 
-    return (
-      matchesSearch &&
-      matchesCategory &&
-      matchesManufacturer &&
-      matchesStatus
-    );
-  });
-}, [
-  products,
-  search,
-  categoryFilter,
-  manufacturerFilter,
-  productStatusFilter,
-]);
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesManufacturer &&
+        matchesStatus
+      );
+    });
+  }, [
+    products,
+    search,
+    categoryFilter,
+    manufacturerFilter,
+    productStatusFilter,
+  ]);
 
   const getImageUrl = useCallback((imagePath) => {
     if (!imagePath || typeof imagePath !== "string") {
@@ -337,14 +343,16 @@ const status = useMemo(() => {
 
     try {
 
-      console.log("Category before submit:", formProduct.category);
       if (productId) {
         await updateData(productId, formProduct, {
           success: t("products", "updateProductMessage"),
           error: t("products", "updateProductError"),
         });
       } else {
-        await addItem(formProduct, setFeedBack);
+        await addItem(formProduct,  {
+          success: t("products", "addProductMessage"),
+          error: t("products", "addProductError"),
+        });
       }
 
       setFormProduct({
@@ -366,6 +374,13 @@ const status = useMemo(() => {
     }
   };
 
+  const handleChange = (name, value, setFormProduct) => {
+
+    setFormProduct((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
   const handleDeleteProduct = async (id) => {
     try {
       await deleteItem(id);
@@ -374,10 +389,38 @@ const status = useMemo(() => {
     }
   };
 
- const translatedProducts = filteredProducts.map((product) => ({
-  ...product,
-  formattedCategory: t("products", product.category),
-}));
+
+  const handleAddColor = () => {
+    const color = colorInput.trim();
+
+    if (!color) return setFeedBack({message: "يجب اختيار لون واحد على الأقل", status: "warning"});
+
+    setColorsList((prev) => {
+      if (prev.includes(color)) return prev;
+      return [...prev, color];
+    });
+
+    setColorInput("");
+  };
+
+  const handleAddSize = () => {
+    const size = sizeInput.trim();
+
+    if (!size) return;
+
+    setSizesList((prev) => {
+      if (prev.includes(size)) return prev;
+      return [...prev, size];
+    });
+
+    setSizeInput("");
+  };
+
+
+  const translatedProducts = filteredProducts.map((product) => ({
+    ...product,
+    formattedCategory: t("products", product.category),
+  }));
 
   const resetForm = (setProductId, setFormProduct, setOpenFly) => {
     setProductId(null);
@@ -390,15 +433,26 @@ const status = useMemo(() => {
       category: "",
     });
 
+    setColorsList([]);
+    setSizesList([]);
+
     setOpenFly(true);
   };
 
-  const handleRowClick = (id, setFormProduct, setProductId, setOpenFly) => {
+  const handleRowClick = (
+    id,
+    setFormProduct,
+    setProductId,
+    setOpenFly
+  ) => {
     const product = filteredProducts.find((item) => item._id === id);
 
     if (!product) return;
 
     setProductId(product._id);
+
+    console.log("Product Colors:", product.colors);
+    console.log("Product Sizes:", product.sizes);
 
     setFormProduct({
       name: product.name,
@@ -407,7 +461,12 @@ const status = useMemo(() => {
       retailPrice: String(product.retailPrice),
       category: product.category,
       factory: product.factory,
+      colors: product.colors || [],
+      sizes: product.sizes || [],
     });
+
+    setColorsList(product.colors || []);
+    setSizesList(product.sizes || []);
 
     setOpenFly(true);
   };
@@ -443,7 +502,19 @@ const status = useMemo(() => {
     handleImageUpload,
     imageUploadMessage,
     handleImport,
+    handleChange,
     clearFilters,
+
+    handleAddColor,
+    handleAddSize,
+    colorInput,
+    setColorInput,
+    colorsList,
+    setColorsList,
+    sizeInput,
+    setSizeInput,
+    sizesList,
+    setSizesList,
 
     deleteItem,
     isDeleting,

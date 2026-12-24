@@ -56,23 +56,31 @@ const ProductsSchema = new mongoose.Schema(
 
     colors: {
       type: [String],
-      default: [],
+      required: true,
+      validate: {
+        validator: (value) => value.length > 0,
+        message: "At least one color is required",
+      },
     },
 
     sizes: {
       type: [String],
-      default: [],
+      required: true,
+      validate: {
+        validator: (value) => value.length > 0,
+        message: "At least one size is required",
+      },
     },
 
     variants: {
       type: [VariantSchema],
-      default: [],
+      required: true,
+      validate: {
+        validator: (value) => value.length > 0,
+        message: "At least one variant is required",
+      },
     },
-    stockQty: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
+
     isActive: {
       type: Boolean,
       default: true,
@@ -82,7 +90,6 @@ const ProductsSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
-
 const Products = mongoose.model("Product", ProductsSchema, "product_catalog");
 
 module.exports = Products;

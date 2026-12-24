@@ -93,6 +93,8 @@
     "id": "ID",
     "image": "Image",
     "productName": "Product Name",
+    "productColors": "Product Colors",
+    "productSizes": "product Sizes",
     "status": "Status",
     "quantity": "Quantity",
     "purchasePrice": "Purchase Price",
@@ -149,8 +151,61 @@
     "kayan": "Kayan Factory",
     "sajda": "Sajda Factory",
     "sidall": "Sidall",
-    "kisaa": "Kisaa"
+    "kisaa": "Kisaa",
 
+  "black": "Black",
+  "white": "White",
+  "offWhite": "Off White",
+  "beige": "Beige",
+  "lightBeige": "Light Beige",
+  "cream": "Cream",
+  "gray": "Gray",
+  "lightGray": "Light Gray",
+  "darkGray": "Dark Gray",
+  "brown": "Brown",
+  "darkBrown": "Dark Brown",
+  "camel": "Camel",
+  "mocha": "Mocha",
+  "navy": "Navy",
+  "blue": "Blue",
+  "lightBlue": "Light Blue",
+  "skyBlue": "Sky Blue",
+  "green": "Green",
+  "olive": "Olive",
+  "sage": "Sage",
+  "emerald": "Emerald",
+  "red": "Red",
+  "burgundy": "Burgundy",
+  "wine": "Wine",
+  "pink": "Pink",
+  "dustyPink": "Dusty Pink",
+  "mauve": "Mauve",
+  "purple": "Purple",
+  "lilac": "Lilac",
+  "mustard": "Mustard",
+  "yellow": "Yellow",
+  "orange": "Orange",
+
+  "updateProductError": "Failed to update product.",
+"addProductMessage": "Product added successfully.",
+"addProductError": "Failed to add product.",
+
+"nameRequired": "Product name is required.",
+"invalidPrice": "Please enter valid prices.",
+"invalidVariants": "Colors and sizes must be lists.",
+"colorsRequired": "At least one color is required.",
+"sizesRequired": "At least one size is required.",
+"duplicateProduct": "This product already exists.",
+
+"feedback": {
+    "unauthorized": "Your session has expired. Please login again.",
+    "forbidden": "You don't have permission to perform this action.",
+    "notFound": "The requested item was not found.",
+    "duplicate": "This item already exists.",
+    "serverError": "A server error occurred. Please try again.",
+    "networkError": "Unable to connect to the server.",
+    "generalError": "An unexpected error occurred."
+}
 },
 "orders": {
   "title": "Orders",
@@ -202,7 +257,20 @@
 "status": "Status",
 "items": "Items",
 "total": "Total",
-"date": "Date"
+"date": "Date",
+
+"feedback": {
+    "unauthorized": "Your session has expired. Please login again.",
+    "forbidden": "You don't have permission to perform this action.",
+    "notFound": "The requested item was not found.",
+    "duplicate": "This item already exists.",
+    "serverError": "A server error occurred. Please try again.",
+    "networkError": "Unable to connect to the server.",
+    "generalError": "An unexpected error occurred.",
+    "invalidProductId": "Invalid product ID.",
+"noUpdateData": "No data provided for update.",
+"productNotFound": "Product not found."
+}
 },
   "users": {
     "title": "Users",
