@@ -52,17 +52,19 @@ export default function useUpdateData(url, setFeedBack, t) {
 
           throw err;
         }
-
-        setFeedBack?.({
-          message: messages.success || data.message,
-          status: "success",
-        });
+        setFeedBack?.(
+          getFeedback(
+            { data, status: response.status },
+            t,
+            messages
+          )
+        );
 
         return data;
 
       } catch (err) {
         setError(err);
-        
+
         setFeedBack?.(
           getFeedback(err, t, messages)
         );

@@ -177,7 +177,8 @@ td {
 
 .delivered,
 .isActive,
-.available {
+.available,
+.received  {
   color: var(--status-delivered);
   background: var(--status-delivered-bg);
 }

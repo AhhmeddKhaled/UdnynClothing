@@ -15,6 +15,7 @@ import Catalog from "./pages/Catalog/Catalog.jsx";
 
 import Orders from "./pages/Orders/Orders.jsx";
 import AddOrder from "./pages/Orders/AddOrder/AddOrder.jsx";
+import Purchases from "./pages/Purchases/Purchases.jsx";
 
 
 // Change browser tab title based on current page
@@ -104,6 +105,15 @@ function App() {
             element={
               <AdminOnly>
                 <Products />
+              </AdminOnly>
+            }
+          />
+
+            <Route
+            path="purchases"
+            element={
+              <AdminOnly>
+                <Purchases />
               </AdminOnly>
             }
           />

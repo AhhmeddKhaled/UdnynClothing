@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { getToken } from "../services/UsersServices";
 import { getFeedback } from "../utils/feedbackUtils";
@@ -38,10 +37,14 @@ export default function useAddItem(url, setFeedBack, t) {
                 throw err;
             }
 
-            setFeedBack?.({
-                message: messages.success || data.message,
-                status: "success",
-            });
+            // Success Feedback
+            setFeedBack?.(
+                getFeedback(
+                    { data, status: response.status },
+                    t,
+                    messages
+                )
+            );
 
             return data;
 

@@ -1,10 +1,13 @@
-import { useRef, useState } from "react";
+
+import { useRef, useState, useCallback } from "react";
 import OrderStatus from "../Components/OrderStatus/OrderStatus";
 import ProductStatus from "../Components/ProductStatus/ProductStatus";
 import { formatID, formatMoney } from "../services/OrdersServices.js";
-
+import { useLanguage } from "../context/LanguageContext";
 
 export default function useTableLogic(tableBody) {
+    const { language } = useLanguage();
+
     const [selectedProducts, setSelectedProducts] = useState([]);
     const selectAllRef = useRef(null);
 
@@ -62,24 +65,26 @@ export default function useTableLogic(tableBody) {
 
         const normalizedKey = key.toLowerCase();
 
-        if (
-            normalizedKey.includes("date") ||
-            normalizedKey.includes("createdat") ||
-            normalizedKey.includes("updatedat")
-        ) {
+        // Format specific date fields
+        const dateFields = ["createdat", "invoicedate"];
+
+        if (dateFields.includes(normalizedKey)) {
             const date = new Date(value);
 
             if (Number.isNaN(date.getTime())) return "--";
 
-            return new Intl.DateTimeFormat("en-GB", {
-                day: "2-digit",
-                month: "long",
-                year: "numeric",
-            }).format(date);
+            return new Intl.DateTimeFormat(
+                language === "ar" ? "ar-EG" : "en-GB",
+                {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                }
+            ).format(date);
         }
 
         if (
-            normalizedKey.includes("totalAmount") ||
+            normalizedKey.includes("totalamount") ||
             normalizedKey.includes("price")
         ) {
             return formatMoney(value);
@@ -97,7 +102,14 @@ export default function useTableLogic(tableBody) {
     }
 
     function isImageColumn(key) {
-        const imageKeys = ["image", "imagePath", "imageUrl", "photo", "thumbnail"];
+        const imageKeys = [
+            "image",
+            "imagePath",
+            "imageUrl",
+            "photo",
+            "thumbnail"
+        ];
+
         return imageKeys.includes(key);
     }
 
@@ -138,7 +150,7 @@ export default function useTableLogic(tableBody) {
             case "category":
                 return (
                     <span className={`${item.category.toLowerCase()} category`}>
-                         {item.formattedCategory}
+                        {item.formattedCategory}
                     </span>
                 );
 
@@ -146,7 +158,6 @@ export default function useTableLogic(tableBody) {
                 return <>{formattedValue}</>;
         }
     }
-
 
     return {
         handleSelectAll,
@@ -158,5 +169,5 @@ export default function useTableLogic(tableBody) {
         selectAllRef,
         allSelected,
         someSelected
-    }
+    };
 }

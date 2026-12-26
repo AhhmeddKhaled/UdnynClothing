@@ -25,7 +25,7 @@ import Toast from "../../Components/Toast/Toast";
 import { useLanguage } from "../../context/LanguageContext";
 
 // IMPORT SERVICES 
-import { AVAILABLE_STOCK_TABLE_DATA, PRODUCT_STATUS } from "../../services/ProductsServices";
+import { PRODUCT_TABLE_DATA, PRODUCT_STATUS } from "../../services/ProductsServices";
 import Table from "../../Components/Table/Table";
 import AddProduct from "./AddProduct/AddProduct";
 // =====================================
@@ -188,8 +188,6 @@ export default function Products() {
     sizesList,
     setSizesList,
   } = useProductsLogic();
-
-  console.log(translatedProducts);
 
 
   const actions = [
@@ -413,7 +411,7 @@ export default function Products() {
 
         {translatedProducts.length > 0 &&
           <Table classess={styles.productsTable}
-            tableHeader={AVAILABLE_STOCK_TABLE_DATA(t)}
+            tableHeader={PRODUCT_TABLE_DATA(t)}
             tableBody={translatedProducts}
             actions={actions}
             onClick={(id) =>

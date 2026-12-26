@@ -381,6 +381,7 @@ const {
       [name]: value,
     }));
   };
+  
   const handleDeleteProduct = async (id) => {
     try {
       await deleteItem(id);

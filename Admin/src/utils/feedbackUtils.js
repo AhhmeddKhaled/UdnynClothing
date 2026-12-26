@@ -1,27 +1,57 @@
-export function getFeedback(error, t, fallback = {}) {
-  const code = error?.data?.code;
-  const status = error?.status;
+export function getFeedback(result, t, fallback = {}) {
+  const code = result?.data?.code;
+  const status = result?.status;
 
-  const errorMessages = {
-    NAME_REQUIRED: "nameRequired",
-    INVALID_PRICE: "invalidPrice",
-    INVALID_VARIANTS: "invalidVariants",
-    COLORS_REQUIRED: "colorsRequired",
-    SIZES_REQUIRED: "sizesRequired",
-    INVALID_PRODUCT_ID: "invalidProductId",
-    NO_UPDATE_DATA: "noUpdateData",
-    PRODUCT_NOT_FOUND: "productNotFound",
+  // Success messages
+  const successMessages = {
+    // Products
+    PRODUCT_CREATED: ["products", "productCreated"],
+    PRODUCT_UPDATED: ["products", "productUpdated"],
+    PRODUCT_DELETED: ["products", "productDeleted"],
+
+    // Purchases
+    PURCHASE_CREATED: ["purchases", "purchaseCreated"],
+    PURCHASE_UPDATED: ["purchases", "purchaseUpdated"],
+    PURCHASE_DELETED: ["purchases", "purchaseDeleted"],
   };
 
-  // أخطاء التحقق الخاصة بالمنتجات
-  if (code && errorMessages[code]) {
+  if (code && successMessages[code]) {
+    const [page, key] = successMessages[code];
+
     return {
-      message: t("products", errorMessages[code]),
+      message: t(page, key),
+      status: "success",
+    };
+  }
+
+  // Validation errors
+  const errorMessages = {
+    // Products
+    NAME_REQUIRED: ["products", "nameRequired"],
+    INVALID_PRICE: ["products", "invalidPrice"],
+    INVALID_VARIANTS: ["products", "invalidVariants"],
+    COLORS_REQUIRED: ["products", "colorsRequired"],
+    SIZES_REQUIRED: ["products", "sizesRequired"],
+    INVALID_PRODUCT_ID: ["products", "invalidProductId"],
+    NO_UPDATE_DATA: ["products", "noUpdateData"],
+    PRODUCT_NOT_FOUND: ["products", "productNotFound"],
+
+    // Purchases
+    INVALID_PURCHASE_ID: ["purchases", "invalidPurchaseId"],
+    PURCHASE_NOT_FOUND: ["purchases", "purchaseNotFound"],
+    INSUFFICIENT_STOCK: ["purchases", "insufficientStock"],
+  };
+
+  if (code && errorMessages[code]) {
+    const [page, key] = errorMessages[code];
+
+    return {
+      message: t(page, key),
       status: "warning",
     };
   }
 
-  // أخطاء HTTP العامة
+  // General HTTP errors
   const statusMessages = {
     401: "unauthorized",
     403: "forbidden",

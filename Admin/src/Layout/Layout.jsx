@@ -15,7 +15,7 @@ import { useLanguage } from "../context/LanguageContext.jsx";
 import { useDashboardLogic } from "../UI_Logic/DashboardLogic";
 
 // Import Components
-import Sidebar from "../Components/Sidebar/Sidebar.jsx";
+import Sidebar from "./Sidebar/Sidebar.jsx";
 import Button from "../Components/Button/Button";
 import ToolBar from "../Components/ToolBar/ToolBar";
 

@@ -15,19 +15,19 @@ import {
 } from "../../services/UsersServices.js";
 
 // Import Components 
-import Dropdown from "../Dropdwon/Dropdown.jsx";
-import Notifications from "../ToolBar/Notifications.jsx";
-import Language from "../ToolBar/Language.jsx";
+import Dropdown from "../../Components/Dropdwon/Dropdown.jsx";
+import Notifications from "../../Components/ToolBar/Notifications.jsx";
+import Language from "../../Components/ToolBar/Language.jsx";
 
 import { RxDashboard } from "react-icons/rx";
 import { PiStorefrontThin } from "react-icons/pi";
-import { LiaProductHunt } from "react-icons/lia";
 import { GrCatalog } from "react-icons/gr";
 import { HiOutlineUsers } from "react-icons/hi2";
 import { MdDarkMode } from "react-icons/md";
-import { CiLight, CiSettings } from "react-icons/ci";
+import { CiLight, CiSettings , CiShoppingCart} from "react-icons/ci";
 import { RiLogoutBoxRLine } from "react-icons/ri";
 import { IoListCircleOutline } from "react-icons/io5";
+
 
 
 const NAV_ITEMS = [
@@ -40,6 +40,11 @@ const NAV_ITEMS = [
     path: "/products",
     labelKey: "products",
     icon: <PiStorefrontThin size={20} />,
+  },
+  {
+    path: "/purchases",
+    labelKey: "purchases",
+    icon: <CiShoppingCart size={20} />,
   },
   {
     path: "/catalog",

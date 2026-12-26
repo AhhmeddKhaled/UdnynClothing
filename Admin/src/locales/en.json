@@ -50,11 +50,11 @@
   },
   "sidebar": {
     "dashboard": "Dashboard",
-    "availableStock": "Available Stock",
     "products": "Products",
     "catalog": "Catalog",
     "users": "Users",
     "orders": "Orders",
+    "purchases": "purchases",
     "addOrder": "Add Order",
     "adminPanel": "Admin panel",
     "switchToLightMode": "Switch to light mode",
@@ -206,6 +206,41 @@
     "networkError": "Unable to connect to the server.",
     "generalError": "An unexpected error occurred."
 }
+},
+"purchases": {
+  "pageTitle": "Purchase Management",
+"pageSubtitle": "Track purchase invoices, suppliers, quantities, and costs while managing product supplies and inventory.",
+
+"addPurchase": "add Purchase",
+"nopurchases": "There are no purchase invoices; please add an invoice.",
+
+"invoiceNumber": "Invoice Number",
+  "invoiceDate": "Invoice Date",
+  "supplier": "Supplier",
+  "totalQuantity": "Total Quantity",
+  "totalAmount": "Total Amount",
+  "status": "Invoice Status",
+  "notes": "Notes",
+  "createdAt": "Created At",
+  "buying": "buying",
+
+  "invalidPurchaseId": "Invalid purchase invoice ID",
+  "purchaseNotFound": "Purchase invoice not found",
+  "purchaseCreated": "Purchase invoice created and inventory updated successfully",
+  "purchaseUpdated": "Purchase invoice updated and inventory updated successfully",
+  "purchaseDeleted": "Purchase invoice deleted and inventory updated successfully",
+  "insufficientStock": "This operation cannot be completed because there is insufficient stock",
+
+  "invoiceNumberRequired": "Invoice number is required",
+  "supplierRequired": "Please select a supplier",
+  "itemsRequired": "At least one item is required",
+  "invalidProduct": "Product does not exist or is inactive",
+  "invalidVariant": "Please select a color and size before adding the product.",
+  "invalidQuantity": "Please enter a valid quantity greater than zero",
+
+
+  "received": "Received",
+  "cancelled": "Cancelled"
 },
 "orders": {
   "title": "Orders",

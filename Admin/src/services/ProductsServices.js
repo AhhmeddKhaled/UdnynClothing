@@ -1,4 +1,4 @@
-export const AVAILABLE_STOCK_TABLE_DATA = (t, canManageImages = false) => [
+export const PRODUCT_TABLE_DATA = (t, canManageImages = false) => [
   {
     label: t("products", "id"),
     key: "_id",

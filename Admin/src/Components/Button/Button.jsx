@@ -12,6 +12,7 @@ import { CiExport } from "react-icons/ci";
 import { RxUpdate } from "react-icons/rx";
 import { GoUpload } from "react-icons/go";
 
+
 export default function Button({
   children,
   type = "button",
@@ -24,6 +25,8 @@ export default function Button({
   radius = "radius-md",
   classess = "",
   adding = false,
+  firstIcon,
+  lastIcon,
   ...props
 }) {
   const handleClick = onClick || load;
@@ -52,7 +55,15 @@ export default function Button({
     >
       {icons[variant] || null}
 
+      {firstIcon && <span className="icon">
+        {firstIcon}
+        </span>}
+
       {loading ? "Refresh..." : children}
+
+      {lastIcon && <span className="icon">
+        {lastIcon}
+        </span>}
 
       {loading && <RxUpdate />}
 

@@ -7,11 +7,9 @@ import {
 import { useLanguage } from "../../../context/LanguageContext";
 import styles from "./AddProduct.module.css";
 import FlyContainer from "../../../Components/FlyContainer/FlyContainer.jsx";
-import { useEffect, useState } from "react";
 import Button from "../../../Components/Button/Button";
 import { AiTwotoneDelete } from "react-icons/ai";
 import { PRODUCTS_COLORS, PRODUCTS_SIZES } from "../../../services/ProductsServices";
-import { useProductsLogic } from "../../../UI_Logic/ProductsLogic";
 
 
 export default function AddProduct({

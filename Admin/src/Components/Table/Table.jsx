@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import styles from "./Table.module.css";
 import { useLanguage } from "../../context/LanguageContext";
@@ -12,7 +13,6 @@ export default function Table({
 }) {
   const { language } = useLanguage();
 
-
   const {
     handleSelectAll,
     handleSelectProduct,
@@ -22,23 +22,21 @@ export default function Table({
     selectedProducts,
     selectAllRef,
     allSelected,
-    someSelected
+    someSelected,
   } = useTableLogic(tableBody);
-
-
-
 
   useEffect(() => {
     if (selectAllRef.current) {
-      selectAllRef.current.indeterminate = someSelected && !allSelected;
+      selectAllRef.current.indeterminate =
+        someSelected && !allSelected;
     }
   }, [someSelected, allSelected]);
 
-
   return (
     <table
-      className={`${styles.table} ${classess} ${language === "ar" ? styles.rtl : styles.ltr
-        }`}
+      className={`${styles.table} ${classess} ${
+        language === "ar" ? styles.rtl : styles.ltr
+      }`}
     >
       <thead>
         <tr>
@@ -57,7 +55,7 @@ export default function Table({
             <th key={th.key}>{th.label}</th>
           ))}
 
-          <th>actions</th>
+          {actions && <th>actions</th>}
         </tr>
       </thead>
 
@@ -68,7 +66,6 @@ export default function Table({
           return (
             <tr
               key={item._id ?? item.itemId}
-              className={item.isActive ? "isActive" : "inActive"}
               onClick={() => onClick?.(item._id)}
             >
               <td className={styles.productSelect}>
@@ -89,7 +86,11 @@ export default function Table({
 
                 return (
                   <td key={th.key}>
-                    {formatTableItem(th.key, formattedValue, item)}
+                    {formatTableItem(
+                      th.key,
+                      formattedValue,
+                      item
+                    )}
                   </td>
                 );
               })}

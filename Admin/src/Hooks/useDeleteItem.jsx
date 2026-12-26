@@ -1,13 +1,21 @@
+
 import { useCallback, useState } from "react";
 import { getToken } from "../services/UsersServices";
+import { getFeedback } from "../utils/feedbackUtils";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export default function useDeleteItem(url, setData, setFeedBack) {
+export default function useDeleteItem(
+  url,
+  setData,
+  setFeedBack,
+  t,
+  dataKey
+) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState(null);
 
-  const deleteItem = useCallback(async (id) => {
+  const deleteItem = useCallback(async (id, messages = {}) => {
     if (!id) {
       throw new Error("ID is required");
     }
@@ -26,47 +34,57 @@ export default function useDeleteItem(url, setData, setFeedBack) {
         },
       });
 
-      const result = await response.json().catch(() => null);
+      const result = await response.json().catch(() => ({}));
 
       if (!response.ok || result?.success === false) {
-        throw new Error(
+        const err = new Error(
           result?.message ||
           result?.error ||
           `Failed to delete: ${response.status}`
         );
+
+        err.status = response.status;
+        err.data = result;
+
+        throw err;
       }
 
+      // Update local data
       if (typeof setData === "function") {
         setData((prevData) => ({
           ...prevData,
-          products: Array.isArray(prevData?.products)
-            ? prevData.products.filter(
-              (item) => String(item._id) !== String(id)
-            )
-            : prevData?.products,
+          [dataKey]: Array.isArray(prevData?.[dataKey])
+            ? prevData[dataKey].filter(
+                (item) => String(item._id) !== String(id)
+              )
+            : prevData?.[dataKey],
         }));
       }
 
-      setFeedBack?.({
-        message: result.message || "تم حذف المنتج بنجاح",
-        status: "success",
-      });
-      console.log("DELETE FEEDBACK SENT:", result.message);
+      // Success Feedback
+      setFeedBack?.(
+        getFeedback(
+          { data: result, status: response.status },
+          t,
+          messages
+        )
+      );
 
       return result;
-    } catch (err) {
-      setError(err.message);
 
-      setFeedBack?.({
-        message: err.message,
-        status: "error",
-      });
+    } catch (err) {
+      setError(err);
+
+      setFeedBack?.(
+        getFeedback(err, t, messages)
+      );
 
       throw err;
+
     } finally {
       setIsDeleting(false);
     }
-  }, [url, setData, setFeedBack]);
+  }, [url, setData, setFeedBack, t, dataKey]);
 
   return { deleteItem, isDeleting, error };
 }
