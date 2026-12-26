@@ -52,8 +52,15 @@ export default function Purchases() {
         handleEditPurchase,
         handleSubmit,
 
+        handleEditInvoiceItem,
+        handleRemoveInvoiceItem,
+        editingItemIndex,
+        resetItemInput,
+
+
         feedBack,
     } = usePurchasesLogic();
+
 
     const actions = [
         {
@@ -62,6 +69,7 @@ export default function Purchases() {
                     variant="edit"
                     onClick={() => handleEditPurchase(purchase._id)}
                 />
+
             ),
         },
         {
@@ -132,7 +140,7 @@ export default function Purchases() {
                 />
             }
 
-            {purchase.length <= 0 && <DataError imageSrc="svg/purchase.svg" message={t("purchases","nopurchases")} />}
+            {purchase.length <= 0 && <DataError imageSrc="svg/purchase.svg" message={t("purchases", "nopurchases")} />}
 
 
             <AddPurchase
@@ -142,16 +150,17 @@ export default function Purchases() {
                 setFormPurchase={setFormPurchase}
                 handleSubmit={handleSubmit}
                 isEditing={isEditing}
-                purchaseId={purchaseId}
-                setPurchaseId={setPurchaseId}
                 handleChange={handleChange}
                 suppliers={suppliers}
                 products={products}
                 itemsList={itemsList}
-                setItemsList={setItemsList}
                 itemInput={itemInput}
                 setItemInput={setItemInput}
                 handleAddItem={handleAddItem}
+                handleEditInvoiceItem={handleEditInvoiceItem}
+                handleRemoveInvoiceItem={handleRemoveInvoiceItem}
+                editingItemIndex={editingItemIndex}
+                resetItemInput={resetItemInput}
             />
         </section>
     );

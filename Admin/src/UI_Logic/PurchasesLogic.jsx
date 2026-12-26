@@ -10,7 +10,6 @@ export default function usePurchasesLogic() {
     const [feedBack, setFeedBack] = useState({});
     const { t } = useLanguage();
 
-    // Invoice form
     const [isOpen, setIsOpen] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [purchaseId, setPurchaseId] = useState(null);
@@ -22,7 +21,6 @@ export default function usePurchasesLogic() {
         notes: "",
     });
 
-    // Invoice items
     const [itemsList, setItemsList] = useState([]);
 
     const [itemInput, setItemInput] = useState({
@@ -33,7 +31,9 @@ export default function usePurchasesLogic() {
         purchasePrice: "",
     });
 
-    // Purchases
+    const [editingItemIndex, setEditingItemIndex] = useState(null);
+
+    // Fetch purchases
     const {
         data,
         setData: setPurchase,
@@ -45,7 +45,7 @@ export default function usePurchasesLogic() {
         enabled: true,
     });
 
-    // Suppliers
+    // Fetch suppliers
     const {
         data: suppliersData,
         loading: suppliersLoading,
@@ -54,7 +54,7 @@ export default function usePurchasesLogic() {
         enabled: true,
     });
 
-    // Products
+    // Fetch products
     const {
         data: productsData,
         loading: productsLoading,
@@ -85,6 +85,7 @@ export default function usePurchasesLogic() {
         t
     );
 
+    // Data arrays
     const purchase = Array.isArray(data?.invoices)
         ? data.invoices
         : [];
@@ -110,6 +111,7 @@ export default function usePurchasesLogic() {
         "invoices"
     );
 
+    // Delete purchase
     const handleDeletePurchase = async (id) => {
         try {
             await deleteItem(id);
@@ -127,7 +129,20 @@ export default function usePurchasesLogic() {
         }));
     };
 
-    // Reset form
+    // Reset item input
+    const resetItemInput = () => {
+        setItemInput({
+            product: "",
+            color: "",
+            size: "",
+            quantity: "",
+            purchasePrice: "",
+        });
+
+        setEditingItemIndex(null);
+    };
+
+    // Reset invoice form
     const resetForm = () => {
         setFormPurchase({
             invoiceNumber: "",
@@ -137,26 +152,55 @@ export default function usePurchasesLogic() {
         });
 
         setItemsList([]);
-
-        setItemInput({
-            product: "",
-            color: "",
-            size: "",
-            quantity: "",
-            purchasePrice: "",
-        });
+        resetItemInput();
 
         setIsEditing(false);
         setPurchaseId(null);
     };
 
-    // Add invoice item
+    // Get product ID
+    const getProductId = (product) => {
+        if (!product) return "";
+
+        return String(
+            typeof product === "object"
+                ? product._id || ""
+                : product
+        );
+    };
+
+    // Edit invoice item
+    const handleEditInvoiceItem = (item, index) => {
+        const productId = getProductId(item.product);
+
+        const newItemInput = {
+            product: productId,
+            color: item.color || "",
+            size: item.size || "",
+            quantity: String(item.quantity ?? ""),
+            purchasePrice: String(item.purchasePrice ?? ""),
+        };
+
+        console.log("Editing invoice item:", item);
+        console.log("Product ID:", productId);
+        console.log("Item input:", newItemInput);
+
+        setItemInput(newItemInput);
+        setEditingItemIndex(index);
+    };
+
+    // Add new item OR update existing item
     const handleAddItem = () => {
         const selectedProduct = products.find(
-            (product) => product._id === itemInput.product
+            (product) =>
+                String(product._id) === String(itemInput.product)
         );
 
-        if (!selectedProduct || !selectedProduct.isActive) {
+        // Allow editing an old inactive product
+        if (
+            !selectedProduct ||
+            (!selectedProduct.isActive && editingItemIndex === null)
+        ) {
             setFeedBack({
                 message: t("purchases", "invalidProduct"),
                 status: "warning",
@@ -164,10 +208,13 @@ export default function usePurchasesLogic() {
             return;
         }
 
+        // Find selected variant
         const selectedVariant = selectedProduct.variants?.find(
             (variant) =>
-                variant.color === itemInput.color &&
-                variant.size === itemInput.size
+                String(variant.color).trim() ===
+                    String(itemInput.color).trim() &&
+                String(variant.size).trim() ===
+                    String(itemInput.size).trim()
         );
 
         if (!selectedVariant) {
@@ -178,12 +225,17 @@ export default function usePurchasesLogic() {
             return;
         }
 
-        if (
-            itemsList.some(
-                (item) =>
-                    String(item.variantId) === String(selectedVariant._id)
-            )
-        ) {
+        // Check duplicate variant
+        const isDuplicate = itemsList.some(
+            (item, index) =>
+                index !== editingItemIndex &&
+                getProductId(item.product) ===
+                    String(selectedProduct._id) &&
+                getProductId(item.variantId) ===
+                    String(selectedVariant._id)
+        );
+
+        if (isDuplicate) {
             setFeedBack({
                 message: t("purchases", "duplicateVariant"),
                 status: "warning",
@@ -191,16 +243,23 @@ export default function usePurchasesLogic() {
             return;
         }
 
+        // Validate quantity
         const quantity = Number(itemInput.quantity);
-        const purchasePrice = Number(itemInput.purchasePrice);
 
-        if (!Number.isInteger(quantity) || quantity <= 0) {
+        if (
+            itemInput.quantity === "" ||
+            !Number.isInteger(quantity) ||
+            quantity <= 0
+        ) {
             setFeedBack({
                 message: t("purchases", "invalidQuantity"),
                 status: "warning",
             });
             return;
         }
+
+        // Validate purchase price
+        const purchasePrice = Number(itemInput.purchasePrice);
 
         if (
             itemInput.purchasePrice === "" ||
@@ -214,33 +273,68 @@ export default function usePurchasesLogic() {
             return;
         }
 
-        setItemsList((prev) => [
-            ...prev,
-            {
-                product: selectedProduct._id,
-                variantId: selectedVariant._id,
-                productName: selectedProduct.name,
-                color: selectedVariant.color,
-                size: selectedVariant.size,
-                quantity,
-                purchasePrice,
-            },
-        ]);
+        const updatedItem = {
+            product: String(selectedProduct._id),
+            variantId: String(selectedVariant._id),
+            productName: selectedProduct.name,
+            color: selectedVariant.color,
+            size: selectedVariant.size,
+            quantity,
+            purchasePrice,
+        };
 
-        setItemInput({
-            product: "",
-            color: "",
-            size: "",
-            quantity: "",
-            purchasePrice: "",
-        });
+        // Update existing item
+        if (editingItemIndex !== null) {
+            setItemsList((prev) =>
+                prev.map((item, index) =>
+                    index === editingItemIndex
+                        ? {
+                            ...updatedItem,
+                            _id: item._id,
+                        }
+                        : item
+                )
+            );
+        } else {
+            // Add new item
+            setItemsList((prev) => [
+                ...prev,
+                updatedItem,
+            ]);
+        }
+
+        resetItemInput();
     };
 
-    // Submit invoice (Add / Update)
+    // Remove item
+    const handleRemoveInvoiceItem = (index) => {
+        setItemsList((prev) =>
+            prev.filter((_, i) => i !== index)
+        );
+
+        if (editingItemIndex === index) {
+            resetItemInput();
+        } else if (
+            editingItemIndex !== null &&
+            editingItemIndex > index
+        ) {
+            setEditingItemIndex((prev) => prev - 1);
+        }
+    };
+
+    // Submit invoice
     const handleSubmit = async (e) => {
         e?.preventDefault();
 
-        if (!formPurchase.invoiceNumber.trim()) {
+        if (editingItemIndex !== null) {
+            setFeedBack({
+                message: t("purchases", "saveItemEditFirst"),
+                status: "warning",
+            });
+            return;
+        }
+
+        if (!formPurchase.invoiceNumber?.trim()) {
             setFeedBack({
                 message: t("purchases", "invoiceNumberRequired"),
                 status: "warning",
@@ -256,7 +350,7 @@ export default function usePurchasesLogic() {
             return;
         }
 
-        if (itemsList.length === 0) {
+        if (!itemsList.length) {
             setFeedBack({
                 message: t("purchases", "itemsRequired"),
                 status: "warning",
@@ -272,13 +366,33 @@ export default function usePurchasesLogic() {
             return;
         }
 
+        // Check duplicate variants
+        const usedVariants = new Set();
+
+        for (const item of itemsList) {
+            const key = `${getProductId(item.product)}-${getProductId(item.variantId)}`;
+
+            if (usedVariants.has(key)) {
+                setFeedBack({
+                    message: t("purchases", "duplicateVariant"),
+                    status: "warning",
+                });
+                return;
+            }
+
+            usedVariants.add(key);
+        }
+
         const payload = {
-            ...formPurchase,
+            invoiceNumber: formPurchase.invoiceNumber.trim(),
+            supplier: formPurchase.supplier,
+            invoiceDate: formPurchase.invoiceDate,
+            notes: formPurchase.notes || "",
             items: itemsList.map((item) => ({
-                product: item.product,
-                variantId: item.variantId,
-                quantity: item.quantity,
-                purchasePrice: item.purchasePrice,
+                product: getProductId(item.product),
+                variantId: getProductId(item.variantId),
+                quantity: Number(item.quantity),
+                purchasePrice: Number(item.purchasePrice),
             })),
         };
 
@@ -293,14 +407,11 @@ export default function usePurchasesLogic() {
                 await load();
             }
         } catch (error) {
-            console.error(
-                isEditing ? "Update Purchase Error:" : "Add Purchase Error:",
-                error
-            );
+            console.error("Purchase Submit Error:", error);
         }
     };
 
-    // Edit Purchase Invoice
+    // Edit invoice
     const handleEditPurchase = (id) => {
         const selectedPurchase = purchase.find(
             (item) => String(item._id) === String(id)
@@ -333,24 +444,21 @@ export default function usePurchasesLogic() {
 
         setItemsList(
             (selectedPurchase.items || []).map((item) => ({
-                product: item.product?._id || item.product,
-                variantId: item.variantId,
-                productName: item.productName,
-                color: item.color,
-                size: item.size,
+                _id: item._id,
+                product: getProductId(item.product),
+                variantId: getProductId(item.variantId),
+                productName:
+                    item.productName ||
+                    item.product?.name ||
+                    "",
+                color: item.color || "",
+                size: item.size || "",
                 quantity: item.quantity,
                 purchasePrice: item.purchasePrice,
             }))
         );
 
-        setItemInput({
-            product: "",
-            color: "",
-            size: "",
-            quantity: "",
-            purchasePrice: "",
-        });
-
+        resetItemInput();
         setIsOpen(true);
     };
 
@@ -377,10 +485,13 @@ export default function usePurchasesLogic() {
         itemInput,
         setItemInput,
         handleAddItem,
+        handleEditInvoiceItem,
+        handleRemoveInvoiceItem,
+        editingItemIndex,
+        resetItemInput,
 
         handleDeletePurchase,
         handleEditPurchase,
-
         handleSubmit,
         resetForm,
 
