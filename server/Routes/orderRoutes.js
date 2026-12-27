@@ -45,7 +45,10 @@ const imageStorage = multer.diskStorage({
 
   filename(_req, file, callback) {
     const extension = path.extname(file.originalname).toLowerCase();
-    const safeExtension = /^\.(jpg|jpeg|png|webp|avif)$/.test(extension)
+
+    const safeExtension = /^\.(jpg|jpeg|png|webp|avif)$/.test(
+      extension
+    )
       ? extension
       : "";
 
@@ -69,6 +72,7 @@ const uploadOrderImages = multer({
       const error = new Error(
         "Only JPEG, PNG, WebP, and AVIF images are allowed."
       );
+
       error.statusCode = 400;
       return callback(error);
     }
@@ -77,8 +81,10 @@ const uploadOrderImages = multer({
   },
 });
 
+// Authentication for all order routes.
 router.use(authenticate);
 
+// Create order.
 router.post(
   "/",
   authorize("orders.create"),
@@ -86,24 +92,46 @@ router.post(
   createOrder
 );
 
-router.get("/my-orders", authorize("orders.read"), getMyOrders);
+// Get current user's orders.
+router.get(
+  "/my-orders",
+  authorize("orders.read"),
+  getMyOrders
+);
 
+// Export orders.
 router.get(
   "/export/qp-expresse",
   authorize("orders.read"),
   exportQPExpresse
 );
 
-router.get("/", authorize("orders.read"), getAllOrders);
+// Get all orders.
+router.get(
+  "/",
+  authorize("orders.read"),
+  getAllOrders
+);
 
+// Update order status.
 router.patch(
   "/:id/status",
   authorize("orders.updateStatus"),
   updateOrderStatus
 );
 
-router.get("/:id", getOrderById);
+// Get one order.
+router.get(
+  "/:id",
+  authorize("orders.read"),
+  getOrderById
+);
 
-router.delete("/:id", authorize("orders.delete"), deleteOrder);
+// Delete order.
+router.delete(
+  "/:id",
+  authorize("orders.delete"),
+  deleteOrder
+);
 
 module.exports = router;

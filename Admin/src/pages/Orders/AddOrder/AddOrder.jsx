@@ -1,4 +1,3 @@
-
 import styles from "./AddOrder.module.css";
 import "./RealImagePicker.css";
 
@@ -11,17 +10,12 @@ import {
   HiOutlineClipboard,
 } from "react-icons/hi";
 
-// Language
 import { useLanguage } from "../../../context/LanguageContext";
 
-const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/orders`;
-
-
- // Services
 import {
-  parseCustomerMessage,
   normalizePhone,
   isValidPhone,
+  parseCustomerMessage,
 } from "./Parsecustomermessage.js";
 
 import {
@@ -31,11 +25,14 @@ import {
 
 import { useOrdersLogic } from "../../../UI_Logic/OrdersLogic.jsx";
 
-// Components
+import { useToast } from "../../../Components/Toast/Usetoast";
+import Toast from "../../../Components/Toast/Toast";
+
 import RealImagePicker from "./RealImagePicker.jsx";
 import ContentHeader from "../../../Components/ContentHeader/ContentHeader.jsx";
 import Button from "../../../Components/Button/Button";
 import Tabs from "../../../Components/Tabs/Tabs.jsx";
+
 import {
   Form,
   FieldInputGroup,
@@ -46,7 +43,8 @@ import {
 import Row from "../../../Components/Grid/Row";
 import Container from "../../../Components/Grid/Container";
 
-// Build the product image URL.
+const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/orders`;
+
 function getProductImageUrl(imagePath) {
   if (!imagePath) return "";
 
@@ -59,7 +57,6 @@ function getProductImageUrl(imagePath) {
   return `${API_BASE_URL}/${path.replace(/^\/+/, "")}`;
 }
 
-// Display the catalog image independently of the actual order photo.
 function ProductImage({ imagePath, name, itemId, noImageText }) {
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -87,37 +84,11 @@ function ProductImage({ imagePath, name, itemId, noImageText }) {
     <img
       className={styles["ao-product-image"]}
       src={imageUrl}
-      alt={name || `Item ${itemId}`}
+      alt={name || `Item ${itemId || ""}`}
       loading="lazy"
       onError={() => setImageFailed(true)}
     />
   );
-}
-
-// Success and error notifications.
-function useToast() {
-  const [toast, setToast] = useState(null);
-  const timer = useRef(null);
-
-  const showToast = (message, type = "success") => {
-    clearTimeout(timer.current);
-
-    setToast({
-      message,
-      type,
-      id: Date.now(),
-    });
-
-    timer.current = setTimeout(() => {
-      setToast(null);
-    }, 2800);
-  };
-
-  useEffect(() => {
-    return () => clearTimeout(timer.current);
-  }, []);
-
-  return { toast, showToast };
 }
 
 export default function AddOrder() {
@@ -126,51 +97,94 @@ export default function AddOrder() {
   const logic = useOrdersLogic();
   const navigate = useNavigate();
 
-  const priceTypes = [
-  t("addOrder", "retail"),
-  t("addOrder", "wholesale"),
-  t("addOrder", "offer"),
-];
-
   const {
     products = [],
     productsLoading,
     productsError,
     governorates = [],
     addingOrder,
+
     form,
     updateFormField,
     formError,
-    filteredProducts = [],
+
+    filteredProducts,
+    selectedProduct,
+    selectedVariant,
+
     estimatedSubtotal,
     validShippingCost,
     estimatedTotal,
+
     handleAddItem,
     changeItemQuantity,
     removeItem,
     setItemRealImage,
     submitNewOrder,
+
     formatMoney,
     getProductPrice,
     getStockForProduct,
+
     setUnitPrice,
+
     selectValid,
     textValid,
     phoneValid,
     handleShowPassword,
     showPassword,
     handleChange,
+
+    feedBack,
   } = logic;
 
   const [showProductResults, setShowProductResults] = useState(false);
   const [rawMessage, setRawMessage] = useState("");
   const [autofill, setAutofill] = useState({});
   const [parseInfo, setParseInfo] = useState(null);
-  const [pendingScan, setPendingScan] = useState(null);
 
   const pasteRef = useRef(null);
 
-  const { toast, showToast } = useToast();
+  const { toast, showToast, hideToast } = useToast();
+
+  // Unified toast notification
+  const notifyToast = (message, status = "success") => {
+    showToast(message, status, {
+      title: t("toast", status),
+    });
+  };
+
+  // Show feedback returned from OrdersLogic
+  useEffect(() => {
+    if (!feedBack?.message) return;
+
+    showToast(feedBack.message, feedBack.status, {
+      title: t("toast", feedBack.status),
+    });
+  }, [feedBack, showToast, t]);
+
+  const priceTypes = [
+    t("addOrder", "retail"),
+    t("addOrder", "wholesale"),
+    t("addOrder", "offer"),
+  ];
+
+  const paymentMethods = [
+    { value: "cash", label: t("addOrder", "cash") },
+    { value: "cod", label: t("addOrder", "cod") },
+    { value: "credit", label: t("addOrder", "credit") },
+    {
+      value: "bank_transfer",
+      label: t("addOrder", "bankTransfer"),
+    },
+    {
+      value: "vodafone_cash",
+      label: t("addOrder", "vodafoneCash"),
+    },
+    { value: "wallet", label: t("addOrder", "wallet") },
+    { value: "card", label: t("addOrder", "card") },
+    { value: "other", label: t("addOrder", "other") },
+  ];
 
   const getFee = (governorate) =>
     logic.getShippingFee?.(governorate) ??
@@ -178,7 +192,7 @@ export default function AddOrder() {
 
   const clearMark = (field) =>
     setAutofill((prev) =>
-      prev[field] ? { ...prev, [field]: undefined } : prev
+      prev[field] ? { ...prev, [field]: undefined } : prev,
     );
 
   const applyGovernorate = (governorate) => {
@@ -191,7 +205,7 @@ export default function AddOrder() {
     }
   };
 
-  // Extract customer information from pasted message.
+  // Customer message extraction
   const runExtraction = (text) => {
     const raw = String(text ?? rawMessage).trim();
 
@@ -214,22 +228,25 @@ export default function AddOrder() {
     fill(
       "customerName",
       r.name,
-      t("addOrder", "customerName")
+      t("addOrder", "customerName"),
     );
 
     fill(
       "customerPhone",
       r.phones[0],
-      t("addOrder", "customerPhone")
+      t("addOrder", "customerPhone"),
     );
 
     fill(
       "shippingAddress",
       r.address,
-      t("addOrder", "shippingAddress")
+      t("addOrder", "shippingAddress"),
     );
 
-    const option = findGovernorateOption(r.govIndex, governorates);
+    const option = findGovernorateOption(
+      r.govIndex,
+      governorates,
+    );
 
     if (option) {
       applyGovernorate(option);
@@ -247,7 +264,7 @@ export default function AddOrder() {
 
     if (r.phones[1]) {
       noteParts.push(
-        `${t("addOrder", "secondPhone")}: ${r.phones[1]}`
+        `${t("addOrder", "secondPhone")}: ${r.phones[1]}`,
       );
     }
 
@@ -272,12 +289,12 @@ export default function AddOrder() {
     });
 
     if (missing.length || multipleNames) {
-      showToast(
+      notifyToast(
         t("addOrder", "extractionWarning"),
-        "warning"
+        "warning",
       );
     } else {
-      showToast(t("addOrder", "extractionSuccess"));
+      notifyToast(t("addOrder", "extractionSuccess"));
     }
   };
 
@@ -290,55 +307,69 @@ export default function AddOrder() {
     } catch {
       pasteRef.current?.focus();
 
-      showToast(
+      notifyToast(
         t("addOrder", "pasteManually"),
-        "warning"
+        "warning",
       );
     }
   };
 
-  useEffect(() => {
-    if (!pendingScan) return;
+  // Select product and reset its previous variant
+  const selectProduct = (product) => {
+    updateFormField("productId", String(product._id));
+    updateFormField("productSearch", product.name || "");
 
-    if (
-      form.productId === pendingScan &&
-      String(form.quantity) === "1"
-    ) {
-      handleAddItem?.({ preventDefault() { } });
-      updateFormField("productSearch", "");
-    }
+    updateFormField("variantId", "");
+    updateFormField("color", "");
+    updateFormField("size", "");
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingScan, form.productId, form.quantity]);
+    setShowProductResults(false);
+  };
 
+  // All available colors, regardless of stock
+  const availableColors = [
+    ...new Set(
+      (selectedProduct?.variants || [])
+        .map((variant) => variant.color)
+        .filter(Boolean),
+    ),
+  ].map((color) => ({
+    key: color,
+    label: color,
+  }));
+
+  // All variants matching selected color
+  const availableVariants = (selectedProduct?.variants || [])
+    .filter((variant) => variant.color === form.color)
+    .map((variant) => ({
+      key: variant._id,
+      label: `${variant.size} (${t("addOrder", "stock")}: ${getStockForProduct(variant)})`,
+    }));
+
+  // Select color
+  const handleColorChange = (color) => {
+    updateFormField("color", color);
+    updateFormField("size", "");
+    updateFormField("variantId", "");
+  };
+
+  // Select size / variant
+  const handleSizeChange = (variantId) => {
+    const variant = selectedProduct?.variants?.find(
+      (item) => String(item._id) === String(variantId),
+    );
+
+    if (!variant) return;
+
+    updateFormField("variantId", variant._id);
+    updateFormField("size", variant.size);
+  };
+
+  // Reset form after creating order
   const resetPage = () => {
-    if (typeof logic.resetForm === "function") {
-      logic.resetForm();
-    } else {
-      [
-        "customerName",
-        "customerPhone",
-        "governorate",
-        "shippingAddress",
-        "shippingCost",
-        "customerNote",
-        "productSearch",
-        "productId",
-      ].forEach((field) => {
-        updateFormField(field, "");
-      });
-
-      updateFormField("quantity", "1");
-
-      form.items.forEach((item) => {
-        removeItem(item.itemId);
-      });
-    }
-
     setRawMessage("");
     setAutofill({});
     setParseInfo(null);
-    setPendingScan(null);
     setShowProductResults(false);
 
     window.scrollTo({
@@ -353,42 +384,42 @@ export default function AddOrder() {
     event.preventDefault();
 
     const fail = (id, message) => {
-      showToast(message, "error");
+      notifyToast(message, "error");
       document.getElementById(id)?.focus();
     };
 
     if (!form.customerName?.trim()) {
       return fail(
         "ao-name",
-        t("addOrder", "enterCustomerName")
+        t("addOrder", "enterCustomerName"),
       );
     }
 
     if (!isValidPhone(form.customerPhone)) {
       return fail(
         "ao-phone",
-        t("addOrder", "invalidPhone")
+        t("addOrder", "invalidPhone"),
       );
     }
 
     if (!form.items?.length) {
       return fail(
         "add-order-product-search",
-        t("addOrder", "addAtLeastOneProduct")
+        t("addOrder", "addAtLeastOneProduct"),
       );
     }
 
     if (!form.governorate) {
       return fail(
         "ao-governorate",
-        t("addOrder", "selectGovernorate")
+        t("addOrder", "selectGovernorate"),
       );
     }
 
     if (!form.shippingAddress?.trim()) {
       return fail(
         "ao-address",
-        t("addOrder", "enterShippingAddress")
+        t("addOrder", "enterShippingAddress"),
       );
     }
 
@@ -399,21 +430,23 @@ export default function AddOrder() {
     ) {
       return fail(
         "ao-shipping",
-        t("addOrder", "invalidShippingCost")
+        t("addOrder", "invalidShippingCost"),
       );
     }
 
     const invalidItem = form.items.some(
       (item) =>
+        !item.productId ||
+        !item.variantId ||
         !Number.isInteger(Number(item.quantity)) ||
         Number(item.quantity) < 1 ||
-        Number(item.quantity) > Number(item.availableStock)
+        Number(item.quantity) > Number(item.availableStock),
     );
 
     if (invalidItem) {
-      showToast(
+      notifyToast(
         t("addOrder", "checkQuantities"),
-        "error"
+        "error",
       );
 
       return;
@@ -423,8 +456,7 @@ export default function AddOrder() {
 
     if (ok === false) return;
 
-    showToast(t("addOrder", "orderAdded"));
-
+    // Success toast is handled by feedBack from OrdersLogic.
     resetPage();
   };
 
@@ -575,13 +607,13 @@ export default function AddOrder() {
                       id: "ao-name",
                       placeholder: t(
                         "addOrder",
-                        "customerNamePlaceholder"
+                        "customerNamePlaceholder",
                       ),
                       onChange: (e) =>
                         updateFormField(
                           "customerName",
                           e.target.value,
-                          "text"
+                          "text",
                         ),
                     }}
                     valid={textValid}
@@ -604,7 +636,7 @@ export default function AddOrder() {
                         updateFormField(
                           "customerPhone",
                           normalizePhone(e.target.value),
-                          "tel"
+                          "tel",
                         ),
                     }}
                     handleShowPassword={handleShowPassword}
@@ -639,7 +671,7 @@ export default function AddOrder() {
                 <p>{t("addOrder", "noProductsAvailable")}</p>
               )}
 
-              {/* Products Search */}
+              {/* Product Search */}
               <FieldInputGroup
                 label={{
                   name: t("addOrder", "searchProducts"),
@@ -650,7 +682,7 @@ export default function AddOrder() {
                   value: form.productSearch,
                   placeholder: t(
                     "addOrder",
-                    "searchProductsPlaceholder"
+                    "searchProductsPlaceholder",
                   ),
                   disabled: addingOrder,
                   onFocus: () => setShowProductResults(true),
@@ -658,91 +690,63 @@ export default function AddOrder() {
                     updateFormField(
                       "productSearch",
                       e.target.value,
-                      "search"
+                      "search",
                     );
+
+                    updateFormField("productId", "");
+                    updateFormField("variantId", "");
+                    updateFormField("color", "");
+                    updateFormField("size", "");
 
                     setShowProductResults(true);
                   },
-                  onBlur: () => { },
                 }}
                 handleChange={handleChange}
                 classess={styles.search}
               />
 
-              {/* Quantity */}
-              <FieldInputGroup
-                label={{
-                  name: t("addOrder", "quantity"),
-                }}
-                inputOptions={{
-                  type: "number",
-                  value: form.quantity,
-                  required: true,
-                  disabled: addingOrder,
-                  min: 1,
-                  step: 1,
-                  onChange: (e) => {
-                    updateFormField(
-                      "quantity",
-                      e.target.value,
-                      "number"
-                    );
-                  },
-                }}
-                classess={styles.quantity}
-              />
-
+              {/* Product Results */}
               {showProductResults && (
                 <div className={styles["orders-product-results"]}>
                   {filteredProducts().length > 0 ? (
                     filteredProducts().map((product) => {
-                      const stock = getStockForProduct(product);
+                      const variants = product.variants || [];
+
+                      const totalStock = variants.reduce(
+                        (total, variant) =>
+                          total + getStockForProduct(variant),
+                        0,
+                      );
 
                       return (
                         <button
                           type="button"
-                          key={product.itemId}
-                          className={
-                            styles["orders-product-result"]
+                          key={product._id}
+                          className={styles["orders-product-result"]}
+                          disabled={
+                            addingOrder ||
+                            !Array.isArray(product.variants) ||
+                            product.variants.length === 0
                           }
-                          disabled={addingOrder || stock < 1}
-                          onClick={() => {
-                            updateFormField(
-                              "productId",
-                              String(product.itemId)
-                            );
-
-                            updateFormField(
-                              "productSearch",
-                              product.name ||
-                              `Item ${product.itemId}`
-                            );
-
-                            setShowProductResults(false);
-                          }}
+                          onClick={() => selectProduct(product)}
                         >
                           <span className={styles["ao-product-info"]}>
                             <ProductImage
                               imagePath={product.imagePath}
                               name={product.name}
-                              itemId={product.itemId}
+                              itemId={product._id}
                               noImageText={t(
                                 "addOrder",
-                                "noImage"
+                                "noImage",
                               )}
                             />
 
-                            <span
-                              className={styles["ao-product-text"]}
-                            >
-                              <strong>
-                                {product.name ||
-                                  `Item ${product.itemId}`}
-                              </strong>
+                            <span className={styles["ao-product-text"]}>
+                              <strong>{product.name}</strong>
 
                               <small>
                                 {formatMoney(
-                                  getProductPrice(product, "retail")
+                                  getProductPrice(product, "retail"),
                                 )}
                               </small>
                             </span>
@@ -751,8 +755,8 @@ export default function AddOrder() {
                           <small
                             className={styles["ao-product-stock"]}
                           >
-                            {stock > 0
-                              ? `${t("addOrder", "stock")}: ${stock}`
+                            {totalStock > 0
+                              ? `${t("addOrder", "stock")}: ${totalStock}`
                               : t("addOrder", "outOfStock")}
                           </small>
                         </button>
@@ -769,23 +773,92 @@ export default function AddOrder() {
                   )}
                 </div>
               )}
-            </Row>
 
-            <Row classess={styles.addproduct}>
-              <Button
-                type="button"
-                classess={styles.ordersDetailsButton}
-                onClick={handleAddItem}
-                disabled={
-                  addingOrder ||
-                  !form.productId ||
-                  !Number.isInteger(Number(form.quantity)) ||
-                  Number(form.quantity) < 1
-                }
-              >
-                <HiOutlinePlus aria-hidden="true" />
-                {t("addOrder", "addProduct")}
-              </Button>
+              {/* Selected Product Variants */}
+              {selectedProduct && (
+                <div className={styles.ordersFormGrid}>
+                  <FieldSelectGroup
+                    label={{
+                      name: t("addOrder", "color"),
+                    }}
+                    selectOptions={{
+                      value: form.color || "",
+                      onChange: (e) =>
+                        handleColorChange(e.target.value),
+                      selectList: availableColors,
+                      startValue: t(
+                        "addOrder",
+                        "selectColor",
+                      ),
+                      fieldType: "select",
+                    }}
+                  />
+
+                  <FieldSelectGroup
+                    label={{
+                      name: t("addOrder", "size"),
+                    }}
+                    selectOptions={{
+                      value: form.variantId || "",
+                      onChange: (e) =>
+                        handleSizeChange(e.target.value),
+                      selectList: availableVariants,
+                      startValue: t(
+                        "addOrder",
+                        "selectSize",
+                      ),
+                      fieldType: "select",
+                    }}
+                  />
+
+                  {selectedVariant && (
+                    <p>
+                      {t("addOrder", "availableStock")}:{" "}
+                      {getStockForProduct(selectedVariant)}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Quantity */}
+              <FieldInputGroup
+                label={{
+                  name: t("addOrder", "quantity"),
+                }}
+                inputOptions={{
+                  type: "number",
+                  value: form.quantity,
+                  required: true,
+                  disabled: addingOrder,
+                  min: 1,
+                  step: 1,
+                  onChange: (e) =>
+                    updateFormField(
+                      "quantity",
+                      e.target.value,
+                      "number",
+                    ),
+                }}
+                classess={styles.quantity}
+              />
+
+              <Row classess={styles.addproduct}>
+                <Button
+                  type="button"
+                  classess={styles.ordersDetailsButton}
+                  onClick={handleAddItem}
+                  disabled={
+                    addingOrder ||
+                    !form.productId ||
+                    !form.variantId ||
+                    !Number.isInteger(Number(form.quantity)) ||
+                    Number(form.quantity) < 1
+                  }
+                >
+                  <HiOutlinePlus aria-hidden="true" />
+                  {t("addOrder", "addProduct")}
+                </Button>
+              </Row>
             </Row>
 
             {/* Selected Products */}
@@ -804,16 +877,16 @@ export default function AddOrder() {
                     return (
                       <div
                         className={styles["orders-detail-item"]}
-                        key={item.itemId}
+                        key={item.variantId}
                       >
                         <div className={styles["selected-product"]}>
                           <ProductImage
                             imagePath={item.imagePath}
                             name={item.name}
-                            itemId={item.itemId}
+                            itemId={item.variantId}
                             noImageText={t(
                               "addOrder",
-                              "noImage"
+                              "noImage",
                             )}
                           />
 
@@ -827,6 +900,16 @@ export default function AddOrder() {
                             </strong>
 
                             <span>
+                              {t("addOrder", "color")}:{" "}
+                              {item.color}
+                            </span>
+
+                            <span>
+                              {t("addOrder", "size")}:{" "}
+                              {item.size}
+                            </span>
+
+                            <span>
                               {t("addOrder", "unitPrice")}:{" "}
                               {formatMoney(item.unitPrice)}
                             </span>
@@ -836,13 +919,13 @@ export default function AddOrder() {
                                 type="button"
                                 aria-label={t(
                                   "addOrder",
-                                  "decreaseQuantity"
+                                  "decreaseQuantity",
                                 )}
                                 disabled={addingOrder || qty <= 1}
                                 onClick={() =>
                                   changeItemQuantity(
-                                    item.itemId,
-                                    String(qty - 1)
+                                    item.variantId,
+                                    String(qty - 1),
                                   )
                                 }
                               >
@@ -854,18 +937,18 @@ export default function AddOrder() {
                                 inputMode="numeric"
                                 aria-label={t(
                                   "addOrder",
-                                  "quantity"
+                                  "quantity",
                                 )}
                                 min="1"
-                                max={item.availableStock}
+                                max={max}
                                 step="1"
                                 value={item.quantity}
                                 required
                                 disabled={addingOrder}
                                 onChange={(event) =>
                                   changeItemQuantity(
-                                    item.itemId,
-                                    event.target.value
+                                    item.variantId,
+                                    event.target.value,
                                   )
                                 }
                               />
@@ -874,15 +957,15 @@ export default function AddOrder() {
                                 type="button"
                                 aria-label={t(
                                   "addOrder",
-                                  "increaseQuantity"
+                                  "increaseQuantity",
                                 )}
                                 disabled={
                                   addingOrder || qty >= max
                                 }
                                 onClick={() =>
                                   changeItemQuantity(
-                                    item.itemId,
-                                    String(qty + 1)
+                                    item.variantId,
+                                    String(qty + 1),
                                   )
                                 }
                               >
@@ -896,7 +979,7 @@ export default function AddOrder() {
                               >
                                 {t(
                                   "addOrder",
-                                  "maximumStockReached"
+                                  "maximumStockReached",
                                 )}{" "}
                                 ({max}).
                               </small>
@@ -904,12 +987,15 @@ export default function AddOrder() {
                           </div>
                         </div>
 
-                        {/* Actual product photo */}
+                        {/* Actual Product Photo */}
                         <RealImagePicker
                           file={item.realImageFile || null}
-                          onChange={(file) => {
-                            setItemRealImage(item.itemId, file);
-                          }}
+                          onChange={(file) =>
+                            setItemRealImage(
+                              item.variantId,
+                              file,
+                            )
+                          }
                           disabled={addingOrder}
                         />
 
@@ -920,7 +1006,7 @@ export default function AddOrder() {
                         >
                           <strong>
                             {formatMoney(
-                              Number(item.unitPrice) * qty
+                              Number(item.unitPrice) * qty,
                             )}
                           </strong>
 
@@ -931,7 +1017,7 @@ export default function AddOrder() {
                             }
                             disabled={addingOrder}
                             onClick={() =>
-                              removeItem(item.itemId)
+                              removeItem(item.variantId)
                             }
                           >
                             {t("addOrder", "remove")}
@@ -970,7 +1056,7 @@ export default function AddOrder() {
                   selectList: governorates,
                   startValue: t(
                     "addOrder",
-                    "selectGovernorate"
+                    "selectGovernorate",
                   ),
                   fieldType: "select",
                   valid: selectValid,
@@ -988,13 +1074,13 @@ export default function AddOrder() {
                   onChange: (e) =>
                     updateFormField(
                       "shippingAddress",
-                      e.target.value
+                      e.target.value,
                     ),
                   required: true,
                   disabled: addingOrder,
                   placeholder: t(
                     "addOrder",
-                    "shippingAddressPlaceholder"
+                    "shippingAddressPlaceholder",
                   ),
                   id: "ao-address",
                 }}
@@ -1012,13 +1098,12 @@ export default function AddOrder() {
                   value: form.shippingCost,
                   required: true,
                   disabled: addingOrder,
-                  onChange: (e) => {
+                  onChange: (e) =>
                     updateFormField(
                       "shippingCost",
                       e.target.value,
-                      "number"
-                    );
-                  },
+                      "number",
+                    ),
                 }}
               />
             </Row>
@@ -1033,14 +1118,51 @@ export default function AddOrder() {
                   onChange: (e) =>
                     updateFormField(
                       "customerNote",
-                      e.target.value
+                      e.target.value,
                     ),
                   disabled: addingOrder,
                   placeholder: t(
                     "addOrder",
-                    "customerNotesPlaceholder"
+                    "customerNotesPlaceholder",
                   ),
                   id: "note",
+                }}
+              />
+            </Row>
+          </Container>
+
+          {/* Payment Method */}
+          <Container classess={styles.container}>
+            <Row classess={styles.containerHeader}>
+              <h3 className={styles["orders-detail-title"]}>
+                {t("addOrder", "paymentDetails")}
+              </h3>
+            </Row>
+
+            <Row>
+              <FieldSelectGroup
+                label={{
+                  name: t("addOrder", "paymentMethod"),
+                }}
+                selectOptions={{
+                  value: form.paymentMethod || "cash",
+                  onChange: (e) =>
+                    updateFormField(
+                      "paymentMethod",
+                      e.target.value,
+                      "select",
+                    ),
+                  selectList: paymentMethods.map(
+                    (method) => ({
+                      value: method.value,
+                      label: method.label,
+                    }),
+                  ),
+                  startValue: t(
+                    "addOrder",
+                    "selectPaymentMethod",
+                  ),
+                  fieldType: "select",
                 }}
               />
             </Row>
@@ -1058,21 +1180,27 @@ export default function AddOrder() {
               <span>
                 {t("addOrder", "productsSubtotal")}
               </span>
-              <strong>{formatMoney(estimatedSubtotal)}</strong>
+              <strong>
+                {formatMoney(estimatedSubtotal)}
+              </strong>
             </div>
 
             <div className={styles["orders-detail-total"]}>
               <span>{t("addOrder", "shipping")}</span>
-              <strong>{formatMoney(validShippingCost)}</strong>
+              <strong>
+                {formatMoney(validShippingCost)}
+              </strong>
             </div>
 
             <div className={styles["orders-detail-total"]}>
               <span>{t("addOrder", "grandTotal")}</span>
-              <strong>{formatMoney(estimatedTotal)}</strong>
+              <strong>
+                {formatMoney(estimatedTotal)}
+              </strong>
             </div>
           </Container>
 
-          {/* Compare extracted total */}
+          {/* Compare Extracted Total */}
           {totalDiff !== null &&
             (totalDiff === 0 ? (
               <p
@@ -1150,17 +1278,15 @@ export default function AddOrder() {
       </Form>
 
       {toast && (
-        <div
+        <Toast
           key={toast.id}
-          className={`${styles["ao-toast"]} ${toast.type === "success"
-            ? styles["ao-toast-success"]
-            : styles["ao-toast-error"]
-            }`}
-          role="status"
-          aria-live="polite"
-        >
-          {toast.message}
-        </div>
+          {...toast}
+          message={toast.message}
+          status={toast.status}
+          title={toast.title}
+          onClose={hideToast}
+          closeLabel={t("toast", "close")}
+        />
       )}
     </section>
   );

@@ -6,7 +6,7 @@ const {
   getOneProduct,
   updateProduct,
   deleteProduct,
-} = require("../Controllers/Products");
+} = require("../Controllers/ProductsController");
 
 const router = express.Router();
 

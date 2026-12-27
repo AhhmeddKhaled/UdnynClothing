@@ -1,4 +1,4 @@
-import { useState , useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./OrderDetailsModal.css";
 import OrderItemImage from "./OrderItemImage.jsx";
 import OrderStatus from "../OrderStatus/OrderStatus.jsx";
@@ -66,21 +66,22 @@ export default function OrderDetailsModal({ order, logic }) {
             </h2>
 
             <div className="orders-modal-header-status">
-              
-              <OrderStatus 
-              status={orderStatus} 
-              change
-              onClose={onCloseChangeOrder}
+
+              <OrderStatus
+                status={orderStatus}
+                change
+                onClose={onCloseChangeOrder}
               />
 
               {changeOrderStatus &&
-              <ChangeOrderStatus
-                status={orderStatus}
-                id={order._id}
-                onStatusUpdated={setOrderStatus}
-                onClose={onCloseChangeOrder}
-              />}
-              
+                <ChangeOrderStatus
+                  status={orderStatus}
+                  id={order._id}
+                  onStatusUpdated={setOrderStatus}
+                  onClose={onCloseChangeOrder}
+                  setFeedBack={logic.setFeedBack}
+                />}
+
             </div>
 
             <div className="orders-modal-header-date">
@@ -136,7 +137,7 @@ export default function OrderDetailsModal({ order, logic }) {
 
                   <span className="orders-detail-item-info-unitPrice">
                     <TbBrandCashapp size={16} />{" "}
-                    {formatMoney(getProductPrice(item,"retail"))}
+                    {formatMoney(getProductPrice(item, "retail"))}
                   </span>
                 </div>
 

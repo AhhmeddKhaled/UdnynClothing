@@ -24,7 +24,7 @@ import { PiStorefrontThin } from "react-icons/pi";
 import { GrCatalog } from "react-icons/gr";
 import { HiOutlineUsers } from "react-icons/hi2";
 import { MdDarkMode } from "react-icons/md";
-import { CiLight, CiSettings , CiShoppingCart} from "react-icons/ci";
+import { CiLight, CiSettings, CiShoppingCart } from "react-icons/ci";
 import { RiLogoutBoxRLine } from "react-icons/ri";
 import { IoListCircleOutline } from "react-icons/io5";
 
@@ -42,8 +42,18 @@ const NAV_ITEMS = [
     icon: <PiStorefrontThin size={20} />,
   },
   {
+    path: "/sales",
+    labelKey: "sales",
+    icon: <CiShoppingCart size={20} />,
+  },
+  {
     path: "/purchases",
-    labelKey: "purchases",
+    labelKey: "Purchases",
+    icon: <CiShoppingCart size={20} />,
+  },
+  {
+    path: "/suppliers",
+    labelKey: "suppliers",
     icon: <CiShoppingCart size={20} />,
   },
   {
@@ -223,8 +233,9 @@ export default function Sidebar({ user, onLogout }) {
             <NavLink
               key={item.path}
               to={item.path}
-              className={styles.sbItem}
-              // onClick={handleRestrictedNavigation}
+              className={({ isActive }) =>
+                `${styles.sbItem} ${isActive ? styles.active : ""}`
+              }
               aria-disabled={!isAdmin}
               tabIndex={isAdmin ? 0 : -1}
             >

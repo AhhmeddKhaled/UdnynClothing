@@ -81,10 +81,10 @@
 
   .item {
     display: grid;
-    grid-template-columns: minmax(120px, 2fr) repeat(3, minmax(55px, 1fr)) minmax(75px, 1fr) 40px;
+    grid-template-columns: minmax(120px, 2fr) repeat(3, minmax(55px, 1fr)) minmax(75px, 1fr) 40px 40px;
     align-items: center;
     gap: var(--space-3);
-
+    
     padding: var(--space-3);
     border: 1px solid var(--purchase-border);
     border-radius: var(--radius-md);
@@ -114,12 +114,25 @@
       height: 36px;
       border: 0;
       border-radius: var(--radius-md);
-      background: var(--status-error-bg);
-      color: var(--status-error-text);
       cursor: pointer;
       transition: var(--dur-fast) var(--ease-out);
+      
+     
+    }
+    
+    button.edit {
+      background: var(--status-warning-bg);
+      color: var(--status-warning-text);
+       &:hover {
+        background: var(--status-warning);
+        color: var(--status-warning-on);
+      }
+    }
 
-      &:hover {
+     button.delete {
+      background: var(--status-error-bg);
+      color: var(--status-error-text);
+       &:hover {
         background: var(--status-error);
         color: var(--status-error-on);
       }

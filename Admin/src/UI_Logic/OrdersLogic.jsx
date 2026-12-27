@@ -1,10 +1,10 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { authFetch } from "../services/UsersServices.js";
+
+import { authFetch, getRole, getUser } from "../services/UsersServices.js";
 import { Audio } from "../services/audio.js";
-import { getRole, getUser } from "../services/UsersServices.js";
 
 import { useFetchData } from "../Hooks/useFetchData.jsx";
-
 import useDeleteItem from "../Hooks/useDeleteItem.jsx";
 import useFormLogic from "./FormLogic.jsx";
 
@@ -17,39 +17,53 @@ import {
   getItemName,
   getProductPrice,
   getStockForProduct,
+  getProductVariant,
   formatMoney,
   formatDate,
   getOrderSubtotal,
   getItemLineTotal,
   getOrderTotal,
   readResponse,
-  STATUSES,
   GOVERNORATES,
   EMPTY_FORM,
 } from "../services/OrdersServices.js";
-import { useLanguage } from "../context/LanguageContext.jsx";
 
+import { useLanguage } from "../context/LanguageContext.jsx";
+import { getFeedback } from "../utils/feedbackUtils.js";
 
 export function useOrdersLogic() {
-  
-  const { t  } = useLanguage();
+  const { t } = useLanguage();
 
-const STATUSES = [
-  { key: "all", label: t("orders", "all") },
-  { key: "pending", label: t("orders", "pending") },
-  { key: "confirmed", label: t("orders", "confirmed") },
-  { key: "preparing", label: t("orders", "preparing") },
-  { key: "shipping", label: t("orders", "shipping") },
-  { key: "delivered", label: t("orders", "delivered") },
-  { key: "cancelled", label: t("orders", "cancelled") },
-  { key: "returned", label: t("orders", "returned") },
-];
+  const [feedBack, setFeedBack] = useState({
+    message: "",
+    status: "",
+  });
 
-  const userRole = getRole()
+  const statusOptions = [
+    { key: "all", label: t("orders", "all") },
+    { key: "pending", label: t("orders", "pending") },
+    { key: "confirmed", label: t("orders", "confirmed") },
+    { key: "preparing", label: t("orders", "preparing") },
+    { key: "shipping", label: t("orders", "shipping") },
+    { key: "delivered", label: t("orders", "delivered") },
+    { key: "cancelled", label: t("orders", "cancelled") },
+    { key: "returned", label: t("orders", "returned") },
+  ];
+
+  const ORDER_STATUS_KEYS = [
+    "pending",
+    "confirmed",
+    "preparing",
+    "shipping",
+    "delivered",
+    "cancelled",
+    "returned",
+  ];
+
+  const userRole = getRole();
   const userId = getUser() ? getUser().id : null;
 
-  const { deleteItem, isDeleting, error: deleteError } = useDeleteItem();
-
+  // Orders
   const {
     data,
     setData: setOrders,
@@ -57,7 +71,34 @@ const STATUSES = [
     setLoading,
     error,
     setError,
-  } = useFetchData("/api/orders", { initialData: [], enabled: true });
+    load,
+  } = useFetchData("/api/orders", {
+    initialData: [],
+    enabled: true,
+  });
+
+  // Delete order
+  const {
+    deleteItem,
+    isDeleting,
+    error: deleteError,
+  } = useDeleteItem(
+    "/api/orders/",
+    setOrders,
+    setFeedBack,
+    t,
+    "orders",
+  );
+
+  // Products
+  const {
+    data: productsArray,
+    loading: productsLoading,
+    error: productsError,
+  } = useFetchData("/api/products", {
+    initialData: [],
+    enabled: true,
+  });
 
   const {
     handleChange,
@@ -68,79 +109,114 @@ const STATUSES = [
     showPassword,
   } = useFormLogic();
 
-  const orders = Array.isArray(data.orders) ? data.orders : [];
+  const orders = Array.isArray(data?.orders) ? data.orders : [];
 
-  const [products, setProducts] = useState([]);
-  const [productsLoading, setProductsLoading] = useState(true);
+  const products = Array.isArray(productsArray?.products)
+    ? productsArray.products
+    : Array.isArray(productsArray)
+      ? productsArray
+      : [];
+
   const [addingOrder, setAddingOrder] = useState(false);
   const [unit, setUnitPrice] = useState("retail");
-  const [productsError, setProductsError] = useState("");
+
   const [successMessage, setSuccessMessage] = useState("");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [changeOrderStatus, setChangeOderStatus] = useState(false);
   const [showAddOrder, setShowAddOrder] = useState(false);
+
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [formError, setFormError] = useState("");
-  const [feedBack, setFeedBack] = useState({message: "", status: ""})
+
+  // Clear old success message
+  useEffect(() => {
+    if (!successMessage) return;
+
+    const timeoutId = window.setTimeout(() => {
+      setSuccessMessage("");
+    }, 10000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [successMessage]);
 
   const getStatusLabel = (status) => {
-  const statusMap = {
-    pending: "pending",
-    confirmed: "confirmed",
-    preparing: "preparing",
-    shipping: "shipping",
-    delivered: "delivered",
-    cancelled: "cancelled",
-    returned: "returned",
+    const statusMap = {
+      pending: "pending",
+      confirmed: "confirmed",
+      preparing: "preparing",
+      shipping: "shipping",
+      delivered: "delivered",
+      cancelled: "cancelled",
+      returned: "returned",
 
-    "قيد الانتظار": "pending",
-    "مؤكد": "confirmed",
-    "جاري التجهيز": "preparing",
-    "قيد الشحن": "shipping",
-    "تم التسليم": "delivered",
-    "ملغي": "cancelled",
-    "مرتجع": "returned",
-  };
-
-  const key = statusMap[status?.trim()?.toLowerCase()];
-
-  return key ? t("orders", key) : status;
-};
-
-  const filteredOrdersByModerator = () => {
-    if (userRole === 'admin') {
-      return orders
-    } else {
-      return orders.filter((order) => order.createdBy === userId)
-    }
-  }
-
-  const updateFormField = useCallback((field, value, type = "") => {
-    const fieldTypes = {
-      customerName: "text",
-      customerPhone: "tel",
-      shippingCost: "number",
-      quantity: "number",
-      governorate: "select",
+      "قيد الانتظار": "pending",
+      "مؤكد": "confirmed",
+      "جاري التجهيز": "preparing",
+      "قيد الشحن": "shipping",
+      "تم التسليم": "delivered",
+      "ملغي": "cancelled",
+      "مرتجع": "returned",
     };
 
-    const validationType = type || fieldTypes[field];
+    const key = statusMap[status?.trim()?.toLowerCase()];
 
-    setForm((current) => ({ ...current, [field]: value }));
-    setFormError("");
+    return key ? t("orders", key) : status;
+  };
 
-    if (validationType) {
-      handleChange(value, validationType);
+  const filteredOrdersByModerator = () => {
+    if (userRole === "admin") {
+      return orders;
     }
-  }, [handleChange]);
 
-  const setItemRealImage = useCallback((itemId, file) => {
+    return orders.filter((order) => {
+      const createdBy =
+        typeof order.createdBy === "object"
+          ? order.createdBy?._id
+          : order.createdBy;
+
+      return String(createdBy) === String(userId);
+    });
+  };
+
+  const updateFormField = useCallback(
+    (field, value, type = "") => {
+      const fieldTypes = {
+        customerName: "text",
+        customerPhone: "tel",
+        shippingCost: "number",
+        quantity: "number",
+        governorate: "select",
+        paymentMethod: "select",
+        productId: "select",
+        variantId: "select",
+      };
+
+      const validationType = type || fieldTypes[field];
+
+      setForm((current) => ({
+        ...current,
+        [field]: value,
+      }));
+
+      setFormError("");
+
+      if (validationType) {
+        handleChange(value, validationType);
+      }
+    },
+    [handleChange],
+  );
+
+  // Attach actual image using variantId
+  const setItemRealImage = useCallback((variantId, file) => {
     setForm((current) => ({
       ...current,
       items: current.items.map((item) =>
-        String(item.itemId) === String(itemId)
+        String(item.variantId) === String(variantId)
           ? { ...item, realImageFile: file || null }
           : item,
       ),
@@ -149,55 +225,17 @@ const STATUSES = [
     setFormError("");
   }, []);
 
-  setTimeout(() => {
-    setSuccessMessage("");
-  }, 10000);
-
+  // Refresh orders
   const refreshOrders = useCallback(async () => {
-    setOrders(orders);
-    return orders;
-  }, []);
-
-  const refreshProducts = useCallback(async () => {
-    setProductsLoading(true);
-    setProductsError("");
-
-    try {
-      const response = await authFetch("/api/availableStock");
-      const data = await readResponse(response);
-
-      setProducts(Array.isArray(data.products) ? data.products : []);
-    } catch (err) {
-      setProducts([]);
-      setProductsError(err.message || "Unable to load products.");
-    } finally {
-      setProductsLoading(false);
-    }
-  }, []);
+    return await load();
+  }, [load]);
 
   const refreshAll = useCallback(async () => {
-    setLoading(true);
     setError("");
+    return await load();
+  }, [load, setError]);
 
-    try {
-      await refreshOrders();
-    } catch (err) {
-      setError(err.message || "Unable to load orders.");
-    } finally {
-      setLoading(false);
-    }
-
-    await refreshProducts();
-  }, [refreshOrders, refreshProducts]);
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      refreshAll();
-    }, 0);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [refreshAll]);
-
+  // Create order
   const addOrder = useCallback(
     async ({
       customerName,
@@ -207,6 +245,7 @@ const STATUSES = [
       governorate,
       customerNote = "",
       shippingCost = 0,
+      paymentMethod = "cash",
     }) => {
       setAddingOrder(true);
       setError("");
@@ -221,7 +260,10 @@ const STATUSES = [
           throw new Error("Customer phone is required.");
         }
 
-        if (typeof shippingAddress !== "string" || !shippingAddress.trim()) {
+        if (
+          typeof shippingAddress !== "string" ||
+          !shippingAddress.trim()
+        ) {
           throw new Error("Shipping address is required.");
         }
 
@@ -231,9 +273,44 @@ const STATUSES = [
 
         const parsedShippingCost = Number(shippingCost);
 
-        if (!Number.isFinite(parsedShippingCost) || parsedShippingCost < 0) {
+        if (
+          !Number.isFinite(parsedShippingCost) ||
+          parsedShippingCost < 0
+        ) {
           throw new Error("Shipping cost must be zero or greater.");
         }
+
+        const allowedPaymentMethods = [
+          "cash",
+          "cod",
+          "credit",
+          "bank_transfer",
+          "vodafone_cash",
+          "wallet",
+          "card",
+          "other",
+        ];
+
+        if (!allowedPaymentMethods.includes(paymentMethod)) {
+          throw new Error("Invalid payment method.");
+        }
+
+        const orderItems = items.map((item) => {
+          if (!item.productId || !item.variantId) {
+            throw new Error(
+              `Product or variant ID is missing for ${item.name}.`,
+            );
+          }
+
+          return {
+            productId: String(item.productId),
+            variantId: String(item.variantId),
+            quantity: Number(item.quantity),
+            priceType: String(item.priceType || "")
+              .trim()
+              .toLowerCase(),
+          };
+        });
 
         const formData = new FormData();
 
@@ -243,23 +320,14 @@ const STATUSES = [
         formData.append("shippingAddress", shippingAddress.trim());
         formData.append("customerNote", customerNote.trim());
         formData.append("shippingCost", String(parsedShippingCost));
-
-        const orderItems = items.map((item) => ({
-          itemId: Number(item.itemId),
-          quantity: Number(item.quantity),
-          priceType: String(item.priceType || "")
-            .trim()
-            .toLowerCase(),
-        }));
-
-        ("ORDER ITEMS:", orderItems);
+        formData.append("paymentMethod", paymentMethod);
 
         formData.append("items", JSON.stringify(orderItems));
 
         items.forEach((item) => {
           if (item.realImageFile instanceof File) {
             formData.append(
-              `itemImage_${item.itemId}`,
+              `itemImage_${item.variantId}`,
               item.realImageFile,
               item.realImageFile.name,
             );
@@ -271,32 +339,47 @@ const STATUSES = [
           body: formData,
         });
 
-        const data = await readResponse(response);
+        const responseData = await readResponse(response);
 
-        setSuccessMessage(data.message || "Order created successfully.");
+        // Success toast
+        setFeedBack(
+          getFeedback(
+            {
+              data: responseData,
+              status: response.status,
+            },
+            t,
+          ),
+        );
 
-        await Promise.all([refreshOrders(), refreshProducts()]);
-
-        return data.order;
+        return responseData.order;
       } catch (err) {
         setError(err.message || "Unable to create order.");
+
+        // Error toast from backend code
+        if (err.status || err.data?.code) {
+          setFeedBack(getFeedback(err, t));
+        }
+
         throw err;
       } finally {
         setAddingOrder(false);
       }
     },
-    [refreshOrders, refreshProducts],
+    [setError, t],
   );
 
   const statusCounts = () => {
     const counts = { all: orders.length };
 
-    for (const status of STATUSES) {
-      counts[status] = orders.filter((order) => order.status === status).length;
+    for (const status of ORDER_STATUS_KEYS) {
+      counts[status] = orders.filter(
+        (order) => order.status === status,
+      ).length;
     }
 
     return counts;
-  }
+  };
 
   const stats = () => {
     const countByStatus = (status) =>
@@ -306,28 +389,34 @@ const STATUSES = [
       total: orders.length,
       pending: countByStatus("pending"),
       inProgress: orders.filter((order) =>
-        ["confirmed", "processing"].includes(order.status),
+        ["confirmed", "preparing"].includes(order.status),
       ).length,
-      shipped: countByStatus("shipped"),
+      shipped: countByStatus("shipping"),
       delivered: countByStatus("delivered"),
       cancelled: countByStatus("cancelled"),
       revenue: orders
         .filter((order) => order.status !== "cancelled")
-        .reduce((total, order) => total + Number(order.totalAmount || 0), 0),
+        .reduce(
+          (total, order) =>
+            total + Number(order.totalAmount || 0),
+          0,
+        ),
     };
-  }
+  };
 
   const filteredOrders = () => {
     const query = search.trim().toLowerCase();
+    const visibleOrders = filteredOrdersByModerator();
 
-    const orders = filteredOrdersByModerator();
-
-    return orders
+    return visibleOrders
       .filter((order) => {
         const matchesStatus =
-          statusFilter === "all" || order.status === statusFilter;
+          statusFilter === "all" ||
+          order.status === statusFilter;
 
-        const itemNames = (Array.isArray(order.items) ? order.items : [])
+        const itemNames = (
+          Array.isArray(order.items) ? order.items : []
+        )
           .map((item) => item.name || item.productName || "")
           .join(" ");
 
@@ -350,41 +439,56 @@ const STATUSES = [
           new Date(b.createdAt || 0).getTime() -
           new Date(a.createdAt || 0).getTime(),
       );
-  }
+  };
 
   const translatedOrders = filteredOrders().map((order) => ({
-  ...order,
-  status: getStatusLabel(order.status),
-}));
+    ...order,
+    status: getStatusLabel(order.status),
+  }));
 
+  // Search products
   const filteredProducts = () => {
-    const query = (form.productSearch || "").trim().toLowerCase();
-    const list = Array.isArray(products) ? products : [];
+    const query = (form.productSearch || "")
+      .trim()
+      .toLowerCase();
 
-    return list.filter((product) => {
+    return products.filter((product) => {
       if (!query) return true;
 
       return (
-        String(product.name || "").toLowerCase().includes(query) ||
-        String(product.itemId ?? "").toLowerCase().includes(query)
+        String(product.name || "")
+          .toLowerCase()
+          .includes(query) ||
+        String(product._id || "")
+          .toLowerCase()
+          .includes(query)
       );
     });
-  }
+  };
 
-
+  // Selected product
   const selectedProduct = useMemo(
     () =>
-      (Array.isArray(products) ? products : []).find(
-        (product) => String(product.itemId) === form.productId,
+      products.find(
+        (product) =>
+          String(product._id) === String(form.productId),
       ) || null,
     [products, form.productId],
   );
 
+  // Selected variant
+  const selectedVariant = useMemo(
+    () => getProductVariant(selectedProduct, form.variantId),
+    [selectedProduct, form.variantId],
+  );
+
   const estimatedSubtotal = (form.items || []).reduce(
-  (total, item) =>
-    total + Number(item.unitPrice || 0) * Number(item.quantity || 0),
-  0,
-);
+    (total, item) =>
+      total +
+      Number(item.unitPrice || 0) *
+        Number(item.quantity || 0),
+    0,
+  );
 
   const parsedShippingCost = Number(form.shippingCost);
 
@@ -393,7 +497,8 @@ const STATUSES = [
       ? parsedShippingCost
       : 0;
 
-  const estimatedTotal = estimatedSubtotal + validShippingCost;
+  const estimatedTotal =
+    estimatedSubtotal + validShippingCost;
 
   const openAddOrder = useCallback(() => {
     setForm({ ...EMPTY_FORM });
@@ -401,7 +506,7 @@ const STATUSES = [
     setError("");
     setSuccessMessage("");
     setShowAddOrder(true);
-  }, []);
+  }, [setError]);
 
   const closeAddOrder = useCallback(() => {
     if (addingOrder) return;
@@ -410,6 +515,7 @@ const STATUSES = [
     setFormError("");
   }, [addingOrder]);
 
+  // Add product variant to order
   const handleAddItem = useCallback(() => {
     setFormError("");
 
@@ -418,15 +524,27 @@ const STATUSES = [
       return;
     }
 
-    const requestedQuantity = Number(form.quantity);
-    const stock = getStockForProduct(selectedProduct);
+    if (!selectedVariant) {
+      setFormError("Please select a color and size.");
+      return;
+    }
 
-    if (!Number.isSafeInteger(requestedQuantity) || requestedQuantity < 1) {
+    const requestedQuantity = Number(form.quantity);
+
+    if (
+      !Number.isSafeInteger(requestedQuantity) ||
+      requestedQuantity < 1
+    ) {
       setFormError("Quantity must be a positive whole number.");
       return;
     }
 
-    const itemId = Number(selectedProduct.itemId);
+    const stock = getStockForProduct(selectedVariant);
+
+    if (stock <= 0) {
+      setFormError("This variant is currently out of stock.");
+      return;
+    }
 
     const priceType = String(unit || "")
       .trim()
@@ -437,7 +555,10 @@ const STATUSES = [
       return;
     }
 
-    const unitPrice = getProductPrice(selectedProduct, priceType);
+    const unitPrice = getProductPrice(
+      selectedProduct,
+      priceType,
+    );
 
     if (
       unitPrice === null ||
@@ -445,77 +566,112 @@ const STATUSES = [
       !Number.isFinite(Number(unitPrice)) ||
       Number(unitPrice) < 0
     ) {
-      setFormError("Invalid product price for selected price type.");
+      setFormError(
+        "Invalid product price for selected price type.",
+      );
       return;
     }
 
+    const productId = String(selectedProduct._id);
+    const variantId = String(selectedVariant._id);
+
     const existingItem = form.items.find(
-      (item) => Number(item.itemId) === itemId,
+      (item) => String(item.variantId) === variantId,
     );
 
     if (existingItem && existingItem.priceType !== priceType) {
       setFormError(
-        "This product already exists with a different price type. Remove it first.",
+        "This variant already exists with a different price type. Remove it first.",
       );
       return;
     }
 
     const totalRequested =
-      requestedQuantity + Number(existingItem?.quantity || 0);
+      requestedQuantity +
+      Number(existingItem?.quantity || 0);
 
     if (totalRequested > stock) {
-      setFormError(`Only ${stock} unit(s) are currently available.`);
+      setFormError(
+        `Only ${stock} unit(s) are currently available.`,
+      );
       return;
     }
 
     setForm((current) => {
       const existing = current.items.find(
-        (item) => Number(item.itemId) === itemId,
+        (item) => String(item.variantId) === variantId,
       );
 
       const nextItems = existing
         ? current.items.map((item) =>
-          Number(item.itemId) === itemId
-            ? {
-              ...item,
-              quantity: Number(item.quantity) + requestedQuantity,
-              availableStock: stock,
-            }
-            : item,
-        )
+            String(item.variantId) === variantId
+              ? {
+                  ...item,
+                  quantity:
+                    Number(item.quantity) + requestedQuantity,
+                  availableStock: stock,
+                }
+              : item,
+          )
         : [
-          ...current.items,
-          {
-            itemId,
-            name: selectedProduct.name || `Item ${itemId}`,
-            quantity: requestedQuantity,
-            priceType,
-            unitPrice: Number(unitPrice),
-            availableStock: stock,
-            imagePath: selectedProduct.imagePath || null,
-            realImageFile: null,
-          },
-        ];
+            ...current.items,
+            {
+              productId,
+              variantId,
+              name: selectedProduct.name || "Product",
+              color: selectedVariant.color || "",
+              size: selectedVariant.size || "",
+              quantity: requestedQuantity,
+              priceType,
+              unitPrice: Number(unitPrice),
+              availableStock: stock,
+              imagePath:
+                selectedProduct.imagePath ||
+                selectedProduct.realImagePath ||
+                null,
+              realImageFile: null,
+            },
+          ];
 
       return {
         ...current,
         items: nextItems,
         productId: "",
         productSearch: "",
+        variantId: "",
         quantity: "1",
       };
     });
-  }, [selectedProduct, form.quantity, form.items, unit]);
+  }, [
+    selectedProduct,
+    selectedVariant,
+    form.quantity,
+    form.items,
+    unit,
+  ]);
 
+  // Change item quantity
   const changeItemQuantity = useCallback(
-    (itemId, value) => {
+    (variantId, value) => {
       const nextQuantity = Number(value);
 
-      const product = products.find(
-        (entry) => String(entry.itemId) === String(itemId),
+      const item = form.items.find(
+        (entry) =>
+          String(entry.variantId) === String(variantId),
       );
 
-      const stock = product ? Number(getStockForProduct(product)) : 0;
+      if (!item) return;
+
+      const product = products.find(
+        (entry) =>
+          String(entry._id) === String(item.productId),
+      );
+
+      const variant = getProductVariant(product, variantId);
+
+      const stock = variant
+        ? getStockForProduct(variant)
+        : Number(item.availableStock || 0);
 
       if (
         !Number.isSafeInteger(nextQuantity) ||
@@ -528,12 +684,12 @@ const STATUSES = [
       setForm((current) => ({
         ...current,
         items: current.items.map((entry) =>
-          String(entry.itemId) === String(itemId)
+          String(entry.variantId) === String(variantId)
             ? {
-              ...entry,
-              quantity: nextQuantity,
-              availableStock: stock,
-            }
+                ...entry,
+                quantity: nextQuantity,
+                availableStock: stock,
+              }
             : entry,
         ),
       }));
@@ -543,22 +699,25 @@ const STATUSES = [
     [form.items, products],
   );
 
-  const removeItem = useCallback((itemId) => {
+  // Remove item
+  const removeItem = useCallback((variantId) => {
     setForm((current) => ({
       ...current,
       items: current.items.filter(
-        (item) => String(item.itemId) !== String(itemId),
+        (item) =>
+          String(item.variantId) !== String(variantId),
       ),
     }));
 
     setFormError("");
   }, []);
 
+  // Submit order
   const submitNewOrder = useCallback(
     async (event) => {
       event?.preventDefault?.();
 
-      const validationError = validateOrderForm(form);
+      const validationError = validateOrderForm(form, t);
 
       if (validationError) {
         setFormError(validationError);
@@ -571,13 +730,12 @@ const STATUSES = [
         await addOrder({
           customerName: form.customerName,
           customerPhone: form.customerPhone,
-
           items: form.items,
-
           shippingAddress: form.shippingAddress,
           governorate: form.governorate,
           customerNote: form.customerNote,
           shippingCost: Number(form.shippingCost),
+          paymentMethod: form.paymentMethod || "cash",
         });
 
         setShowAddOrder(false);
@@ -585,11 +743,14 @@ const STATUSES = [
 
         return true;
       } catch (err) {
-        setFormError(err.message || "Could not create this order.");
+        setFormError(
+          err.message || "Could not create this order.",
+        );
+
         return false;
       }
     },
-    [form, addOrder],
+    [form, addOrder, t],
   );
 
   const clearFilters = useCallback(() => {
@@ -597,28 +758,38 @@ const STATUSES = [
     setStatusFilter("all");
   }, []);
 
-  const hasActiveFilters = Boolean(search.trim()) || statusFilter !== "all";
+  const hasActiveFilters =
+    Boolean(search.trim()) || statusFilter !== "all";
 
   const [exportingOrders, setExportingOrders] = useState(false);
 
+  // Export orders
   const exportQPExpresse = useCallback(async () => {
     setExportingOrders(true);
     setError("");
 
     try {
-      const response = await authFetch("/api/orders/export/qp-expresse");
+      const response = await authFetch(
+        "/api/orders/export/qp-expresse",
+      );
 
       if (!response.ok) {
-        let message = "فشل تصدير الأوردرات";
+        let data = {};
 
         try {
-          const data = await response.json();
-          message = data.message || data.error || message;
+          data = await response.json();
         } catch {
-          // The response may not contain JSON.
+          // Response may not contain JSON.
         }
 
-        throw new Error(message);
+        const err = new Error(
+          data.message || data.error || "Failed to export orders.",
+        );
+
+        err.status = response.status;
+        err.data = data;
+
+        throw err;
       }
 
       const blob = await response.blob();
@@ -636,43 +807,62 @@ const STATUSES = [
         window.URL.revokeObjectURL(url);
       }, 1000);
 
-      setSuccessMessage("The data has been successfully exported.");
+      setFeedBack({
+        message: t("orders", "ordersExported"),
+        status: "success",
+      });
+
       Audio("/audio/success.mp3");
     } catch (err) {
-      setError(err.message || "فشل تصدير الأوردرات");
+      setError(err.message || "Failed to export orders.");
+
+      if (err.status || err.data?.code) {
+        setFeedBack(getFeedback(err, t));
+      } else {
+        setFeedBack({
+          message: t("feedback", "generalError"),
+          status: "error",
+        });
+      }
     } finally {
       setExportingOrders(false);
     }
-  }, []);
+  }, [setError, t]);
 
-
-  const deleteOrder = async (id) => {
-    try {
-      await deleteItem(id,setFeedBack);
-
-      // Refresh after successful deletion
-      await refreshOrders();
-    } catch (err) {
-      console.error("Delete order failed:", err.message);
-    }
-  };
+  // Delete order
+  const deleteOrder = useCallback(
+    async (id) => {
+      try {
+        await deleteItem(id);
+        await refreshOrders();
+      } catch (err) {
+        console.error("Delete order failed:", err.message);
+      }
+    },
+    [deleteItem, refreshOrders],
+  );
 
   return {
-    statuses: STATUSES,
+    statuses: statusOptions,
+
     orders,
-    governorates: GOVERNORATES,
+    governorates: GOVERNORATES(t),
+
     products,
     loading,
     productsLoading,
     addingOrder,
+
     error,
     setError,
     productsError,
     successMessage,
     setSuccessMessage,
+
     filteredOrders: filteredOrders(),
     stats,
     statusCounts,
+
     search,
     setSearch,
     statusFilter,
@@ -686,6 +876,7 @@ const STATUSES = [
 
     clearFilters,
     hasActiveFilters,
+
     refreshOrders,
     refreshAll,
     addOrder,
@@ -699,14 +890,19 @@ const STATUSES = [
     showAddOrder,
     openAddOrder,
     closeAddOrder,
+
     form,
     updateFormField,
     formError,
+
     filteredProducts,
     selectedProduct,
+    selectedVariant,
+
     estimatedSubtotal,
     validShippingCost,
     estimatedTotal,
+
     handleAddItem,
     changeItemQuantity,
     removeItem,
@@ -721,11 +917,14 @@ const STATUSES = [
     getCustomerEmail,
     getItemCount,
     getItemName,
+
     getProductPrice,
     getStockForProduct,
+
     getOrderSubtotal,
     getItemLineTotal,
     getOrderTotal,
+
     formatMoney,
     formatDate,
 
@@ -739,6 +938,7 @@ const STATUSES = [
     setUnitPrice,
     unit,
 
-    feedBack
+    feedBack,
+    setFeedBack,
   };
 }

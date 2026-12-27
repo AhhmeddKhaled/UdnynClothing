@@ -13,32 +13,43 @@ export const STATUSES = [
   "returned",
 ];
 
-export const GOVERNORATES = [
-  "قاهره",
-  "جيزة",
-  "اسكندريه",
-  "قليوبية",
-  "البحيرة",
-  "مطروح",
-  "دمياط",
-  "دقهلية",
-  "كفر الشيخ",
-  "غربيه",
-  "المنوفية",
-  "شرقيه",
-  "بورسعيد",
-  "اسماعيلية",
-  "سويس",
-  "شرم الشيخ",
-  "فيوم",
-  "بني سويف",
-  "منيا",
-  "اسيوط",
-  "سوهاج",
-  "قنا",
-  "اقصر",
-  "اسوان",
-  "بحر الاحمر",
+export const GOVERNORATES = (t) => [
+  { key: "cairo", label: t("addOrder", "cairo") },
+  { key: "giza", label: t("addOrder", "giza") },
+  { key: "alexandria", label: t("addOrder", "alexandria") },
+  { key: "qalyubia", label: t("addOrder", "qalyubia") },
+  { key: "beheira", label: t("addOrder", "beheira") },
+  { key: "matrouh", label: t("addOrder", "matrouh") },
+  { key: "damietta", label: t("addOrder", "damietta") },
+  { key: "dakahlia", label: t("addOrder", "dakahlia") },
+  { key: "kafrElSheikh", label: t("addOrder", "kafrElSheikh") },
+  { key: "gharbia", label: t("addOrder", "gharbia") },
+  { key: "monufia", label: t("addOrder", "monufia") },
+  { key: "sharqia", label: t("addOrder", "sharqia") },
+  { key: "portSaid", label: t("addOrder", "portSaid") },
+  { key: "ismailia", label: t("addOrder", "ismailia") },
+  { key: "suez", label: t("addOrder", "suez") },
+  { key: "sharmElSheikh", label: t("addOrder", "sharmElSheikh") },
+  { key: "faiyum", label: t("addOrder", "faiyum") },
+  { key: "beniSuef", label: t("addOrder", "beniSuef") },
+  { key: "minya", label: t("addOrder", "minya") },
+  { key: "asyut", label: t("addOrder", "asyut") },
+  { key: "sohag", label: t("addOrder", "sohag") },
+  { key: "qena", label: t("addOrder", "qena") },
+  { key: "luxor", label: t("addOrder", "luxor") },
+  { key: "aswan", label: t("addOrder", "aswan") },
+  { key: "redSea", label: t("addOrder", "redSea") },
+];
+
+export const PAYMENT_METHODS = [
+  "cash",
+  "cod",
+  "credit",
+  "bank_transfer",
+  "vodafone_cash",
+  "wallet",
+  "card",
+  "other",
 ];
 
 export const EMPTY_FORM = {
@@ -46,12 +57,16 @@ export const EMPTY_FORM = {
   customerPhone: "",
   productId: "",
   productSearch: "",
+  variantId: "",
+  color: "",
+  size: "",
   quantity: "1",
   items: [],
   shippingAddress: "",
   governorate: "",
   shippingCost: "0",
   customerNote: "",
+  paymentMethod: "cash",
 };
 
 export const ORDERS_TABLE_DATA = (t) => [
@@ -128,7 +143,7 @@ export function StatusTransitions({ status, currentStatus }) {
   return { canTransitions, isCurrentStatus };
 }
 
-export function validateOrderForm(form) {
+export function validateOrderForm(form,t) {
   const customerName = form.customerName.trim();
   const customerPhone = form.customerPhone.trim();
   const shippingAddress = form.shippingAddress.trim();
@@ -138,9 +153,7 @@ export function validateOrderForm(form) {
     return "Please select the governorate.";
   }
 
-  if (!GOVERNORATES.includes(form.governorate)) {
-    return "Please select a valid governorate.";
-  }
+  GOVERNORATES(t).some((governorate) => governorate.key === form.governorate);
 
   if (!customerName) {
     return "Please enter the customer's name.";
@@ -172,6 +185,10 @@ export function validateOrderForm(form) {
 
   if (!Number.isFinite(shippingCost) || shippingCost < 0) {
     return "Shipping cost must be zero or greater.";
+  }
+
+  if (!PAYMENT_METHODS.includes(form.paymentMethod)) {
+    return "Please select a valid payment method.";
   }
 
   if (form.customerNote.trim().length > 2000) {
@@ -255,8 +272,23 @@ export function getProductPrice(item, priceType) {
   return Number(price);
 }
 
-export function getStockForProduct(product) {
-  return Number(product?.qty || 0);
+export function getStockForProduct(variant) {
+  const stockQty = Number(variant?.stockQty || 0);
+  const reservedQty = Number(variant?.reservedQty || 0);
+
+  return Math.max(0, stockQty - reservedQty);
+}
+
+export function getProductVariant(product, variantId) {
+  if (!product || !Array.isArray(product.variants)) {
+    return null;
+  }
+
+  return (
+    product.variants.find(
+      (variant) => String(variant._id) === String(variantId),
+    ) || null
+  );
 }
 
 export function formatMoney(amount) {
@@ -281,7 +313,7 @@ export function formatDate(date) {
 }
 
 export function formatID(id) {
-  return id.slice(8,16)
+  return id.slice(8, 16);
 }
 
 export function getOrderSubtotal(order) {

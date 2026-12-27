@@ -68,12 +68,6 @@ export default function AddPurchase({
     ),
   ];
 
-  console.log("itemInput:", itemInput);
-console.log("selectedProduct:", selectedProduct);
-console.log("product variants:", selectedProduct?.variants);
-console.log("availableColors:", availableColors);
-console.log("availableSizes:", availableSizes);
-
   const isEditingItem = editingItemIndex !== null;
 
   return (
@@ -279,6 +273,8 @@ console.log("availableSizes:", availableSizes);
                   <Button
                     type="button"
                     variant="edit"
+                    className={styles.edit}
+
                     onClick={() =>
                       handleEditInvoiceItem(item, index)
                     }
@@ -288,6 +284,8 @@ console.log("availableSizes:", availableSizes);
                   <Button
                     type="button"
                     variant="delete"
+                    className={styles.delete}
+
                     onClick={() =>
                       handleRemoveInvoiceItem(index)
                     }

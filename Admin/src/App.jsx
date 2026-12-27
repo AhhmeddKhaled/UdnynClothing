@@ -16,6 +16,8 @@ import Catalog from "./pages/Catalog/Catalog.jsx";
 import Orders from "./pages/Orders/Orders.jsx";
 import AddOrder from "./pages/Orders/AddOrder/AddOrder.jsx";
 import Purchases from "./pages/Purchases/Purchases.jsx";
+import Sales from "./pages/Sales/sales.jsx";
+import Suppliers from "./pages/Suppliers/Suppliers.jsx";
 
 
 // Change browser tab title based on current page
@@ -25,7 +27,6 @@ function PageTitle() {
   useEffect(() => {
     const titles = {
       "/dashboard": "Udnyn Dashboard",
-      "/products": "Udnyn Available Stock",
       "/products": "Udnyn Products",
       "/catalog": "Udnyn Catalog",
       "/orders": "Udnyn Orders",
@@ -109,11 +110,29 @@ function App() {
             }
           />
 
+             <Route
+            path="sales"
+            element={
+              <AdminOnly>
+                <Sales />
+              </AdminOnly>
+            }
+          />
+
             <Route
             path="purchases"
             element={
               <AdminOnly>
                 <Purchases />
+              </AdminOnly>
+            }
+          />
+
+             <Route
+            path="suppliers"
+            element={
+              <AdminOnly>
+                <Suppliers />
               </AdminOnly>
             }
           />

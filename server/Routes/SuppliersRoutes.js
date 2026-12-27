@@ -5,7 +5,7 @@ const {
   getSupplier,
   createSupplier,
   updateSupplier,
-} = require("../Controllers/Suppliers");
+} = require("../Controllers/SuppliersController");
 
 const router = express.Router();
 

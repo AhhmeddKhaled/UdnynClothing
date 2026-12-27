@@ -1,6 +1,8 @@
 
 import styles from "./Orders.module.css";
 import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+
 import { GoDownload } from "react-icons/go";
 import { BsCashCoin } from "react-icons/bs";
 import { ImCancelCircle } from "react-icons/im";
@@ -13,29 +15,36 @@ import { HiOutlinePlus } from "react-icons/hi";
 // Context
 import { useLanguage } from "../../context/LanguageContext";
 
-// Import Services
+// Logic
 import { useOrdersLogic } from "../../UI_Logic/OrdersLogic.jsx";
+
+// Services
 import { ORDERS_TABLE_DATA } from "../../services/OrdersServices.js";
 
-// Import Components
+// Components
 import ContentHeader from "../../Components/ContentHeader/ContentHeader.jsx";
 import Button from "../../Components/Button/Button";
 import StatsContainer from "../../Components/StatCard/StatsContainer";
 import StatCard from "../../Components/StatCard/StatCard";
 import Table from "../../Components/Table/Table.jsx";
 import OrderDetailsModal from "../../Components/OrderDetailsModal/OrderDetailsModal";
-import Tabs from '../../Components/Tabs/Tabs';
+import Tabs from "../../Components/Tabs/Tabs";
+
+// Toast
+import { useToast } from "../../Components/Toast/Usetoast";
+import Toast from "../../Components/Toast/Toast";
 
 export default function Orders() {
   const navigate = useNavigate();
   const logic = useOrdersLogic();
   const { t } = useLanguage();
 
+  const { toast, showToast, hideToast } = useToast();
+
   const {
     statuses,
     filteredOrders,
     stats,
-    statusCounts,
     search,
     setSearch,
     statusFilter,
@@ -53,8 +62,22 @@ export default function Orders() {
     formatMoney,
     deleteOrder,
     isDeleting,
-    translatedOrders
+    translatedOrders,
+    feedBack,
   } = logic;
+
+  // Show Toast when feedback changes
+  useEffect(() => {
+    if (!feedBack?.message) return;
+
+    showToast(
+      feedBack.message,
+      feedBack.status,
+      {
+        title: t("toast", feedBack.status),
+      },
+    );
+  }, [feedBack, showToast, t]);
 
   const statusLabels = {
     all: t("orders", "all"),
@@ -148,6 +171,19 @@ export default function Orders() {
 
   return (
     <section className={styles["orders-page"]}>
+      {/* Toast */}
+      {toast && (
+        <Toast
+          key={toast.id}
+          {...toast}
+          message={toast.message}
+          status={toast.status}
+          title={toast.title}
+          onClose={hideToast}
+          closeLabel={t("toast", "close")}
+        />
+      )}
+
       <ContentHeader
         title={t("orders", "title")}
         subTitle={t("orders", "subtitle")}
@@ -242,7 +278,6 @@ export default function Orders() {
           classess={styles["orders-status-tabs"]}
         />
 
-
         {loading ? (
           <div className={styles["orders-empty"]} role="status">
             <span className={styles["orders-empty-icon"]} />
@@ -307,16 +342,20 @@ export default function Orders() {
           <span>
             {loading
               ? t("orders", "loading")
-              : `${filteredOrders.length} ${filteredOrders.length === 1
-                ? t("orders", "orderSingular")
-                : t("orders", "orderPlural")
-              } ${t("orders", "shown")}`}
+              : `${filteredOrders.length} ${
+                  filteredOrders.length === 1
+                    ? t("orders", "orderSingular")
+                    : t("orders", "orderPlural")
+                } ${t("orders", "shown")}`}
           </span>
         </footer>
       </section>
 
       {selectedOrder && (
-        <OrderDetailsModal order={selectedOrder} logic={logic} />
+        <OrderDetailsModal
+          order={selectedOrder}
+          logic={logic}
+        />
       )}
     </section>
   );

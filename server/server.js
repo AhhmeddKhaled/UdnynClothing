@@ -8,12 +8,11 @@ const path = require("path");
 const connectMongoDB = require("./Config/database");
 const healthRoutes = require("./Routes/healthRoutes");
 const userRoutes = require("./Routes/userRoutes");
-const availableStockRoutes = require("./Routes/availableStockRoutes");
 const authRoutes = require("./Routes/authRoutes");
 const catalogRoutes = require("./Routes/catalogRoutes");
 const orderRoutes = require("./Routes/orderRoutes");
-const productsRoutes = require("./Routes/Products");
-const suppliersRoutes = require("./Routes/Suppliers");
+const productsRoutes = require("./Routes/ProductsRoutes");
+const suppliersRoutes = require("./Routes/SuppliersRoutes");
 const purchaseInvoicesRoutes = require("./Routes/PurchaseInvoices");
 
 
@@ -37,7 +36,6 @@ app.get("/test", (_req, res) => {
 });
 
 app.use("/", healthRoutes);
-app.use("/api/availableStock", availableStockRoutes);
 app.use("/api/catalog", catalogRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);

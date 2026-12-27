@@ -19,6 +19,12 @@ const VariantSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+
+    reservedQty: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   { _id: true },
 );
@@ -48,6 +54,12 @@ const ProductsSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+    },
+
+    offerPrice: {
+      type: Number,
+      min: 0,
+      default: null,
     },
 
     category: String,
