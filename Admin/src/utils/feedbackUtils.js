@@ -74,6 +74,7 @@ export function getFeedback(result, t, fallback = {}) {
     INSUFFICIENT_STOCK: ["orders", "insufficientStock"],
 
     INVALID_ORDER_ID: ["orders", "invalidOrderId"],
+    INVALID_CUSTOMER_NAME: ["orders", "invalidCustomerName"],
     INVALID_ORDER_STATUS: ["orders", "invalidOrderStatus"],
     ORDER_NOT_FOUND: ["orders", "orderNotFound"],
     ORDER_ALREADY_IN_STATUS: ["orders", "orderAlreadyInStatus"],

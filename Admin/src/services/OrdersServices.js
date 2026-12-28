@@ -14,42 +14,31 @@ export const STATUSES = [
 ];
 
 export const GOVERNORATES = (t) => [
-  { key: "cairo", label: t("addOrder", "cairo") },
-  { key: "giza", label: t("addOrder", "giza") },
-  { key: "alexandria", label: t("addOrder", "alexandria") },
-  { key: "qalyubia", label: t("addOrder", "qalyubia") },
-  { key: "beheira", label: t("addOrder", "beheira") },
-  { key: "matrouh", label: t("addOrder", "matrouh") },
-  { key: "damietta", label: t("addOrder", "damietta") },
-  { key: "dakahlia", label: t("addOrder", "dakahlia") },
-  { key: "kafrElSheikh", label: t("addOrder", "kafrElSheikh") },
-  { key: "gharbia", label: t("addOrder", "gharbia") },
-  { key: "monufia", label: t("addOrder", "monufia") },
-  { key: "sharqia", label: t("addOrder", "sharqia") },
-  { key: "portSaid", label: t("addOrder", "portSaid") },
-  { key: "ismailia", label: t("addOrder", "ismailia") },
-  { key: "suez", label: t("addOrder", "suez") },
-  { key: "sharmElSheikh", label: t("addOrder", "sharmElSheikh") },
-  { key: "faiyum", label: t("addOrder", "faiyum") },
-  { key: "beniSuef", label: t("addOrder", "beniSuef") },
-  { key: "minya", label: t("addOrder", "minya") },
-  { key: "asyut", label: t("addOrder", "asyut") },
-  { key: "sohag", label: t("addOrder", "sohag") },
-  { key: "qena", label: t("addOrder", "qena") },
-  { key: "luxor", label: t("addOrder", "luxor") },
-  { key: "aswan", label: t("addOrder", "aswan") },
-  { key: "redSea", label: t("addOrder", "redSea") },
-];
-
-export const PAYMENT_METHODS = [
-  "cash",
-  "cod",
-  "credit",
-  "bank_transfer",
-  "vodafone_cash",
-  "wallet",
-  "card",
-  "other",
+  { key: "cairo", label: t("addOrder", "cairo"), fee: 70 },
+  { key: "giza", label: t("addOrder", "giza"), fee: 70 },
+  { key: "alexandria", label: t("addOrder", "alexandria"), fee: 85 },
+  { key: "qalyubia", label: t("addOrder", "qalyubia"), fee: 90 },
+  { key: "beheira", label: t("addOrder", "beheira"), fee: 90 },
+  { key: "matrouh", label: t("addOrder", "matrouh"), fee: 110 },
+  { key: "damietta", label: t("addOrder", "damietta"), fee: 90 },
+  { key: "dakahlia", label: t("addOrder", "dakahlia"), fee: 90 },
+  { key: "kafrElSheikh", label: t("addOrder", "kafrElSheikh"), fee: 90 },
+  { key: "gharbia", label: t("addOrder", "gharbia"), fee: 90 },
+  { key: "monufia", label: t("addOrder", "monufia"), fee: 90 },
+  { key: "sharqia", label: t("addOrder", "sharqia"), fee: 90 },
+  { key: "portSaid", label: t("addOrder", "portSaid"), fee: 85 },
+  { key: "ismailia", label: t("addOrder", "ismailia"), fee: 85 },
+  { key: "suez", label: t("addOrder", "suez"), fee: 85 },
+  { key: "sharmElSheikh", label: t("addOrder", "sharmElSheikh"), fee: 125 },
+  { key: "faiyum", label: t("addOrder", "faiyum"), fee: 100 },
+  { key: "beniSuef", label: t("addOrder", "beniSuef"), fee: 100 },
+  { key: "minya", label: t("addOrder", "minya"), fee: 100 },
+  { key: "asyut", label: t("addOrder", "asyut"), fee: 100 },
+  { key: "sohag", label: t("addOrder", "sohag"), fee: 100 },
+  { key: "qena", label: t("addOrder", "qena"), fee: 100 },
+  { key: "luxor", label: t("addOrder", "luxor"), fee: 100 },
+  { key: "aswan", label: t("addOrder", "aswan"), fee: 100 },
+  { key: "redSea", label: t("addOrder", "redSea"), fee: 110 },
 ];
 
 export const EMPTY_FORM = {
@@ -106,7 +95,37 @@ export const statusTransitions = {
   returned: [],
 };
 
-export const PriceTypesList = ["Retail", "Wholesale", "Offer"];
+export const PRICE_TYPES_LIST = (t) => [
+  {
+    key: "retail",
+    label: t("addOrder", "retail"),
+  },
+  {
+    key: "wholesale",
+    label: t("addOrder", "wholesale"),
+  },
+  {
+    key: "offer",
+    label: t("addOrder", "offer"),
+  },
+];
+
+export const PAYMENT_METHODS = (t) => [
+  { value: "cash", label: t("addOrder", "cash") },
+  { value: "cod", label: t("addOrder", "cod") },
+  { value: "credit", label: t("addOrder", "credit") },
+  {
+    value: "bank_transfer",
+    label: t("addOrder", "bankTransfer"),
+  },
+  {
+    value: "vodafone_cash",
+    label: t("addOrder", "vodafoneCash"),
+  },
+  { value: "wallet", label: t("addOrder", "wallet") },
+  { value: "card", label: t("addOrder", "card") },
+  { value: "other", label: t("addOrder", "other") },
+];
 
 /*######################
     End Orders Data
@@ -115,6 +134,74 @@ export const PriceTypesList = ["Retail", "Wholesale", "Offer"];
 /*######################
     Start Orders Logic
 ########################*/
+export const normalizeArabic = (s) =>
+  String(s ?? "")
+    .replace(/[\u064B-\u0652]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي");
+
+export const normalizeDigits = (s) =>
+  String(s ?? "")
+    .replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 1632)
+    .replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 1776);
+
+const govKey = (s) =>
+  normalizeArabic(s)
+    .trim()
+    .toLowerCase()
+    .replace(/^ال(?=\S)/, "");
+
+export function matchGovernorateIndex(option, t) {
+  const n = govKey(option);
+  if (!n) return -1;
+
+  const governorates = GOVERNORATES(t);
+
+  const exact = governorates.findIndex(
+    (g) => govKey(g.key) === n || govKey(g.label) === n,
+  );
+
+  if (exact !== -1) return exact;
+
+  let best = -1;
+  let bestLen = 0;
+
+  governorates.forEach((g, i) => {
+    [govKey(g.key), govKey(g.label)].forEach((name) => {
+      if (name.length > bestLen && n.includes(name)) {
+        best = i;
+        bestLen = name.length;
+      }
+    });
+  });
+
+  return best;
+}
+
+export function findGovernorateOption(index, options = [], t) {
+  if (index < 0) return null;
+
+  const governorates = GOVERNORATES(t);
+  const key = governorates[index]?.key;
+
+  if (!key) return null;
+
+  return (
+    options.find(
+      (option) => String(option?.value ?? option?.key ?? option) === key,
+    ) ?? null
+  );
+}
+
+export function getShippingFeeFor(option, t) {
+  const index = matchGovernorateIndex(option, t);
+
+  if (index < 0) return null;
+
+  return GOVERNORATES(t)[index].fee;
+}
+
 export function getImageUrl(imagePath) {
   if (!imagePath || typeof imagePath !== "string") {
     return "";
@@ -143,81 +230,77 @@ export function StatusTransitions({ status, currentStatus }) {
   return { canTransitions, isCurrentStatus };
 }
 
-export function validateOrderForm(form,t) {
-  const customerName = form.customerName.trim();
-  const customerPhone = form.customerPhone.trim();
-  const shippingAddress = form.shippingAddress.trim();
-  const shippingCost = Number(form.shippingCost);
+// export function validateOrderForm(form, t) {
+//   const customerName = form.customerName.trim();
+//   const customerPhone = form.customerPhone.trim();
+//   const shippingAddress = form.shippingAddress.trim();
+//   const shippingCost = Number(form.shippingCost);
 
-  if (!form.governorate) {
-    return "Please select the governorate.";
-  }
+//   GOVERNORATES(t).some((governorate) => governorate.key === form.governorate);
 
-  GOVERNORATES(t).some((governorate) => governorate.key === form.governorate);
+//   if (!customerName) {
+//     return "Please enter the customer's name.";
+//   }
 
-  if (!customerName) {
-    return "Please enter the customer's name.";
-  }
+//   if (customerName.length > 120) {
+//     return "Customer name must not exceed 120 characters.";
+//   }
 
-  if (customerName.length > 120) {
-    return "Customer name must not exceed 120 characters.";
-  }
+//   if (!customerPhone) {
+//     return "Please enter the customer's phone number.";
+//   }
 
-  if (!customerPhone) {
-    return "Please enter the customer's phone number.";
-  }
+//   if (customerPhone.length > 30) {
+//     return "Phone number must not exceed 30 characters.";
+//   }
 
-  if (customerPhone.length > 30) {
-    return "Phone number must not exceed 30 characters.";
-  }
+//   if (!shippingAddress) {
+//     return "Please enter the shipping address.";
+//   }
 
-  if (!shippingAddress) {
-    return "Please enter the shipping address.";
-  }
+//   if (shippingAddress.length > 1000) {
+//     return "Shipping address must not exceed 1000 characters.";
+//   }
 
-  if (shippingAddress.length > 1000) {
-    return "Shipping address must not exceed 1000 characters.";
-  }
+//   if (!Array.isArray(form.items) || form.items.length === 0) {
+//     return "Add at least one product to the order.";
+//   }
 
-  if (!Array.isArray(form.items) || form.items.length === 0) {
-    return "Add at least one product to the order.";
-  }
+//   if (!Number.isFinite(shippingCost) || shippingCost < 0) {
+//     return "Shipping cost must be zero or greater.";
+//   }
 
-  if (!Number.isFinite(shippingCost) || shippingCost < 0) {
-    return "Shipping cost must be zero or greater.";
-  }
+//   if (!PAYMENT_METHODS.includes(form.paymentMethod)) {
+//     return "Please select a valid payment method.";
+//   }
 
-  if (!PAYMENT_METHODS.includes(form.paymentMethod)) {
-    return "Please select a valid payment method.";
-  }
+//   if (form.customerNote.trim().length > 2000) {
+//     return "Customer note must not exceed 2000 characters.";
+//   }
 
-  if (form.customerNote.trim().length > 2000) {
-    return "Customer note must not exceed 2000 characters.";
-  }
+//   for (const item of form.items) {
+//     if (
+//       !Number.isSafeInteger(Number(item.quantity)) ||
+//       Number(item.quantity) < 1
+//     ) {
+//       return `Enter a valid quantity for ${item.name}.`;
+//     }
 
-  for (const item of form.items) {
-    if (
-      !Number.isSafeInteger(Number(item.quantity)) ||
-      Number(item.quantity) < 1
-    ) {
-      return `Enter a valid quantity for ${item.name}.`;
-    }
+//     if (Number(item.quantity) > Number(item.availableStock)) {
+//       return `Only ${item.availableStock} unit(s) of ${item.name} are available.`;
+//     }
 
-    if (Number(item.quantity) > Number(item.availableStock)) {
-      return `Only ${item.availableStock} unit(s) of ${item.name} are available.`;
-    }
+//     if (item.realImageFile && !(item.realImageFile instanceof File)) {
+//       return `Invalid actual photo for ${item.name}.`;
+//     }
 
-    if (item.realImageFile && !(item.realImageFile instanceof File)) {
-      return `Invalid actual photo for ${item.name}.`;
-    }
+//     if (item.realImageFile && !item.realImageFile.type.startsWith("image/")) {
+//       return `The file selected for ${item.name} is not an image.`;
+//     }
+//   }
 
-    if (item.realImageFile && !item.realImageFile.type.startsWith("image/")) {
-      return `The file selected for ${item.name} is not an image.`;
-    }
-  }
-
-  return "";
-}
+//   return "";
+// }
 
 export function getCustomerName(order) {
   return (
@@ -352,13 +435,19 @@ export async function readResponse(response) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(
+    const error = new Error(
       data.message || data.error || `Request failed (${response.status})`,
     );
+
+    error.status = response.status;
+    error.data = data;
+
+    throw error;
   }
 
   return data;
 }
+
 /*######################
     End Orders Logic
 ########################*/

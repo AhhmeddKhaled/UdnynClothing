@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 
 import styles from "./Form.module.css";
 
@@ -7,16 +8,26 @@ import { FaRegEye, FaRegEyeSlash } from "react-icons/fa6";
 import { MdOutlineMailOutline } from "react-icons/md";
 
 import useFormLogic from "../../UI_Logic/FormLogic";
+import { useLanguage } from "../../context/LanguageContext";
 
-export function Form({ children, onSubmit, width, classess, openClosed = false }) {
+export function Form({
+  children,
+  onSubmit,
+  width,
+  classess,
+  openClosed = false,
+}) {
   const [openForm, setOpenForm] = useState(true);
+  const { language } = useLanguage();
 
   return (
     <form
+      noValidate
       onSubmit={onSubmit}
       className={`${styles.form}
       ${width}
       ${classess}
+      ${language === "ar" ? styles.rtl : styles.ltr}
       `}
     >
       {children}
@@ -32,15 +43,10 @@ export function FieldInputGroup({
   handleShowPassword,
   showPassword,
 }) {
-
-  const {
-    statusMessage,
-    handleChange,
-  } = useFormLogic();
+  const { statusMessage, handleChange } = useFormLogic();
 
   return (
     <div className={`${styles.fieldInputGroup} ${classess}`}>
-
       <div className={styles.fieldInputGroupTop}>
         <label htmlFor={inputOptions.id}>{label.name}</label>
         {note && <span>{note}</span>}
@@ -49,16 +55,17 @@ export function FieldInputGroup({
       <div className={styles.fieldInputGroupDown}>
         <input
           className={`
-            ${styles.input} 
-            ${inputOptions.type} 
-            ${(inputOptions.value?.length ?? 0) === 0 ? styles.notFocus : styles.focus}
-          ${!statusMessage && inputOptions.value?.length > 0
+            ${styles.input}
+            ${inputOptions.type}
+            ${(inputOptions.value?.length ?? 0) === 0
+              ? styles.notFocus
+              : styles.focus}
+            ${!statusMessage && inputOptions.value?.length > 0
               ? styles.valid
               : statusMessage && inputOptions.value?.length > 0
                 ? styles.inValid
-                : ""
-            }
-`}
+                : ""}
+          `}
           id={inputOptions.id}
           placeholder={inputOptions.placeholder}
           type={
@@ -67,99 +74,104 @@ export function FieldInputGroup({
               : inputOptions.type
           }
           value={inputOptions.value ?? ""}
-          required={inputOptions.required || false}
-          disabled={inputOptions.disabled || false}
-          readOnly={inputOptions.readOnly || false}
-          minLength={inputOptions.minLength || 2}
-          maxLength={inputOptions.maxLength || 100}
+          required={inputOptions.required ?? false}
+          disabled={inputOptions.disabled ?? false}
+          readOnly={inputOptions.readOnly ?? false}
+          minLength={inputOptions.minLength}
+          maxLength={inputOptions.maxLength}
           onChange={(e) => {
             inputOptions.onChange?.(e);
           }}
-
           onInput={(e) => {
             handleChange(e.target.value, inputOptions);
           }}
-
           onBlur={(e) => {
             inputOptions.onBlur?.(e);
           }}
-
           onFocus={inputOptions.onFocus}
-          autoFocus={inputOptions.focus || false}
+          autoFocus={inputOptions.focus ?? false}
           min={inputOptions.min}
-          stip={inputOptions.stip}
+          max={inputOptions.max}
+          step={inputOptions.step}
           ref={inputOptions.ref}
         />
 
-        <span
-          className={`${styles.statusMessage} `}
-        >
+        <span className={styles.statusMessage}>
           {statusMessage}
         </span>
+
         <span className={styles.icon}>
-          {inputOptions.type === "search" && <IoIosSearch size={24} />}
+          {inputOptions.type === "search" && (
+            <IoIosSearch size={24} />
+          )}
 
-          {inputOptions.type === "email" && <MdOutlineMailOutline size={24} />}
+          {inputOptions.type === "email" && (
+            <MdOutlineMailOutline size={24} />
+          )}
 
-          {inputOptions.type === "password" && showPassword &&
-            <FaRegEye className={styles.clicked} size={24} onClick={handleShowPassword} />
-          }
+          {inputOptions.type === "password" && showPassword && (
+            <FaRegEye
+              className={styles.clicked}
+              size={24}
+              onClick={handleShowPassword}
+            />
+          )}
 
-          {inputOptions.type === "password" && !showPassword &&
-            <FaRegEyeSlash className={styles.clicked} size={24} onClick={handleShowPassword} />
-          }
+          {inputOptions.type === "password" && !showPassword && (
+            <FaRegEyeSlash
+              className={styles.clicked}
+              size={24}
+              onClick={handleShowPassword}
+            />
+          )}
         </span>
-
-        {/* {inputOptions.type === "password" ? (
-          <span className={styles.iconPassword}>
-            {showPassword ? (
-              <FaRegEye size={24} onClick={() => handleShowPassword()} />
-            ) : (
-              <FaRegEyeSlash size={24} onClick={() => handleShowPassword()} />
-            )}
-          </span>
-        ) : (
-          ""
-        )} */}
       </div>
     </div>
   );
 }
 
-export function FieldSelectGroup({ label = {}, selectOptions = {} }) {
-
-  const {
-    statusMessage,
-    handleChange,
-  } = useFormLogic();
+export function FieldSelectGroup({
+  label = {},
+  selectOptions = {},
+}) {
+  const { statusMessage, handleChange } = useFormLogic();
 
   return (
-    <div className={`${styles.fieldSelectGroup} 
-    ${!statusMessage && selectOptions.value != "" ? styles.valid
-        : statusMessage && selectOptions.value != "" ? styles.inValid : ""
-      }`}>
+    <div
+      className={`${styles.fieldSelectGroup}
+        ${!statusMessage && selectOptions.value != ""
+          ? styles.valid
+          : statusMessage && selectOptions.value != ""
+            ? styles.inValid
+            : ""}
+      `}
+    >
       <div className={styles.fieldSelectGroupTop}>
         <label htmlFor={selectOptions.id}>{label.name}</label>
       </div>
 
       <div className={styles.fieldSelectGroupDown}>
         <select
-          className={selectOptions.valid ? styles.valid : styles.inValid}
+          className={
+            selectOptions.valid ? styles.valid : styles.inValid
+          }
           id={selectOptions.id}
-          value={selectOptions.value}
-          required={selectOptions.required}
+          value={selectOptions.value ?? ""}
+          required={selectOptions.required ?? false}
           onChange={(e) => {
             selectOptions.onChange?.(e);
             handleChange(e.target.value, selectOptions);
-          }
-          }
+          }}
         >
-
           <option value="" disabled>
             {selectOptions.startValue}
           </option>
+
           {selectOptions.selectList.map((option, i) => (
-            <option value={option.key} key={i}>
+            <option
+              value={option.key ?? option.value}
+              key={option.key ?? option.value ?? i}
+            >
               {option.label}
             </option>
           ))}
@@ -169,8 +181,11 @@ export function FieldSelectGroup({ label = {}, selectOptions = {} }) {
   );
 }
 
-export function Textarea({ label = {}, textAreaOptions = {}, classess }) {
-
+export function Textarea({
+  label = {},
+  textAreaOptions = {},
+  classess,
+}) {
   return (
     <div className={`${styles.textArea} ${classess}`}>
       <label htmlFor={textAreaOptions.id}>
@@ -180,29 +195,27 @@ export function Textarea({ label = {}, textAreaOptions = {}, classess }) {
       <textarea
         id={textAreaOptions.id}
         placeholder={textAreaOptions.placeholder}
-        onChange={
-          (e) => {
-            textAreaOptions.onChange?.(e)
-          }
-        }
-        required={textAreaOptions.required}
-        maxLength={textAreaOptions.maxLength || 1000}
-        minLength={textAreaOptions.minLength || 20}
+        value={textAreaOptions.value ?? ""}
+        onChange={(e) => {
+          textAreaOptions.onChange?.(e);
+        }}
+        required={textAreaOptions.required ?? false}
+        maxLength={textAreaOptions.maxLength}
+        minLength={textAreaOptions.minLength}
         disabled={textAreaOptions.disabled}
-      >
-        {textAreaOptions.value}
-      </textarea>
+      />
     </div>
-  )
-
+  );
 }
 
 export function Hint({ statusMessage, valid }) {
   return (
     <span
-      className={`${styles.statusMessage} ${valid ? styles.valid : styles.inValid}`}
+      className={`${styles.statusMessage} ${
+        valid ? styles.valid : styles.inValid
+      }`}
     >
       {statusMessage}
     </span>
-  )
+  );
 }

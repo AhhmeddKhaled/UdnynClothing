@@ -1,28 +1,16 @@
+
 import styles from "./AddOrder.module.css";
 import "./RealImagePicker.css";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
   HiOutlinePlus,
   HiOutlineArrowLeft,
-  HiOutlineClipboard,
 } from "react-icons/hi";
 
 import { useLanguage } from "../../../context/LanguageContext";
-
-import {
-  normalizePhone,
-  isValidPhone,
-  parseCustomerMessage,
-} from "./Parsecustomermessage.js";
-
-import {
-  findGovernorateOption,
-  getShippingFeeFor,
-} from "./Governorates.js";
-
 import { useOrdersLogic } from "../../../UI_Logic/OrdersLogic.jsx";
 
 import { useToast } from "../../../Components/Toast/Usetoast";
@@ -43,38 +31,20 @@ import {
 import Row from "../../../Components/Grid/Row";
 import Container from "../../../Components/Grid/Container";
 
-const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/orders`;
+import {
+  PAYMENT_METHODS,
+  PRICE_TYPES_LIST,
+} from "../../../services/OrdersServices";
 
-function getProductImageUrl(imagePath) {
-  if (!imagePath) return "";
-
-  const path = String(imagePath).trim();
-
-  if (/^(https?:\/\/|data:|blob:)/i.test(path)) {
-    return path;
-  }
-
-  return `${API_BASE_URL}/${path.replace(/^\/+/, "")}`;
-}
-
-function ProductImage({ imagePath, name, itemId, noImageText }) {
-  const [imageFailed, setImageFailed] = useState(false);
-
-  const imageUrl = getProductImageUrl(imagePath);
-
-  useEffect(() => {
-    setImageFailed(false);
-  }, [imageUrl]);
-
-  if (!imageUrl || imageFailed) {
+// Product image
+const ProductImage = ({
+  imagePath,
+  name,
+  noImageText,
+}) => {
+  if (!imagePath) {
     return (
-      <span
-        className={
-          styles["ao-product-image"] +
-          " " +
-          styles["ao-product-image-empty"]
-        }
-      >
+      <span className={styles["product-image-placeholder"]}>
         {noImageText}
       </span>
     );
@@ -82,17 +52,16 @@ function ProductImage({ imagePath, name, itemId, noImageText }) {
 
   return (
     <img
-      className={styles["ao-product-image"]}
-      src={imageUrl}
-      alt={name || `Item ${itemId || ""}`}
+      src={imagePath}
+      alt={name || ""}
       loading="lazy"
-      onError={() => setImageFailed(true)}
     />
   );
-}
+};
 
 export default function AddOrder() {
   const { t } = useLanguage();
+  const { toast, showToast, hideToast } = useToast();
 
   const logic = useOrdersLogic();
   const navigate = useNavigate();
@@ -135,24 +104,12 @@ export default function AddOrder() {
     showPassword,
     handleChange,
 
+    applyGovernorate,
+
     feedBack,
   } = logic;
 
   const [showProductResults, setShowProductResults] = useState(false);
-  const [rawMessage, setRawMessage] = useState("");
-  const [autofill, setAutofill] = useState({});
-  const [parseInfo, setParseInfo] = useState(null);
-
-  const pasteRef = useRef(null);
-
-  const { toast, showToast, hideToast } = useToast();
-
-  // Unified toast notification
-  const notifyToast = (message, status = "success") => {
-    showToast(message, status, {
-      title: t("toast", status),
-    });
-  };
 
   // Show feedback returned from OrdersLogic
   useEffect(() => {
@@ -163,156 +120,55 @@ export default function AddOrder() {
     });
   }, [feedBack, showToast, t]);
 
-  const priceTypes = [
-    t("addOrder", "retail"),
-    t("addOrder", "wholesale"),
-    t("addOrder", "offer"),
-  ];
+  // Focus and scroll to the field returned by backend
+  useEffect(() => {
+    if (!feedBack?.field) return;
 
-  const paymentMethods = [
-    { value: "cash", label: t("addOrder", "cash") },
-    { value: "cod", label: t("addOrder", "cod") },
-    { value: "credit", label: t("addOrder", "credit") },
-    {
-      value: "bank_transfer",
-      label: t("addOrder", "bankTransfer"),
-    },
-    {
-      value: "vodafone_cash",
-      label: t("addOrder", "vodafoneCash"),
-    },
-    { value: "wallet", label: t("addOrder", "wallet") },
-    { value: "card", label: t("addOrder", "card") },
-    { value: "other", label: t("addOrder", "other") },
-  ];
+    const timeoutId = window.setTimeout(() => {
+      let element = document.getElementById(feedBack.field);
 
-  const getFee = (governorate) =>
-    logic.getShippingFee?.(governorate) ??
-    getShippingFeeFor(governorate);
-
-  const clearMark = (field) =>
-    setAutofill((prev) =>
-      prev[field] ? { ...prev, [field]: undefined } : prev,
-    );
-
-  const applyGovernorate = (governorate) => {
-    updateFormField("governorate", governorate, "select");
-
-    const fee = governorate ? getFee(governorate) : null;
-
-    if (fee !== null && fee !== undefined) {
-      updateFormField("shippingCost", String(fee));
-    }
-  };
-
-  // Customer message extraction
-  const runExtraction = (text) => {
-    const raw = String(text ?? rawMessage).trim();
-
-    if (!raw) return;
-
-    const r = parseCustomerMessage(raw);
-    const marks = {};
-    const missing = [];
-
-    const fill = (field, value, label) => {
-      if (value) {
-        updateFormField(field, value);
-        marks[field] = "auto";
-      } else if (!String(form[field] ?? "").trim()) {
-        marks[field] = "review";
-        missing.push(label);
+      // If the exact quantity field was not found,
+      // try to locate it using the variant ID.
+      if (!element && feedBack.variantId) {
+        element = document.querySelector(
+          `[data-variant-id="${CSS.escape(
+            String(feedBack.variantId),
+          )}"]`,
+        );
       }
-    };
 
-    fill(
-      "customerName",
-      r.name,
-      t("addOrder", "customerName"),
-    );
+      // Fallback to the first available quantity field.
+      if (!element && feedBack.field.startsWith("ao-quantity")) {
+        element =
+          document.getElementById("ao-quantity") ||
+          document.querySelector("[data-order-item-quantity]");
+      }
 
-    fill(
-      "customerPhone",
-      r.phones[0],
-      t("addOrder", "customerPhone"),
-    );
+      if (!element) return;
 
-    fill(
-      "shippingAddress",
-      r.address,
-      t("addOrder", "shippingAddress"),
-    );
+      // If the selected element is a wrapper,
+      // find its actual input/select/textarea.
+      const focusElement =
+        element.matches("input, select, textarea, button")
+          ? element
+          : element.querySelector(
+              "input, select, textarea, button",
+            );
 
-    const option = findGovernorateOption(
-      r.govIndex,
-      governorates,
-    );
+      const target = focusElement || element;
 
-    if (option) {
-      applyGovernorate(option);
-      marks.governorate = "auto";
-    } else if (!form.governorate) {
-      marks.governorate = "review";
-      missing.push(t("addOrder", "governorate"));
-    }
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
 
-    const noteParts = [];
+      target.focus({
+        preventScroll: true,
+      });
+    }, 200);
 
-    if (r.notes) {
-      noteParts.push(r.notes);
-    }
-
-    if (r.phones[1]) {
-      noteParts.push(
-        `${t("addOrder", "secondPhone")}: ${r.phones[1]}`,
-      );
-    }
-
-    if (noteParts.length) {
-      updateFormField("customerNote", noteParts.join(" | "));
-      marks.customerNote = "auto";
-    }
-
-    const multipleNames = r.warnings.includes("multiple-names");
-
-    if (multipleNames) {
-      marks.customerName = "review";
-    }
-
-    setAutofill(marks);
-
-    setParseInfo({
-      statedTotal: r.statedTotal,
-      hints: r.hints,
-      missing,
-      multipleNames,
-    });
-
-    if (missing.length || multipleNames) {
-      notifyToast(
-        t("addOrder", "extractionWarning"),
-        "warning",
-      );
-    } else {
-      notifyToast(t("addOrder", "extractionSuccess"));
-    }
-  };
-
-  const pasteFromClipboard = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-
-      setRawMessage(text);
-      runExtraction(text);
-    } catch {
-      pasteRef.current?.focus();
-
-      notifyToast(
-        t("addOrder", "pasteManually"),
-        "warning",
-      );
-    }
-  };
+    return () => window.clearTimeout(timeoutId);
+  }, [feedBack]);
 
   // Select product and reset its previous variant
   const selectProduct = (product) => {
@@ -343,7 +199,10 @@ export default function AddOrder() {
     .filter((variant) => variant.color === form.color)
     .map((variant) => ({
       key: variant._id,
-      label: `${variant.size} (${t("addOrder", "stock")}: ${getStockForProduct(variant)})`,
+      label: `${variant.size} (${t(
+        "addOrder",
+        "stock",
+      )}: ${getStockForProduct(variant)})`,
     }));
 
   // Select color
@@ -367,90 +226,16 @@ export default function AddOrder() {
 
   // Reset form after creating order
   const resetPage = () => {
-    setRawMessage("");
-    setAutofill({});
-    setParseInfo(null);
     setShowProductResults(false);
 
     window.scrollTo({
       top: 0,
       behavior: "smooth",
     });
-
-    pasteRef.current?.focus();
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
-    const fail = (id, message) => {
-      notifyToast(message, "error");
-      document.getElementById(id)?.focus();
-    };
-
-    if (!form.customerName?.trim()) {
-      return fail(
-        "ao-name",
-        t("addOrder", "enterCustomerName"),
-      );
-    }
-
-    if (!isValidPhone(form.customerPhone)) {
-      return fail(
-        "ao-phone",
-        t("addOrder", "invalidPhone"),
-      );
-    }
-
-    if (!form.items?.length) {
-      return fail(
-        "add-order-product-search",
-        t("addOrder", "addAtLeastOneProduct"),
-      );
-    }
-
-    if (!form.governorate) {
-      return fail(
-        "ao-governorate",
-        t("addOrder", "selectGovernorate"),
-      );
-    }
-
-    if (!form.shippingAddress?.trim()) {
-      return fail(
-        "ao-address",
-        t("addOrder", "enterShippingAddress"),
-      );
-    }
-
-    if (
-      form.shippingCost === "" ||
-      !Number.isFinite(Number(form.shippingCost)) ||
-      Number(form.shippingCost) < 0
-    ) {
-      return fail(
-        "ao-shipping",
-        t("addOrder", "invalidShippingCost"),
-      );
-    }
-
-    const invalidItem = form.items.some(
-      (item) =>
-        !item.productId ||
-        !item.variantId ||
-        !Number.isInteger(Number(item.quantity)) ||
-        Number(item.quantity) < 1 ||
-        Number(item.quantity) > Number(item.availableStock),
-    );
-
-    if (invalidItem) {
-      notifyToast(
-        t("addOrder", "checkQuantities"),
-        "error",
-      );
-
-      return;
-    }
 
     const ok = await submitNewOrder(event);
 
@@ -459,11 +244,6 @@ export default function AddOrder() {
     // Success toast is handled by feedBack from OrdersLogic.
     resetPage();
   };
-
-  const totalDiff =
-    parseInfo?.statedTotal != null && form.items.length > 0
-      ? parseInfo.statedTotal - Number(estimatedTotal)
-      : null;
 
   return (
     <section className={styles["add-order-page"]}>
@@ -481,117 +261,22 @@ export default function AddOrder() {
         }
       />
 
-      <Tabs tabs={priceTypes} setValue={setUnitPrice} />
+      <Tabs
+        tabs={PRICE_TYPES_LIST(t)}
+        setValue={setUnitPrice}
+      />
 
       <Form onSubmit={handleSubmit} width="full">
         <div className={styles["orders-modal-content"]}>
-          {/* Customer Message */}
+
+          {/* Customer Details */}
           <Container classess={styles.container}>
             <Row classess={styles.containerHeader}>
               <h3 className={styles["orders-detail-title"]}>
-                {t("addOrder", "customerMessage")}
+                {t("addOrder", "customerDetails")}
               </h3>
             </Row>
 
-            <Row classess={styles.customerMessage}>
-              <div className={styles["ao-paste"]}>
-                <textarea
-                  ref={pasteRef}
-                  rows="4"
-                  value={rawMessage}
-                  onChange={(event) =>
-                    setRawMessage(event.target.value)
-                  }
-                  onPaste={(event) => {
-                    event.preventDefault();
-
-                    const text =
-                      event.clipboardData.getData("text");
-
-                    setRawMessage(text);
-                    runExtraction(text);
-                  }}
-                  disabled={addingOrder}
-                  aria-label={t("addOrder", "customerMessage")}
-                  placeholder={t("addOrder", "pastePlaceholder")}
-                />
-
-                <div className={styles["ao-paste-actions"]}>
-                  <button
-                    type="button"
-                    className={styles["orders-details-button"]}
-                    onClick={pasteFromClipboard}
-                    disabled={addingOrder}
-                  >
-                    <HiOutlineClipboard aria-hidden="true" />
-                    {t("addOrder", "paste")}
-                  </button>
-
-                  <button
-                    type="button"
-                    className={styles["orders-details-button"]}
-                    onClick={() => runExtraction()}
-                    disabled={addingOrder || !rawMessage.trim()}
-                  >
-                    {t("addOrder", "extractDetails")}
-                  </button>
-                </div>
-
-                {parseInfo && (
-                  <div className={styles["ao-paste-notes"]}>
-                    {parseInfo.missing.length > 0 ? (
-                      <p
-                        className={
-                          styles["ao-paste-note"] +
-                          " " +
-                          styles["is-warning"]
-                        }
-                      >
-                        {t("addOrder", "couldNotFind")}{" "}
-                        {parseInfo.missing.join(", ")}.{" "}
-                        {t("addOrder", "fillHighlightedFields")}
-                      </p>
-                    ) : (
-                      <p
-                        className={
-                          styles["ao-paste-note"] +
-                          " " +
-                          styles["is-ok"]
-                        }
-                      >
-                        {t("addOrder", "reviewExtractedDetails")}
-                      </p>
-                    )}
-
-                    {parseInfo.multipleNames && (
-                      <p
-                        className={
-                          styles["ao-paste-note"] +
-                          " " +
-                          styles["is-warning"]
-                        }
-                      >
-                        {t("addOrder", "multipleNamesWarning")}
-                      </p>
-                    )}
-
-                    {parseInfo.hints.length > 0 && (
-                      <div className={styles["ao-hints"]}>
-                        <span>
-                          {t("addOrder", "mentionedInMessage")}
-                        </span>
-
-                        {parseInfo.hints.map((hint) => (
-                          <em key={hint}>{hint}</em>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </Row>
-
-            {/* Customer Details */}
             <Row classess={styles.customerDetails}>
               <Row classess={styles.ordersFormGrid}>
                 <div>
@@ -602,7 +287,6 @@ export default function AddOrder() {
                     inputOptions={{
                       type: "text",
                       value: form.customerName,
-                      required: true,
                       disabled: addingOrder,
                       id: "ao-name",
                       placeholder: t(
@@ -628,14 +312,13 @@ export default function AddOrder() {
                     inputOptions={{
                       type: "tel",
                       value: form.customerPhone,
-                      required: true,
                       disabled: addingOrder,
                       id: "ao-phone",
                       placeholder: "01xxxxxxxxx",
                       onChange: (e) =>
                         updateFormField(
                           "customerPhone",
-                          normalizePhone(e.target.value),
+                          e.target.value,
                           "tel",
                         ),
                     }}
@@ -730,7 +413,7 @@ export default function AddOrder() {
                           }
                           onClick={() => selectProduct(product)}
                         >
-                          <span className={styles["ao-product-info"]}>
+                          <span className={styles["product-info"]}>
                             <ProductImage
                               imagePath={product.imagePath}
                               name={product.name}
@@ -741,24 +424,33 @@ export default function AddOrder() {
                               )}
                             />
 
-                            <span className={styles["ao-product-text"]}>
+                            <span className={styles["product-text"]}>
                               <strong>{product.name}</strong>
 
                               <small>
                                 {formatMoney(
-                                  getProductPrice(product, "retail"),
+                                  getProductPrice(
+                                    product,
+                                    "retail",
+                                  ),
                                 )}
                               </small>
                             </span>
                           </span>
 
-                          <small
-                            className={styles["ao-product-stock"]}
+                          <div
+                            className={styles["product-stock"]}
                           >
-                            {totalStock > 0
-                              ? `${t("addOrder", "stock")}: ${totalStock}`
-                              : t("addOrder", "outOfStock")}
-                          </small>
+                            {totalStock > 0 ? (
+                              <span className={styles.stock}>
+                                {totalStock}
+                              </span>
+                            ) : (
+                              <span className={styles.outStock}>
+                                0
+                              </span>
+                            )}
+                          </div>
                         </button>
                       );
                     })
@@ -826,9 +518,9 @@ export default function AddOrder() {
                   name: t("addOrder", "quantity"),
                 }}
                 inputOptions={{
+                  id: "ao-quantity",
                   type: "number",
                   value: form.quantity,
-                  required: true,
                   disabled: addingOrder,
                   min: 1,
                   step: 1,
@@ -933,6 +625,9 @@ export default function AddOrder() {
                               </button>
 
                               <input
+                                id={`ao-quantity-${item.variantId}`}
+                                data-variant-id={item.variantId}
+                                data-order-item-quantity="true"
                                 type="number"
                                 inputMode="numeric"
                                 aria-label={t(
@@ -943,7 +638,6 @@ export default function AddOrder() {
                                 max={max}
                                 step="1"
                                 value={item.quantity}
-                                required
                                 disabled={addingOrder}
                                 onChange={(event) =>
                                   changeItemQuantity(
@@ -1051,7 +745,6 @@ export default function AddOrder() {
                   value: form.governorate,
                   onChange: (e) => {
                     applyGovernorate(e.target.value);
-                    clearMark("governorate");
                   },
                   selectList: governorates,
                   startValue: t(
@@ -1076,7 +769,6 @@ export default function AddOrder() {
                       "shippingAddress",
                       e.target.value,
                     ),
-                  required: true,
                   disabled: addingOrder,
                   placeholder: t(
                     "addOrder",
@@ -1096,7 +788,6 @@ export default function AddOrder() {
                   id: "ao-shipping",
                   type: "number",
                   value: form.shippingCost,
-                  required: true,
                   disabled: addingOrder,
                   onChange: (e) =>
                     updateFormField(
@@ -1145,6 +836,7 @@ export default function AddOrder() {
                   name: t("addOrder", "paymentMethod"),
                 }}
                 selectOptions={{
+                  id: "ao-payment-method",
                   value: form.paymentMethod || "cash",
                   onChange: (e) =>
                     updateFormField(
@@ -1152,7 +844,7 @@ export default function AddOrder() {
                       e.target.value,
                       "select",
                     ),
-                  selectList: paymentMethods.map(
+                  selectList: PAYMENT_METHODS(t).map(
                     (method) => ({
                       value: method.value,
                       label: method.label,
@@ -1200,43 +892,6 @@ export default function AddOrder() {
             </div>
           </Container>
 
-          {/* Compare Extracted Total */}
-          {totalDiff !== null &&
-            (totalDiff === 0 ? (
-              <p
-                className={
-                  styles["ao-chip"] + " " + styles["is-ok"]
-                }
-              >
-                ✓ {t("addOrder", "matchesMessageTotal")} (
-                {formatMoney(parseInfo.statedTotal)})
-              </p>
-            ) : (
-              <p
-                className={
-                  styles["ao-chip"] +
-                  " " +
-                  styles["is-warning"]
-                }
-              >
-                ⚠ {t("addOrder", "messageTotalIs")}{" "}
-                {formatMoney(parseInfo.statedTotal)}{" "}
-                {t("addOrder", "butOrderTotalIs")}{" "}
-                {formatMoney(estimatedTotal)} (
-                {t("addOrder", "difference")}:{" "}
-                {formatMoney(Math.abs(totalDiff))}).{" "}
-                {t("addOrder", "checkProductsAndShipping")}
-              </p>
-            ))}
-
-          {formError && (
-            <p
-              className={styles["orders-form-error"]}
-              role="alert"
-            >
-              {formError}
-            </p>
-          )}
         </div>
 
         {/* Footer */}

@@ -38,7 +38,6 @@
 
 .icon {
   position: absolute;
-  right: 3%;
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
@@ -46,6 +45,14 @@
   .clicked {
     cursor: pointer;
   }
+}
+
+.form.rtl .icon {
+  left: 3%;
+}
+
+.form.ltr .icon {
+  right: 1%;
 }
 
 .iconPassword {
@@ -82,5 +89,4 @@ select {
     transition: var(--dur-fast) ease-in-out;
     color: var(--color-ink);
   }
-
 }

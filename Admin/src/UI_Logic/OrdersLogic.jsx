@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { authFetch, getRole, getUser } from "../services/UsersServices.js";
@@ -9,7 +8,7 @@ import useDeleteItem from "../Hooks/useDeleteItem.jsx";
 import useFormLogic from "./FormLogic.jsx";
 
 import {
-  validateOrderForm,
+  // validateOrderForm,
   getCustomerName,
   getCustomerPhone,
   getCustomerEmail,
@@ -26,6 +25,8 @@ import {
   readResponse,
   GOVERNORATES,
   EMPTY_FORM,
+  findGovernorateOption,
+  getShippingFeeFor,
 } from "../services/OrdersServices.js";
 
 import { useLanguage } from "../context/LanguageContext.jsx";
@@ -211,6 +212,16 @@ export function useOrdersLogic() {
     [handleChange],
   );
 
+  const applyGovernorate = (GOVERNORATES) => {
+    updateFormField("governorate", GOVERNORATES, "select");
+
+    const fee = getShippingFeeFor(GOVERNORATES, t);
+
+    if (fee !== null && fee !== undefined) {
+      updateFormField("shippingCost", String(fee));
+    }
+  };
+
   // Attach actual image using variantId
   const setItemRealImage = useCallback((variantId, file) => {
     setForm((current) => ({
@@ -244,88 +255,50 @@ export function useOrdersLogic() {
       shippingAddress,
       governorate,
       customerNote = "",
-      shippingCost = 0,
-      paymentMethod = "cash",
+      shippingCost = "",
+      paymentMethod = "",
     }) => {
       setAddingOrder(true);
       setError("");
       setSuccessMessage("");
+      setFeedBack({
+        message: "",
+        status: "",
+      });
 
       try {
-        if (typeof customerName !== "string" || !customerName.trim()) {
-          throw new Error("Customer name is required.");
-        }
-
-        if (typeof customerPhone !== "string" || !customerPhone.trim()) {
-          throw new Error("Customer phone is required.");
-        }
-
-        if (
-          typeof shippingAddress !== "string" ||
-          !shippingAddress.trim()
-        ) {
-          throw new Error("Shipping address is required.");
-        }
-
-        if (!Array.isArray(items) || items.length === 0) {
-          throw new Error("Please add at least one product.");
-        }
-
-        const parsedShippingCost = Number(shippingCost);
-
-        if (
-          !Number.isFinite(parsedShippingCost) ||
-          parsedShippingCost < 0
-        ) {
-          throw new Error("Shipping cost must be zero or greater.");
-        }
-
-        const allowedPaymentMethods = [
-          "cash",
-          "cod",
-          "credit",
-          "bank_transfer",
-          "vodafone_cash",
-          "wallet",
-          "card",
-          "other",
-        ];
-
-        if (!allowedPaymentMethods.includes(paymentMethod)) {
-          throw new Error("Invalid payment method.");
-        }
-
-        const orderItems = items.map((item) => {
-          if (!item.productId || !item.variantId) {
-            throw new Error(
-              `Product or variant ID is missing for ${item.name}.`,
-            );
-          }
-
-          return {
-            productId: String(item.productId),
-            variantId: String(item.variantId),
-            quantity: Number(item.quantity),
-            priceType: String(item.priceType || "")
+        // Prepare items without frontend validation.
+        // Backend is responsible for validating all submitted data.
+        const orderItems = (Array.isArray(items) ? items : []).map(
+          (item) => ({
+            productId: String(item.productId ?? ""),
+            variantId: String(item.variantId ?? ""),
+            quantity: item.quantity ?? "",
+            priceType: String(item.priceType ?? "")
               .trim()
               .toLowerCase(),
-          };
-        });
+          }),
+        );
 
         const formData = new FormData();
 
-        formData.append("customerName", customerName.trim());
-        formData.append("customerPhone", customerPhone.trim());
-        formData.append("governorate", governorate);
-        formData.append("shippingAddress", shippingAddress.trim());
-        formData.append("customerNote", customerNote.trim());
-        formData.append("shippingCost", String(parsedShippingCost));
-        formData.append("paymentMethod", paymentMethod);
+        // Send original values, including empty values.
+        formData.append("customerName", customerName ?? "");
+        formData.append("customerPhone", customerPhone ?? "");
+        formData.append("governorate", governorate ?? "");
+        formData.append("shippingAddress", shippingAddress ?? "");
+        formData.append("customerNote", customerNote ?? "");
+        formData.append("shippingCost", shippingCost ?? "");
+        formData.append("paymentMethod", paymentMethod ?? "");
 
         formData.append("items", JSON.stringify(orderItems));
 
-        items.forEach((item) => {
-          if (item.realImageFile instanceof File) {
+        // Attach actual product images when available.
+        (Array.isArray(items) ? items : []).forEach((item) => {
+          if (
+            typeof File !== "undefined" &&
+            item.realImageFile instanceof File
+          ) {
             formData.append(
               `itemImage_${item.variantId}`,
               item.realImageFile,
@@ -334,6 +307,7 @@ export function useOrdersLogic() {
           }
         });
 
+        // Send request to backend.
         const response = await authFetch("/api/orders", {
           method: "POST",
           body: formData,
@@ -356,10 +330,21 @@ export function useOrdersLogic() {
       } catch (err) {
         setError(err.message || "Unable to create order.");
 
-        // Error toast from backend code
-        if (err.status || err.data?.code) {
-          setFeedBack(getFeedback(err, t));
-        }
+        const feedback =
+          err.status || err.data?.code
+            ? getFeedback(err, t)
+            : {
+                message: t("feedback", "generalError"),
+                status: "error",
+              };
+
+        const errorTarget = getOrderErrorTarget(err);
+
+        setFeedBack({
+          ...feedback,
+          field: errorTarget.field,
+          variantId: errorTarget.variantId,
+        });
 
         throw err;
       } finally {
@@ -717,13 +702,6 @@ export function useOrdersLogic() {
     async (event) => {
       event?.preventDefault?.();
 
-      const validationError = validateOrderForm(form, t);
-
-      if (validationError) {
-        setFormError(validationError);
-        return false;
-      }
-
       setFormError("");
 
       try {
@@ -734,8 +712,8 @@ export function useOrdersLogic() {
           shippingAddress: form.shippingAddress,
           governorate: form.governorate,
           customerNote: form.customerNote,
-          shippingCost: Number(form.shippingCost),
-          paymentMethod: form.paymentMethod || "cash",
+          shippingCost: form.shippingCost,
+          paymentMethod: form.paymentMethod,
         });
 
         setShowAddOrder(false);
@@ -743,14 +721,12 @@ export function useOrdersLogic() {
 
         return true;
       } catch (err) {
-        setFormError(
-          err.message || "Could not create this order.",
-        );
+        setFormError(err.message || "Could not create this order.");
 
         return false;
       }
     },
-    [form, addOrder, t],
+    [form, addOrder],
   );
 
   const clearFilters = useCallback(() => {
@@ -842,6 +818,120 @@ export function useOrdersLogic() {
     [deleteItem, refreshOrders],
   );
 
+  // Determine which field should receive focus after a backend validation error.
+  function getOrderErrorTarget(error) {
+    const data = error?.data || {};
+    const firstError = Array.isArray(data.errors)
+      ? data.errors[0]
+      : null;
+
+    const code = String(data.code || "").toUpperCase();
+
+    const variantId =
+      data.variantId ||
+      data.details?.variantId ||
+      firstError?.variantId ||
+      firstError?.details?.variantId ||
+      firstError?.meta?.variantId ||
+      null;
+
+    const backendField =
+      data.field ||
+      firstError?.field ||
+      firstError?.path ||
+      firstError?.param ||
+      null;
+
+    const fieldMap = {
+      customerName: "ao-name",
+      customer_name: "ao-name",
+      name: "ao-name",
+
+      customerPhone: "ao-phone",
+      customer_phone: "ao-phone",
+      phone: "ao-phone",
+
+      governorate: "ao-governorate",
+
+      shippingAddress: "ao-address",
+      shipping_address: "ao-address",
+      address: "ao-address",
+
+      customerNote: "note",
+      customer_note: "note",
+      note: "note",
+
+      shippingCost: "ao-shipping",
+      shipping_cost: "ao-shipping",
+
+      paymentMethod: "ao-payment-method",
+      payment_method: "ao-payment-method",
+
+      quantity: variantId
+        ? `ao-quantity-${variantId}`
+        : "ao-quantity",
+
+      product: "add-order-product-search",
+      productId: "add-order-product-search",
+      product_id: "add-order-product-search",
+      variantId: "add-order-product-search",
+      variant_id: "add-order-product-search",
+      items: "add-order-product-search",
+    };
+
+    // If the backend sends a field name, prefer it over the error code.
+    if (backendField) {
+      const mappedField = fieldMap[backendField];
+
+      return {
+        field: mappedField || backendField,
+        variantId,
+      };
+    }
+
+    const quantityErrorCodes = [
+      "INVALID_ITEM_QUANTITY",
+      "INVALID_COMBINED_QUANTITY",
+      "INSUFFICIENT_STOCK",
+      "CONFLICTING_VARIANT_DATA",
+    ];
+
+    if (quantityErrorCodes.includes(code)) {
+      return {
+        field: variantId
+          ? `ao-quantity-${variantId}`
+          : "ao-quantity",
+        variantId,
+      };
+    }
+
+    const errorFields = {
+      INVALID_CUSTOMER_NAME: "ao-name",
+      INVALID_CUSTOMER_PHONE: "ao-phone",
+      INVALID_GOVERNORATE: "ao-governorate",
+      INVALID_SHIPPING_ADDRESS: "ao-address",
+      INVALID_CUSTOMER_NOTE: "note",
+      INVALID_SHIPPING_COST: "ao-shipping",
+      INVALID_PAYMENT_METHOD: "ao-payment-method",
+
+      ORDER_ITEMS_REQUIRED: "add-order-product-search",
+      INVALID_ORDER_ITEMS_FORMAT: "add-order-product-search",
+      TOO_MANY_ORDER_ITEMS: "add-order-product-search",
+      INVALID_PRODUCT_ID: "add-order-product-search",
+      INVALID_VARIANT_ID: "add-order-product-search",
+      INVALID_PRICE_TYPE: "add-order-product-search",
+      INVALID_PRODUCT_PRICE: "add-order-product-search",
+      PRODUCT_UNAVAILABLE: "add-order-product-search",
+      VARIANT_NOT_FOUND: "add-order-product-search",
+      IMAGE_VARIANT_NOT_IN_ORDER: "add-order-product-search",
+    };
+
+    return {
+      field: errorFields[code] || null,
+      variantId,
+    };
+  }
+
   return {
     statuses: statusOptions,
 
@@ -917,6 +1007,10 @@ export function useOrdersLogic() {
     getCustomerEmail,
     getItemCount,
     getItemName,
+
+    applyGovernorate,
+    findGovernorateOption,
+    getShippingFeeFor,
 
     getProductPrice,
     getStockForProduct,
