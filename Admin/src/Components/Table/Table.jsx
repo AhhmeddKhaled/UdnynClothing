@@ -34,9 +34,8 @@ export default function Table({
 
   return (
     <table
-      className={`${styles.table} ${classess} ${
-        language === "ar" ? styles.rtl : styles.ltr
-      }`}
+      className={`${styles.table} ${classess} ${language === "ar" ? styles.rtl : styles.ltr
+        }`}
     >
       <thead>
         <tr>
@@ -66,7 +65,11 @@ export default function Table({
           return (
             <tr
               key={item._id ?? item.itemId}
-              onClick={() => onClick?.(item._id)}
+              onClick={() => {
+                onClick?.(item._id)
+
+              }
+              }
             >
               <td className={styles.productSelect}>
                 <input

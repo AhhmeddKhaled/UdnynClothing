@@ -3,14 +3,14 @@ const API_URL = import.meta.env.VITE_API_URL;
 /*######################
     Start Orders Data
 ########################*/
-export const STATUSES = [
-  "pending",
-  "confirmed",
-  "preparing",
-  "shipping",
-  "delivered",
-  "cancelled",
-  "returned",
+export const STATUSES = (t) => [
+  { key: "pending", value: t("orders", "pending") },
+  { key: "confirmed", value: t("orders", "confirmed") },
+  { key: "preparing", value: t("orders", "preparing") },
+  { key: "shipping", value: t("orders", "shipping") },
+  { key: "delivered", value: t("orders", "delivered") },
+  { key: "cancelled", value: t("orders", "cancelled") },
+  { key: "returned", value: t("orders", "returned") },
 ];
 
 export const GOVERNORATES = (t) => [

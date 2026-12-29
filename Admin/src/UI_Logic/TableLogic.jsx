@@ -1,9 +1,14 @@
-
 import { useRef, useState, useCallback } from "react";
+
 import OrderStatus from "../Components/OrderStatus/OrderStatus";
 import ProductStatus from "../Components/ProductStatus/ProductStatus";
+
 import { formatID, formatMoney } from "../services/OrdersServices.js";
 import { useLanguage } from "../context/LanguageContext";
+
+import styles from "../Components/Table/Table.module.css";
+
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 export default function useTableLogic(tableBody) {
     const { language } = useLanguage();
@@ -65,7 +70,11 @@ export default function useTableLogic(tableBody) {
 
         const normalizedKey = key.toLowerCase();
 
-        // Format specific date fields
+        // Keep status as an object
+        if (normalizedKey === "status") {
+            return value;
+        }
+
         const dateFields = ["createdat", "invoicedate"];
 
         if (dateFields.includes(normalizedKey)) {
@@ -139,9 +148,10 @@ export default function useTableLogic(tableBody) {
         switch (key) {
             case "status":
                 return (
-                    <OrderStatus status={formattedValue} change={false}>
-                        {formattedValue}
-                    </OrderStatus>
+                    <OrderStatus
+                        status={formattedValue}
+                        change={false}
+                    />
                 );
 
             case "_id":

@@ -48,7 +48,7 @@ const NAV_ITEMS = [
   },
   {
     path: "/purchases",
-    labelKey: "Purchases",
+    labelKey: "purchases",
     icon: <CiShoppingCart size={20} />,
   },
   {

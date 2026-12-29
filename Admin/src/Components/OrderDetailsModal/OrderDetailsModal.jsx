@@ -1,7 +1,10 @@
+
 import { useState, useEffect } from "react";
 import "./OrderDetailsModal.css";
+
 import OrderItemImage from "./OrderItemImage.jsx";
 import OrderStatus from "../OrderStatus/OrderStatus.jsx";
+import ChangeOrderStatus from "./ChangeOrderStatus/ChangeOrderStatus.jsx";
 
 import { MdOutlineProductionQuantityLimits } from "react-icons/md";
 import { TbBrandCashapp } from "react-icons/tb";
@@ -10,9 +13,6 @@ import { BsTelephone } from "react-icons/bs";
 import { RiGovernmentLine } from "react-icons/ri";
 import { SiNamecheap } from "react-icons/si";
 import { FaRegAddressCard } from "react-icons/fa";
-import ChangeOrderStatus from "./ChangeOrderStatus/ChangeOrderStatus.jsx";
-
-import Button from "../Button/Button";
 
 export default function OrderDetailsModal({ order, logic }) {
   const [orderStatus, setOrderStatus] = useState(order?.status);
@@ -25,12 +25,10 @@ export default function OrderDetailsModal({ order, logic }) {
 
   const {
     setSelectedOrder,
-
     changeOrderStatus,
     setChangeOderStatus,
     getCustomerName,
     getCustomerPhone,
-    getCustomerEmail,
     getItemName,
     getItemLineTotal,
     getOrderSubtotal,
@@ -38,13 +36,19 @@ export default function OrderDetailsModal({ order, logic }) {
     getOrderTotal,
     formatMoney,
     formatDate,
-    statuses,
   } = logic;
 
   const onCloseOrder = () => setSelectedOrder(null);
 
-  const onCloseChangeOrder = () => setChangeOderStatus(!changeOrderStatus)
+  const onCloseChangeOrder = () =>
+    setChangeOderStatus(!changeOrderStatus);
 
+  // Update modal and main table immediately
+  const handleStatusUpdated = (newStatus) => {
+    setOrderStatus(newStatus);
+
+    logic.updateOrderStatus(order._id, newStatus);
+  };
 
   return (
     <div className="orders-modal-backdrop">
@@ -57,7 +61,6 @@ export default function OrderDetailsModal({ order, logic }) {
         <header className="orders-modal-header">
           <div className="orders-modal-header-top">
             <span className="orders-eyebrow">ORDER DETAILS</span>
-
           </div>
 
           <div className="orders-modal-header-bottom">
@@ -66,22 +69,21 @@ export default function OrderDetailsModal({ order, logic }) {
             </h2>
 
             <div className="orders-modal-header-status">
-
               <OrderStatus
                 status={orderStatus}
                 change
                 onClose={onCloseChangeOrder}
               />
 
-              {changeOrderStatus &&
+              {changeOrderStatus && (
                 <ChangeOrderStatus
                   status={orderStatus}
                   id={order._id}
-                  onStatusUpdated={setOrderStatus}
+                  onStatusUpdated={handleStatusUpdated}
                   onClose={onCloseChangeOrder}
                   setFeedBack={logic.setFeedBack}
-                />}
-
+                />
+              )}
             </div>
 
             <div className="orders-modal-header-date">
@@ -100,23 +102,30 @@ export default function OrderDetailsModal({ order, logic }) {
 
             <div className="orders-detail-grid-phone">
               <BsTelephone />
-              <strong>{getCustomerPhone(order) || "Not available"}</strong>
+              <strong>
+                {getCustomerPhone(order) || "Not available"}
+              </strong>
             </div>
 
             <div className="orders-detail-grid-governorate">
               <RiGovernmentLine />
-              <strong>{order.governorate || "Not specified"}</strong>
+              <strong>
+                {order.governorate || "Not specified"}
+              </strong>
             </div>
 
             <div className="orders-detail-grid-address">
               <FaRegAddressCard />
               <strong>
-                {order.shippingAddress || "No shipping address provided"}
+                {order.shippingAddress ||
+                  "No shipping address provided"}
               </strong>
             </div>
           </div>
 
-          <h3 className="orders-detail-section-title">Order items</h3>
+          <h3 className="orders-detail-section-title">
+            Order items
+          </h3>
 
           <div className="orders-detail-items">
             {(order.items || []).map((item, index) => (
@@ -130,6 +139,7 @@ export default function OrderDetailsModal({ order, logic }) {
 
                 <div className="orders-detail-item-info">
                   <strong>{getItemName(item)}</strong>
+
                   <span className="orders-detail-item-info-quantity">
                     <MdOutlineProductionQuantityLimits size={16} />
                     {item.quantity || 0}
@@ -163,7 +173,9 @@ export default function OrderDetailsModal({ order, logic }) {
             <strong>{formatMoney(getOrderTotal(order))}</strong>
           </div>
 
-          <h3 className="orders-detail-section-title">Customer note</h3>
+          <h3 className="orders-detail-section-title">
+            Customer note
+          </h3>
 
           <p>{order.customerNote || "No customer note."}</p>
         </div>

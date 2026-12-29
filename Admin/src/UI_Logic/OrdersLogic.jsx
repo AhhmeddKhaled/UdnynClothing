@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { authFetch, getRole, getUser } from "../services/UsersServices.js";
@@ -8,7 +9,6 @@ import useDeleteItem from "../Hooks/useDeleteItem.jsx";
 import useFormLogic from "./FormLogic.jsx";
 
 import {
-  // validateOrderForm,
   getCustomerName,
   getCustomerPhone,
   getCustomerEmail,
@@ -27,6 +27,7 @@ import {
   EMPTY_FORM,
   findGovernorateOption,
   getShippingFeeFor,
+  STATUSES,
 } from "../services/OrdersServices.js";
 
 import { useLanguage } from "../context/LanguageContext.jsx";
@@ -49,16 +50,6 @@ export function useOrdersLogic() {
     { key: "delivered", label: t("orders", "delivered") },
     { key: "cancelled", label: t("orders", "cancelled") },
     { key: "returned", label: t("orders", "returned") },
-  ];
-
-  const ORDER_STATUS_KEYS = [
-    "pending",
-    "confirmed",
-    "preparing",
-    "shipping",
-    "delivered",
-    "cancelled",
-    "returned",
   ];
 
   const userRole = getRole();
@@ -133,6 +124,52 @@ export function useOrdersLogic() {
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [formError, setFormError] = useState("");
 
+  // Update order status immediately in the main orders state
+  const updateOrderStatus = useCallback(
+    (orderId, newStatus) => {
+      const normalizedId = String(orderId);
+
+      setOrders((currentData) => {
+        if (Array.isArray(currentData)) {
+          return currentData.map((order) =>
+            String(order._id) === normalizedId
+              ? { ...order, status: newStatus }
+              : order,
+          );
+        }
+
+        if (Array.isArray(currentData?.orders)) {
+          return {
+            ...currentData,
+            orders: currentData.orders.map((order) =>
+              String(order._id) === normalizedId
+                ? { ...order, status: newStatus }
+                : order,
+            ),
+          };
+        }
+
+        return currentData;
+      });
+
+      // Keep the selected order in the modal synchronized too
+      setSelectedOrder((currentOrder) => {
+        if (
+          !currentOrder ||
+          String(currentOrder._id) !== normalizedId
+        ) {
+          return currentOrder;
+        }
+
+        return {
+          ...currentOrder,
+          status: newStatus,
+        };
+      });
+    },
+    [setOrders],
+  );
+
   // Clear old success message
   useEffect(() => {
     if (!successMessage) return;
@@ -143,30 +180,6 @@ export function useOrdersLogic() {
 
     return () => window.clearTimeout(timeoutId);
   }, [successMessage]);
-
-  const getStatusLabel = (status) => {
-    const statusMap = {
-      pending: "pending",
-      confirmed: "confirmed",
-      preparing: "preparing",
-      shipping: "shipping",
-      delivered: "delivered",
-      cancelled: "cancelled",
-      returned: "returned",
-
-      "قيد الانتظار": "pending",
-      "مؤكد": "confirmed",
-      "جاري التجهيز": "preparing",
-      "قيد الشحن": "shipping",
-      "تم التسليم": "delivered",
-      "ملغي": "cancelled",
-      "مرتجع": "returned",
-    };
-
-    const key = statusMap[status?.trim()?.toLowerCase()];
-
-    return key ? t("orders", key) : status;
-  };
 
   const filteredOrdersByModerator = () => {
     if (userRole === "admin") {
@@ -267,8 +280,6 @@ export function useOrdersLogic() {
       });
 
       try {
-        // Prepare items without frontend validation.
-        // Backend is responsible for validating all submitted data.
         const orderItems = (Array.isArray(items) ? items : []).map(
           (item) => ({
             productId: String(item.productId ?? ""),
@@ -282,7 +293,6 @@ export function useOrdersLogic() {
 
         const formData = new FormData();
 
-        // Send original values, including empty values.
         formData.append("customerName", customerName ?? "");
         formData.append("customerPhone", customerPhone ?? "");
         formData.append("governorate", governorate ?? "");
@@ -293,7 +303,6 @@ export function useOrdersLogic() {
 
         formData.append("items", JSON.stringify(orderItems));
 
-        // Attach actual product images when available.
         (Array.isArray(items) ? items : []).forEach((item) => {
           if (
             typeof File !== "undefined" &&
@@ -307,7 +316,6 @@ export function useOrdersLogic() {
           }
         });
 
-        // Send request to backend.
         const response = await authFetch("/api/orders", {
           method: "POST",
           body: formData,
@@ -315,7 +323,6 @@ export function useOrdersLogic() {
 
         const responseData = await readResponse(response);
 
-        // Success toast
         setFeedBack(
           getFeedback(
             {
@@ -357,9 +364,9 @@ export function useOrdersLogic() {
   const statusCounts = () => {
     const counts = { all: orders.length };
 
-    for (const status of ORDER_STATUS_KEYS) {
-      counts[status] = orders.filter(
-        (order) => order.status === status,
+    for (const status of STATUSES(t)) {
+      counts[status.key] = orders.filter(
+        (order) => order.status === status.key,
       ).length;
     }
 
@@ -426,11 +433,6 @@ export function useOrdersLogic() {
       );
   };
 
-  const translatedOrders = filteredOrders().map((order) => ({
-    ...order,
-    status: getStatusLabel(order.status),
-  }));
-
   // Search products
   const filteredProducts = () => {
     const query = (form.productSearch || "")
@@ -450,6 +452,26 @@ export function useOrdersLogic() {
       );
     });
   };
+
+  const getStatusLabel = (status) => {
+    const normalizedStatus = status?.trim()?.toLowerCase();
+
+    const statusItem = STATUSES(t).find(
+      (item) => item.key === normalizedStatus,
+    );
+
+    return (
+      statusItem || {
+        key: normalizedStatus,
+        value: status || "--",
+      }
+    );
+  };
+
+  const translatedOrders = filteredOrders().map((order) => ({
+    ...order,
+    status: getStatusLabel(order.status),
+  }));
 
   // Selected product
   const selectedProduct = useMemo(
@@ -879,7 +901,6 @@ export function useOrdersLogic() {
       items: "add-order-product-search",
     };
 
-    // If the backend sends a field name, prefer it over the error code.
     if (backendField) {
       const mappedField = fieldMap[backendField];
 
@@ -963,6 +984,9 @@ export function useOrdersLogic() {
 
     changeOrderStatus,
     setChangeOderStatus,
+
+    // Expose the immediate status updater
+    updateOrderStatus,
 
     clearFilters,
     hasActiveFilters,

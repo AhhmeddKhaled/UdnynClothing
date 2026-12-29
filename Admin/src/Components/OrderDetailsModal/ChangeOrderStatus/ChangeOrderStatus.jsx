@@ -1,6 +1,8 @@
 
 import "./ChangeOrderStatus.css";
 
+import { useEffect, useState } from "react";
+
 import {
   STATUSES,
   StatusTransitions,
@@ -21,6 +23,15 @@ export default function ChangeOrderStatus({
 }) {
   const { t } = useLanguage();
 
+  const originalStatus =
+    typeof status === "object" ? status?.key : status;
+
+  const [currentStatus, setCurrentStatus] = useState(originalStatus);
+
+  useEffect(() => {
+    setCurrentStatus(originalStatus);
+  }, [originalStatus]);
+
   const { updateData, loading } = useUpdateData(
     "/api/orders",
     setFeedBack,
@@ -34,6 +45,12 @@ export default function ChangeOrderStatus({
   ) => {
     if (isCurrentStatus || !canTransitions || loading) return;
 
+    const previousStatus = currentStatus;
+
+    // تحديث الواجهة فورًا
+    setCurrentStatus(newStatus);
+    onStatusUpdated?.(newStatus);
+
     try {
       const result = await updateData(
         `${id}/status`,
@@ -44,10 +61,17 @@ export default function ChangeOrderStatus({
       );
 
       if (result) {
-        onStatusUpdated?.(newStatus);
-        onClose();
+        onClose?.();
+      } else {
+        // الرجوع للحالة القديمة لو لم يتم التحديث
+        setCurrentStatus(previousStatus);
+        onStatusUpdated?.(previousStatus);
       }
     } catch (err) {
+      // الرجوع للحالة القديمة عند فشل الطلب
+      setCurrentStatus(previousStatus);
+      onStatusUpdated?.(previousStatus);
+
       console.error("Update order status failed:", err);
     }
   };
@@ -61,25 +85,25 @@ export default function ChangeOrderStatus({
       </div>
 
       <ul className="change-order-status-items">
-        {STATUSES.map((st) => {
+        {STATUSES(t).map((st) => {
           const { isCurrentStatus, canTransitions } =
             StatusTransitions({
-              status,
-              currentStatus: st,
+              status: currentStatus,
+              currentStatus: st.key,
             });
 
           return (
             <li
               className={`
                 change-order-status-item
-                change-order-status-item-${st}
-                ${status === st ? "currentStatus" : "disabled"}
+                change-order-status-item-${st.key}
+                ${currentStatus === st.key ? "currentStatus" : "disabled"}
                 ${canTransitions ? "transition" : "notTransition"}
               `}
-              key={st}
+              key={st.key}
               onClick={() =>
                 handleStatusChange(
-                  st,
+                  st.key,
                   isCurrentStatus,
                   canTransitions,
                 )
@@ -91,7 +115,9 @@ export default function ChangeOrderStatus({
 
               <div className="change-order-status-item-text">
                 <span className="change-order-status-item-text-status">
-                  {loading && canTransitions ? "Loading..." : st}
+                  {loading && canTransitions
+                    ? "Loading..."
+                    : st.value}
                 </span>
 
                 <span className="change-order-status-item-text-des">
@@ -104,7 +130,7 @@ export default function ChangeOrderStatus({
                 </span>
               </div>
 
-              {st === status && (
+              {st.key === currentStatus && (
                 <span className="arrow">
                   <HiArrowLongRight />
                 </span>
