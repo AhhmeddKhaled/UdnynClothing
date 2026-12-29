@@ -5,6 +5,7 @@
   grid-template-areas: "text ... action";
   color: var(--color-ink);
   margin-bottom: var(--space-8);
+  align-items: flex-end;
 }
 
 .headerText {

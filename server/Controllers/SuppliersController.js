@@ -1,4 +1,5 @@
 const Supplier = require("../Models/Supplier");
+const { sendError } = require("../utilis/ordersUtilis");
 
 // Get All Suppliers
 async function getSuppliers(req, res, next) {
@@ -41,10 +42,12 @@ async function createSupplier(req, res, next) {
     const { name, phone, email, address, notes } = req.body;
 
     if (!name?.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: "اسم المورد مطلوب",
-      });
+      return sendError(
+          res,
+          400,
+          "NAME_EMPTY",
+          "The name field cannot be left blank.",
+        );
     }
 
     const supplier = await Supplier.create({

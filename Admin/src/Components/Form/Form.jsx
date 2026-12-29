@@ -15,9 +15,8 @@ export function Form({
   onSubmit,
   width,
   classess,
-  openClosed = false,
 }) {
-  const [openForm, setOpenForm] = useState(true);
+
   const { language } = useLanguage();
 
   return (
@@ -43,14 +42,21 @@ export function FieldInputGroup({
   handleShowPassword,
   showPassword,
 }) {
+
+  const { language } = useLanguage();
   const { statusMessage, handleChange } = useFormLogic();
+
 
   return (
     <div className={`${styles.fieldInputGroup} ${classess}`}>
-      <div className={styles.fieldInputGroupTop}>
-        <label htmlFor={inputOptions.id}>{label.name}</label>
-        {note && <span>{note}</span>}
-      </div>
+
+
+      {Object.keys(label).length > 0 &&
+        <div className={styles.fieldInputGroupTop}>
+          <label htmlFor={inputOptions.id}>{label.name}</label>
+          {note && <span>{note}</span>}
+        </div>
+      }
 
       <div className={styles.fieldInputGroupDown}>
         <input
@@ -100,7 +106,7 @@ export function FieldInputGroup({
           {statusMessage}
         </span>
 
-        <span className={styles.icon}>
+        <span className={`${styles.icon} ${language === "ar" ? styles.rtl : styles.ltr}`} >
           {inputOptions.type === "search" && (
             <IoIosSearch size={24} />
           )}
@@ -211,9 +217,8 @@ export function Textarea({
 export function Hint({ statusMessage, valid }) {
   return (
     <span
-      className={`${styles.statusMessage} ${
-        valid ? styles.valid : styles.inValid
-      }`}
+      className={`${styles.statusMessage} ${valid ? styles.valid : styles.inValid
+        }`}
     >
       {statusMessage}
     </span>

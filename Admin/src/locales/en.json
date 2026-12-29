@@ -236,6 +236,22 @@
         "received": "Received",
         "cancelled": "Cancelled"
     },
+    "suppliers": 
+    {
+        "pageTitle": "Suppliers",
+        "pageSubTitle": "Manage supplier information, track balances, and keep contact details organized",
+        "addSupplier": "Add Supplier",
+        "name": "Supplier Name",
+        "phone": "Phone Number",
+        "address": "Address",
+        "openingBalance": "Opening Balance",
+        "notes": "Notes",
+        "status": "Status",
+        "createdAt": "Created At",
+        "searchSuppliers": "Search suppliers",
+
+        "nameEmpty": "The name field cannot be left blank."
+    },
     "orders": 
     {
         "title": "Orders",

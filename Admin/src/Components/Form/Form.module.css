@@ -47,12 +47,12 @@
   }
 }
 
-.form.rtl .icon {
-  left: 3%;
+.icon.rtl {
+  left: 2%;
 }
 
-.form.ltr .icon {
-  right: 1%;
+.icon.ltr  {
+  right: 2%;
 }
 
 .iconPassword {

@@ -128,7 +128,9 @@ textarea:focus-visible {
 input[type="submit"] {
   background-color: var(--color-accent);
   color: var(--color-paper);
+  font-size: var(--text-lg);
   font-weight: bold;
+  text-transform: capitalize;
 }
 
 a:disabled {

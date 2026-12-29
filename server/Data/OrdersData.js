@@ -8,6 +8,17 @@ const VALID_STATUSES = [
   "returned",
 ];
 
+const ALLOWED_PAYMENT_METHODS = [
+  "cash",
+  "cod",
+  "credit",
+  "bank_transfer",
+  "vodafone_cash",
+  "wallet",
+  "card",
+  "other",
+];
+
 const EGYPTIAN_GOVERNORATES = [
   "cairo",
   "giza",
@@ -36,7 +47,6 @@ const EGYPTIAN_GOVERNORATES = [
   "redSea",
 ];
 
-
 const ALLOWED_TRANSITIONS = {
   pending: ["confirmed", "cancelled"],
   confirmed: ["preparing", "cancelled"],
@@ -51,4 +61,5 @@ module.exports = {
   ALLOWED_TRANSITIONS,
   EGYPTIAN_GOVERNORATES,
   VALID_STATUSES,
+  ALLOWED_PAYMENT_METHODS
 };

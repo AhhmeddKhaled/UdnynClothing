@@ -91,6 +91,9 @@ export function getFeedback(result, t, fallback = {}) {
     DUPLICATE_ORDER_DATA: ["orders", "duplicateOrderData"],
     ORDER_NUMBER_CONFLICT: ["orders", "orderNumberConflict"],
     ORDER_OPERATION_FAILED: ["orders", "orderOperationFailed"],
+
+    // SUPPLIERS 
+    NAME_EMPTY: ["suppliers", "nameEmpty"]
   };
 
   if (code && errorMessages[code]) {
