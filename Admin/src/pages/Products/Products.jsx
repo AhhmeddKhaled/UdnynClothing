@@ -28,9 +28,6 @@ import { useLanguage } from "../../context/LanguageContext";
 import { PRODUCT_TABLE_DATA, PRODUCT_STATUS } from "../../services/ProductsServices";
 import Table from "../../Components/Table/Table";
 import AddProduct from "./AddProduct/AddProduct";
-// =====================================
-// Product Image
-// =====================================
 
 const ProductImage = memo(function ProductImage({
   product,
@@ -59,9 +56,6 @@ const ProductImage = memo(function ProductImage({
   );
 });
 
-// =====================================
-// Product Actions
-// =====================================
 
 const ProductActions = memo(function ProductActions({
   product,
@@ -97,15 +91,7 @@ const ProductActions = memo(function ProductActions({
   );
 });
 
-// =====================================
-// Memoized Product Table Row
-// =====================================
 
-
-
-// =====================================
-// Main Page
-// =====================================
 
 export default function Products() {
   const { t, language } = useLanguage();
@@ -129,8 +115,6 @@ export default function Products() {
     colors: [],
     sizes: []
   });
-
-
 
   const {
     translatedProducts,
@@ -221,11 +205,6 @@ export default function Products() {
       )
     }
   ]
-
-
-  const handleOpenImage = useCallback((product) => {
-    setSelectedImage(product.imagePath || product.image || null);
-  }, []);
 
   const handleCloseImage = useCallback(() => {
     setSelectedImage(null);

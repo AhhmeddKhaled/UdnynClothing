@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import styles from "./Table.module.css";
 import { useLanguage } from "../../context/LanguageContext";
 import useTableLogic from "../../UI_Logic/TableLogic";
+import { LuArrowDownUp } from "react-icons/lu";
+import FilterBox from "../FilterBox/FilterBox";
 
 export default function Table({
   tableHeader,
@@ -23,6 +25,8 @@ export default function Table({
     selectAllRef,
     allSelected,
     someSelected,
+    openFilterBox,
+    setOpenFilterBox
   } = useTableLogic(tableBody);
 
   useEffect(() => {
@@ -51,7 +55,21 @@ export default function Table({
           </th>
 
           {tableHeader.map((th) => (
-            <th key={th.key}>{th.label}</th>
+            <th key={th.key}>
+              {th.filter && (
+                <span onClick={() => setOpenFilterBox(
+                  openFilterBox === th.key ? null : th.key
+                )}>
+                  <LuArrowDownUp size={20} />
+                </span>
+              )}
+
+              {th.label}
+
+              {openFilterBox === th.key && th.filter && (
+                <FilterBox filterBox={th.filterBox} />
+              )}
+            </th>
           ))}
 
           {actions && <th>actions</th>}
@@ -67,7 +85,6 @@ export default function Table({
               key={item._id ?? item.itemId}
               onClick={() => {
                 onClick?.(item._id)
-
               }
               }
             >

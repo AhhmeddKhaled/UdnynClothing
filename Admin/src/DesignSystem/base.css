@@ -48,12 +48,6 @@ a {
   text-decoration: none;
   color: inherit;
 }
-a:link,
-a:hover,
-a:focus-visible {
-  color: var(--color-accent-hover);
-  text-decoration-color: currentColor;
-}
 
 /* Buttons  */
 button {
@@ -139,11 +133,6 @@ a:disabled {
   background-color: red;
 }
 
-svg {
-  font-size: var(--text-base);
-  border-radius: var(--radius-circle);
-  transition: background-color var(--dur-fast) ease;
-}
 /* Tables */
 
 table {
@@ -286,6 +275,10 @@ tr.isActive {
   opacity: 1;
 }
 
+input.empty {
+  outline-color: var(--status-error);
+  border-color: var(--status-error);
+}
 /* Common cards (tokens already switch with the theme, no dark-only overrides needed) */
 
 [data-theme="dark"] option {

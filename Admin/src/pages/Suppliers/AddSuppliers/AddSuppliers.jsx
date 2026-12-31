@@ -1,7 +1,7 @@
 import FlyContainer from "../../../Components/FlyContainer/FlyContainer";
 import { Form, FieldInputGroup } from "../../../Components/Form/Form";
 import { useLanguage } from "../../../context/LanguageContext";
-// import styles from "./AddSupplier.modulee.css";
+import styles from "./AddSuppliers.module.css";
 
 export default function AddSuppliers(
     {
@@ -9,7 +9,10 @@ export default function AddSuppliers(
         setIsOpen,
         supplierForm,
         setSupplierForm,
-        handleSubmit
+        handleSubmit,
+        supplierNameRef,
+        supplierPhoneRef,
+        supplierEmailRef
     }
 ) {
 
@@ -22,14 +25,17 @@ export default function AddSuppliers(
             isOpen={isOpen}
             setIsOpen={setIsOpen}
         >
-            <Form onSubmit={(e) => handleSubmit(e)}>
+            <Form onSubmit={(e) => handleSubmit(e, setIsOpen)}>
+
                 <FieldInputGroup
                     label={{
                         name: tr("name")
                     }}
                     inputOptions={{
                         value: supplierForm.name,
-                        onchange: (e) => setSupplierForm({
+                        id: "name",
+                        ref: supplierNameRef,
+                        onChange: (e) => setSupplierForm({
                             ...supplierForm,
                             name: e.target.value
                         })
@@ -41,7 +47,9 @@ export default function AddSuppliers(
                     }}
                     inputOptions={{
                         value: supplierForm.phone,
-                        onchange: (e) => setSupplierForm({
+                        id: "phone",
+                        ref: supplierPhoneRef,
+                        onChange: (e) => setSupplierForm({
                             ...supplierForm,
                             phone: e.target.value
                         })
@@ -53,29 +61,45 @@ export default function AddSuppliers(
                     }}
                     inputOptions={{
                         value: supplierForm.email,
-                        onchange: (e) => setSupplierForm({
+                        ref: supplierEmailRef,
+                        id: "email",
+                        onChange: (e) => setSupplierForm({
                             ...supplierForm,
                             email: e.target.value
                         })
                     }}
                 />
+
+                <FieldInputGroup
+                    label={{
+                        name: tr("address")
+                    }}
+                    inputOptions={{
+                        value: supplierForm.address,
+                        id: "address",
+                        onChange: (e) => setSupplierForm({
+                            ...supplierForm,
+                            address: e.target.value
+                        })
+                    }}
+                />
+
                 <FieldInputGroup
                     label={{
                         name: tr("note")
                     }}
                     inputOptions={{
-                        value: supplierForm.email,
-                        onchange: (e) => setSupplierForm({
+                        value: supplierForm.note,
+                        onChange: (e) => setSupplierForm({
                             ...supplierForm,
                             note: e.target.value
                         })
                     }}
                 />
-
-                 <FieldInputGroup
+                <FieldInputGroup
                     inputOptions={{
                         type: "submit",
-                        value: tr("send"),
+                        value: t("common", "send"),
                     }}
                 />
 

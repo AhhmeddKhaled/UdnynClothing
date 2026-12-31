@@ -14,6 +14,8 @@ export default function useTableLogic(tableBody) {
     const { language } = useLanguage();
 
     const [selectedProducts, setSelectedProducts] = useState([]);
+    const [openFilterBox, setOpenFilterBox] = useState(null);
+
     const selectAllRef = useRef(null);
 
     const visibleIds = tableBody.map((item) =>
@@ -178,6 +180,8 @@ export default function useTableLogic(tableBody) {
         selectedProducts,
         selectAllRef,
         allSelected,
-        someSelected
+        someSelected,
+        openFilterBox,
+        setOpenFilterBox
     };
 }

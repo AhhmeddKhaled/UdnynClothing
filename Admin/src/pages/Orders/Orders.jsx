@@ -33,6 +33,7 @@ import Tabs from "../../Components/Tabs/Tabs";
 // Toast
 import { useToast } from "../../Components/Toast/Usetoast";
 import Toast from "../../Components/Toast/Toast";
+import { FieldInputGroup } from "../../Components/Form/Form";
 
 export default function Orders() {
   const navigate = useNavigate();
@@ -78,22 +79,6 @@ export default function Orders() {
       },
     );
   }, [feedBack, showToast, t]);
-
-  const statusLabels = {
-    all: t("orders", "all"),
-    pending: t("orders", "pending"),
-    preparing: t("orders", "preparing"),
-    inProgress: t("orders", "inProgress"),
-    shipping: t("orders", "shipping"),
-    shipped: t("orders", "shipped"),
-    delivered: t("orders", "delivered"),
-    cancelled: t("orders", "cancelled"),
-    completed: t("orders", "completed"),
-  };
-
-  const getStatusLabel = (status) =>
-    statusLabels[status] ||
-    status.charAt(0).toUpperCase() + status.slice(1);
 
   const statCards = [
     {
@@ -192,7 +177,7 @@ export default function Orders() {
             <Button
               onClick={exportQPExpresse}
               loading={exportingOrders}
-              variant="download"
+              variant="text"
             >
               <span className={styles.icon}>
                 <GoDownload />
@@ -250,22 +235,22 @@ export default function Orders() {
       </StatsContainer>
 
       <section className={styles["orders-panel"]}>
+
         <div className={styles["orders-toolbar"]}>
-          <label className={styles["orders-search"]}>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("orders", "searchPlaceholder")}
-              aria-label={t("orders", "searchOrders")}
-            />
-          </label>
+        <FieldInputGroup 
+        inputOptions={{
+             type:"search",
+              value:search,
+              onChange:(event) => setSearch(event.target.value),
+              placeholder:t("orders", "searchPlaceholder"),
+        }}
+        />
 
           <Button
-            type="button"
             variant="text"
             radius="radius-md"
             onClick={clearFilters}
+            disabled={!search}
           >
             {t("orders", "clearFilters")}
           </Button>

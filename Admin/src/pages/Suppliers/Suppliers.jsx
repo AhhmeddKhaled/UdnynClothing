@@ -17,19 +17,35 @@ export default function Suppliers() {
 
     const [isOpen, setIsOpen] = useState(false);
 
-    const { toast , showToast, hideToast} = useToast();
+    const { toast, showToast, hideToast } = useToast();
 
 
     const { t } = useLanguage();
     const tr = (value) => t("suppliers", value);
 
     const {
-        suppliers,
+        filterSuppliers,
         supplierForm,
         setSupplierForm,
         handleSubmit,
+
+        filterNameBox,
+
+        searchSuppliers,
+        setSearchSuppliers,
+
+        // Ref 
+        supplierNameRef,
+        supplierPhoneRef,
+        supplierEmailRef,
+
+        // Delete 
+        handleDeleteSupplier,
+        isDeleting,
+
         feedBack
     } = useSuppliersLogic();
+
 
     const actions = [
         {
@@ -42,10 +58,11 @@ export default function Suppliers() {
             ),
         },
         {
-            element: () => (
+            element: (supplier) => (
                 <Button
                     variant="delete"
-                // onClick={() => handleDeletePurchase(purchase._id)}
+                    onClick={(e) => handleDeleteSupplier(e, supplier._id)}
+                    disabled={isDeleting}
                 />
             ),
         },
@@ -85,6 +102,9 @@ export default function Suppliers() {
                 supplierForm={supplierForm}
                 setSupplierForm={setSupplierForm}
                 handleSubmit={handleSubmit}
+                supplierNameRef={supplierNameRef}
+                supplierPhoneRef={supplierPhoneRef}
+                supplierEmailRef={supplierEmailRef}
             />
             <ContentHeader
                 title={tr("pageTitle")}
@@ -95,13 +115,18 @@ export default function Suppliers() {
                         <FieldInputGroup
                             inputOptions={{
                                 type: "search",
+                                value: searchSuppliers,
+                                onChange: (e) => setSearchSuppliers(e.target.value),
                                 placeholder: tr("searchSuppliers")
                             }}
 
                         />
                         <Button
                             lastIcon={<MdOutlineAdd size={20} />}
-                            onClick={() => setIsOpen(true)}
+                            onClick={() => {
+                                setIsOpen(true),
+                                    supplierNameRef.current.focus()
+                            }}
                         >
                             {tr("addSupplier")}
                         </Button>
@@ -112,8 +137,8 @@ export default function Suppliers() {
             />
 
             <Table
-                tableHeader={SUPPLIERS_TABLE_DATA(t)}
-                tableBody={suppliers}
+                tableHeader={SUPPLIERS_TABLE_DATA(t, filterNameBox())}
+                tableBody={filterSuppliers()}
                 actions={actions}
             />
         </section>

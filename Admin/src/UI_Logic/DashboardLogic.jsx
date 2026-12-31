@@ -7,7 +7,7 @@ export function useDashboardLogic() {
     loading,
     error,
     load,
-  } = useFetchData("/api/availableStock", {
+  } = useFetchData("/api/products", {
     initialData: [],
     enabled: true,
   });

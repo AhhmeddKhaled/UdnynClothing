@@ -79,7 +79,7 @@
   /* Surfaces */
   --color-page-bg: #F8FAFC;
   --color-paper: #FFFFFF;
-  --color-sand: #FFFFFF;
+  --color-sand: rgb(255,255,255);
   --color-sand-deep: #F1F5F9;
   --color-card: #FFFFFF;
   --color-card-hover: #F8FAFC;
@@ -95,11 +95,10 @@
   --color-overlay: rgba(15, 23, 42, 0.5);
 
   /* Accent — Sky Blue */
-  --color-accent: #0284C7;
-  --color-accent-hover: #0369A1;
-  --color-accent-soft: #E0F2FE;
-  --color-accent-tint: #7DD3FC;
-  --color-on-accent: #FFFFFF;
+  --color-accent: hsl(210, 100%, 60%);
+  --color-accent-hover: hsl(210, 100%, 50%);
+  --color-accent-soft: hsl(210, 100%, 96%);
+  --bg-accent-hover-outline: var(--color-accent-soft);
 
   /* Shadows */
   --shadow-card:
@@ -187,7 +186,7 @@
   /* Surfaces */
   --color-page-bg: #0B1220;
   --color-paper: #111827;
-  --color-sand: #111827;
+  --color-sand: rgb(14,18,22);
   --color-sand-deep: #1E293B;
   --color-card: #111827;
   --color-card-hover: #1E293B;
@@ -203,11 +202,10 @@
   --color-overlay: rgba(0, 0, 0, 0.7);
 
   /* Accent — Sky Blue */
-  --color-accent: #38BDF8;
-  --color-accent-hover: #7DD3FC;
-  --color-accent-soft: #172F45;
-  --color-accent-tint: #075985;
-  --color-on-accent: #082F49;
+  --color-accent: hsl(210, 100%, 38%);
+  --color-accent-hover: hsl(210, 100%, 30%);
+  --color-accent-soft: hsl(210, 100%, 16%);
+  --bg-accent-hover-outline: var(--color-accent-soft);
 
   /* Shadows */
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);

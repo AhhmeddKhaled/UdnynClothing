@@ -40,7 +40,7 @@
 
 /* Primary */
 .btn-primary {
-  background: var(--color-plum);
+  background: var(--color-accent);
   color: #ffffff;
   border-color: var(--color-plum);
 
@@ -50,7 +50,7 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  opacity: 0.88;
+  background: var(--color-accent-hover);
 }
 
 /* dangerous  */
@@ -75,12 +75,12 @@
 
 .btn-text {
   border: 1px solid var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-ink);
   background-color: transparent;
 }
 
 .btn-text:hover:not(:disabled) {
-  background-color: hsl(from var(--color-accent) h s l / .1);
+  background-color: var(--bg-accent-hover-outline)
 }
 
 .btn-edit,

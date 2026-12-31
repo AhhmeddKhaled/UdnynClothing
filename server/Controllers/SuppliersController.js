@@ -43,11 +43,11 @@ async function createSupplier(req, res, next) {
 
     if (!name?.trim()) {
       return sendError(
-          res,
-          400,
-          "NAME_EMPTY",
-          "The name field cannot be left blank.",
-        );
+        res,
+        400,
+        "NAME_EMPTY",
+        "The name field cannot be left blank."
+      );
     }
 
     const supplier = await Supplier.create({
@@ -60,7 +60,7 @@ async function createSupplier(req, res, next) {
 
     return res.status(201).json({
       success: true,
-      message: "تم إضافة المورد بنجاح",
+      code: "SUPPLIER_CREATED_SUCCESSFULLY",
       supplier,
     });
   } catch (error) {
@@ -97,9 +97,33 @@ async function updateSupplier(req, res, next) {
   }
 }
 
+// Delete Supplier
+async function deleteSupplier(req, res, next) {
+  try {
+    const supplier = await Supplier.findByIdAndDelete(req.params.id);
+
+    if (!supplier) {
+      return res.status(404).json({
+        success: false,
+        code: "SUPPLIER_NOT_FOUND",
+        message: "المورد غير موجود",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      code: "SUPPLIER_DELETED_SUCCESSFULLY",
+      supplier,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getSuppliers,
   getSupplier,
   createSupplier,
   updateSupplier,
+  deleteSupplier,
 };

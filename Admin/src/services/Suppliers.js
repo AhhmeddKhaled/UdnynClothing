@@ -1,7 +1,10 @@
-export const SUPPLIERS_TABLE_DATA = (t) => [
+
+export const SUPPLIERS_TABLE_DATA = (t,filterNameBox) => [
   {
     label: t("suppliers", "name"),
     key: "name",
+    filter: true,
+    filterBox: filterNameBox
   },
   {
     label: t("suppliers", "phone"),
@@ -10,6 +13,7 @@ export const SUPPLIERS_TABLE_DATA = (t) => [
   {
     label: t("suppliers", "address"),
     key: "address",
+    filter: true
   },
   {
     label: t("suppliers", "openingBalance"),

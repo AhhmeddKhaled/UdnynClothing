@@ -6,7 +6,9 @@
         "search": "Search",
         "loading": "Loading...",
         "isActive": "Active",
-        "inActive": "inActive"
+        "inActive": "inActive",
+        "confirm": "Confirm",
+        "send": "Send"
     },
     "dashboard": 
     {
@@ -210,6 +212,7 @@
     {
         "pageTitle": "Purchase Management",
         "pageSubtitle": "Track purchase invoices, suppliers, quantities, and costs while managing product supplies and inventory.",
+        "searchPurchases": "Search Purchases",
         "addPurchase": "add Purchase",
         "nopurchases": "There are no purchase invoices; please add an invoice.",
         "invoiceNumber": "Invoice Number",
@@ -244,13 +247,18 @@
         "name": "Supplier Name",
         "phone": "Phone Number",
         "address": "Address",
+        "email": "Email",
         "openingBalance": "Opening Balance",
         "notes": "Notes",
         "status": "Status",
         "createdAt": "Created At",
         "searchSuppliers": "Search suppliers",
-
-        "nameEmpty": "The name field cannot be left blank."
+        "nameEmpty": "The name field cannot be left blank.",
+        "phoneEmpty": "Phone number is required",
+        "emailEmpty": "Email address is required",
+        "supplierCreatedSuccessfully": "Supplier created successfully",
+        "supplierDeletedSuccessfully": "Supplier deleted successfully",
+        "supplierNotFound": "Supplier not found"
     },
     "orders": 
     {

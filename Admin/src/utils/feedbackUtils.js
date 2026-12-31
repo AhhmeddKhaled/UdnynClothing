@@ -19,6 +19,10 @@ export function getFeedback(result, t, fallback = {}) {
     ORDER_CREATED: ["orders", "orderCreated"],
     ORDER_STATUS_UPDATED: ["orders", "orderStatusUpdated"],
     ORDER_DELETED: ["orders", "orderDeleted"],
+
+    // SUPPLIERS 
+    SUPPLIER_CREATED_SUCCESSFULLY: ["suppliers","supplierCreatedSuccessfully"],
+    SUPPLIER_DELETED_SUCCESSFULLY: ["suppliers","supplierDeletedSuccessfully"]
   };
 
   if (code && successMessages[code]) {
@@ -93,7 +97,9 @@ export function getFeedback(result, t, fallback = {}) {
     ORDER_OPERATION_FAILED: ["orders", "orderOperationFailed"],
 
     // SUPPLIERS 
-    NAME_EMPTY: ["suppliers", "nameEmpty"]
+    NAME_EMPTY: ["suppliers", "nameEmpty"],
+    SUPPLIER_NOT_FOUND: ["suppliers","supplierNotFound"]
+
   };
 
   if (code && errorMessages[code]) {

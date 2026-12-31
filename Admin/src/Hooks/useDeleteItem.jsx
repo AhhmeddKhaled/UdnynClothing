@@ -26,6 +26,9 @@ export default function useDeleteItem(
       setIsDeleting(true);
       setError(null);
 
+      console.log("DELETE URL:", `${API_URL}${url}${id}`);
+      console.log("DELETE ID:", id);
+
       const response = await fetch(`${API_URL}${url}${id}`, {
         method: "DELETE",
         headers: {
@@ -55,8 +58,8 @@ export default function useDeleteItem(
           ...prevData,
           [dataKey]: Array.isArray(prevData?.[dataKey])
             ? prevData[dataKey].filter(
-                (item) => String(item._id) !== String(id)
-              )
+              (item) => String(item._id) !== String(id)
+            )
             : prevData?.[dataKey],
         }));
       }

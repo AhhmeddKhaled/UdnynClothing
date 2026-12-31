@@ -20,7 +20,7 @@
   border: 1px solid var(--color-line);
 
   &:hover {
-    border-color: currentColor;
+    border-color: var(--color-accent);
   }
 
   .topCard {
@@ -30,41 +30,13 @@
   }
 
   .card-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--redius-circle);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--color-primary);
-  }
-
-  .card-icon-pending {
-    background-color: hsl(from var(--status-pending) h s l / 0.3);
-  }
-
-  .card-icon-confirmed {
-    background-color: hsl(from var(--status-confirmed) h s l / 0.3);
-  }
-
-  .card-icon-preparing {
-    background-color: hsl(from var(--status-preparing) h s l / 0.3);
-  }
-
-  .card-icon-shipping {
-    background-color: hsl(from var(--status-shipping) h s l / 0.3);
-  }
-
-  .card-icon-delivered {
-    background-color: hsl(from var(--status-delivered) h s l / 0.3);
-  }
-
-  .card-icon-return {
-    background-color: hsl(from var(--status-returned) h s l / 0.3);
-  }
-
-  .card-icon-cancelled {
-    background-color: hsl(from var(--status-cancelled) h s l / 0.3);
   }
 
   .cardTitle {
@@ -89,10 +61,12 @@
 
   .cardValue {
     font-size: var(--text-2xl);
+    font-weight: var(--bold);
+    color: var(--color-accent);
   }
 
   .cardDescription {
-    font-size: var(--text-md);
+    font-size: var(--text-xs);
     font-weight: 400;
     text-transform: capitalize;
   }

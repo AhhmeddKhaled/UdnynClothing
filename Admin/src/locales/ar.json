@@ -6,7 +6,9 @@
         "search": "بحث",
         "loading": "جاري التحميل",
         "isActive": "نشط",
-        "inActive": "غير نشط"
+        "inActive": "غير نشط",
+        "confirm": "موافق",
+        "send": "إضافة"
     },
     "dashboard": 
     {
@@ -201,6 +203,7 @@
     {
         "pageTitle": "إدارة المشتريات",
         "pageSubtitle": "تابع فواتير المشتريات والموردين والكميات والتكاليف، وتحكم في حركة توريد المنتجات والمخزون.",
+        "searchPurchases": "ابحث في فواتير الشراء",
         "addPurchase": "اضافة فاتورة",
         "nopurchases": "لا يوجد فواتير شراء قم باضافة فاتورة",
         "invoiceNumber": "رقم الفاتورة",
@@ -234,12 +237,18 @@
         "name": "اسم المورد",
         "phone": "رقم الهاتف",
         "address": "العنوان",
+        "email": "البريد الإلكتروني",
         "openingBalance": "الرصيد الافتتاحي",
         "notes": "ملاحظات",
         "status": "الحالة",
         "createdAt": "تاريخ الإضافة",
         "searchSuppliers": "ابحث عن الموردين",
-        "nameEmpty": "لا يمكن ترك خانة الاسم فارغة"
+        "nameEmpty": "لا يمكن ترك خانة الاسم فارغة",
+        "phoneEmpty": "رقم الهاتف مطلوب",
+        "emailEmpty": "البريد الإلكتروني مطلوب",
+        "supplierCreatedSuccessfully": "تمت إضافة المورد بنجاح",
+        "supplierDeletedSuccessfully": "تم حذف المورد بنجاح",
+        "supplierNotFound": "المورد غير موجود"
     },
     "orders": 
     {

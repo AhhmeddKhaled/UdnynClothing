@@ -12,6 +12,14 @@
     white-space: nowrap;
   }
 
+  th span {
+    display: inline-flex;
+    height: 100%;
+    margin: 0 var(--space-1);
+    cursor: pointer;
+  }
+
+
   thead {
     position: sticky;
     background-color: var(--color-paper);
@@ -33,7 +41,7 @@
       transition: var(--dur-fast) background ease-out;
       cursor: pointer;
       &:hover {
-        background-color: hsl(from var(--color-accent) h s l / .1);
+        background-color: var(--color-accent-soft);
       }
     }
     tr:has(span.OutOfStock) {

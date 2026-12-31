@@ -17,10 +17,13 @@ import AddPurchase from "./AddPurchase/AddPurchase";
 import { useEffect } from "react";
 import LoadingSpinner from "../../Components/LoadingSpinner/LoadingSpinner";
 import DataError from "../../Components/DataError/DataError";
+import { FieldInputGroup } from "../../Components/Form/Form";
 
 export default function Purchases() {
     const { t } = useLanguage();
     const Translate = useTranslate();
+
+    const tr = (value) => t("purchases",value);
 
     const { toast, showToast, hideToast } = useToast();
 
@@ -113,22 +116,31 @@ export default function Purchases() {
                     status={toast.status}
                     title={toast.title}
                     onClose={hideToast}
-                    closeLabel={t("toast", "close")}
+                    closeLabel={tr("close")}
                 />
             )}
 
             <ContentHeader
-                title={Translate("purchases", "pageTitle")}
-                subTitle={Translate("purchases", "pageSubtitle")}
+                title={tr("pageTitle")}
+                subTitle={tr("pageSubtitle")}
                 action={
-                    <Button
-                        lastIcon={<FaCartShopping size={20} />}
-                        onClick={() => {
-                            setIsOpen(true);
-                        }}
-                    >
-                        {Translate("purchases", "buying")}
-                    </Button>
+                    <>
+                        <FieldInputGroup
+                            inputOptions={{
+                                type: "search",
+                                placeholder: tr("searchPurchases")
+                            }}
+
+                        />
+                        <Button
+                            lastIcon={<FaCartShopping size={20} />}
+                            onClick={() => {
+                                setIsOpen(true);
+                            }}
+                        >
+                            {tr("buying")}
+                        </Button>
+                    </>
                 }
             />
 
@@ -140,7 +152,7 @@ export default function Purchases() {
                 />
             }
 
-            {purchase.length <= 0 && <DataError imageSrc="svg/purchase.svg" message={t("purchases", "nopurchases")} />}
+            {purchase.length <= 0 && <DataError imageSrc="svg/purchase.svg" message={tr("nopurchases")} />}
 
 
             <AddPurchase

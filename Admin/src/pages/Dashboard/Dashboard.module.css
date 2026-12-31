@@ -12,26 +12,10 @@
   font-family: var(--font-body);
 }
 
-.dashboardStats:nth-child(1) {
-  background-color: hsl(from var(--status-info-text) h s l / .3);
-  border: 1px solid var(--status-info-text);
+.dashboardStats {
+  background-color: var(--color-accent-soft);
+  border: 1px solid var(--color-accent);
 }
-
-.dashboardStats:nth-child(2) {
-  background-color: hsl(from var(--status-success-bg) h s l / .3);
-  border: 1px solid var(--status-success-text);
-}
-
-.dashboardStats:nth-child(3) {
-  background-color: hsl(from var(--status-warning-bg) h s l / .3);
-  border: 1px solid var(--status-warning-text);
-}
-
-.dashboardStats:nth-child(4) {
-  background-color: hsl(from var(--status-error-bg) h s l / .3);
-  border: 1px solid var(--status-error-text)
-}
-
 
 /* ======================================================
    Section Headers
